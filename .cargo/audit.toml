@@ -1,12 +1,8 @@
-# `cargo audit` lit `Cargo.lock`, qui ignore les features : il voit des dépendances
-# optionnelles que rien n'active. Chaque entrée ci-dessous dit ce qui la lèverait, par une
-# commande et non par un jugement — une exception muette redeviendrait vite une exception
-# oubliée.
-
 [advisories]
 ignore = [
-    # rsa 0.9.10, Marvin Attack — tirée par `jsonwebtoken`. L'advisory dit « No fixed
-    # upgrade is available! » : il n'y a rien à mettre à jour. À retirer le jour où `rsa`
-    # publie un correctif, que `cargo audit` signalera de lui-même.
-    "RUSTSEC-2023-0071",
+    # chrono 0.4.46 n'est plus maintenue. La dernière version reste requise par
+    # cron, SeaORM et SQLx. Seul cet avis de maintenance est accepté.
+    # Retirer cette entrée dès que cargo tree --workspace --all-features -i chrono
+    # ne trouve plus la crate ou que RustSec retire l'avis.
+    "RUSTSEC-2026-0543",
 ]

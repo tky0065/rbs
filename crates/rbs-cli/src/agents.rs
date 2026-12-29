@@ -252,7 +252,7 @@ pub(crate) fn document(
     );
 
     Ok(format!(
-        "# {project} — {mode_d_emploi}\n\n\
+        "# {project} · {mode_d_emploi}\n\n\
          {}\n{}\n{}\n\n\
          {}\n{}\n{}\n\n\
          {notes}\n",

@@ -66,12 +66,9 @@ impl From<JwtError> for Error {
 ///
 /// Échoue si les claims ne peuvent pas être sérialisés ou le secret exploité.
 pub fn sign(claims: &Claims, secret: &str) -> crate::Result<String> {
-    encode(
-        &Header::new(Algorithm::HS256),
-        claims,
-        &EncodingKey::from_secret(secret.as_bytes()),
-    )
-    .map_err(|error| Error::Internal(anyhow::anyhow!("signature du token : {error}")))
+    EncodingKey::from_secret(secret.as_bytes())
+        .and_then(|key| encode(&Header::new(Algorithm::HS256), claims, &key))
+        .map_err(|error| Error::Internal(anyhow::anyhow!("signature du token : {error}")))
 }
 
 /// Vérifie `token` avec `secret` et rend ses claims.
@@ -83,17 +80,14 @@ pub fn sign(claims: &Claims, secret: &str) -> crate::Result<String> {
 ///
 /// Rend [`JwtError::Expired`], [`JwtError::Signature`] ou [`JwtError::Malformed`].
 pub fn verify(token: &str, secret: &str) -> Result<Claims, JwtError> {
-    decode::<Claims>(
-        token,
-        &DecodingKey::from_secret(secret.as_bytes()),
-        &Validation::new(Algorithm::HS256),
-    )
-    .map(|token| token.claims)
-    .map_err(|error| match error.kind() {
-        ErrorKind::ExpiredSignature => JwtError::Expired,
-        ErrorKind::InvalidSignature => JwtError::Signature,
-        other => JwtError::Malformed(format!("{other:?}")),
-    })
+    DecodingKey::from_secret(secret.as_bytes())
+        .and_then(|key| decode::<Claims>(token, &key, &Validation::new(Algorithm::HS256)))
+        .map(|token| token.claims)
+        .map_err(|error| match error.kind() {
+            ErrorKind::ExpiredSignature => JwtError::Expired,
+            ErrorKind::InvalidSignature => JwtError::Signature,
+            other => JwtError::Malformed(format!("{other:?}")),
+        })
 }
 
 #[cfg(test)]
@@ -147,6 +141,14 @@ mod tests {
     }
 
     #[test]
+    fn an_empty_secret_is_rejected_for_signing_and_verification() {
+        let claims = claims(LATER);
+        assert!(matches!(sign(&claims, ""), Err(Error::Internal(_))));
+        let token = sign(&claims, SECRET).expect("signature");
+        assert!(matches!(verify(&token, ""), Err(JwtError::Malformed(_))));
+    }
+
+    #[test]
     fn an_expired_token_returns_an_error_distinct_from_the_signature() {
         let token = sign(&claims(0), SECRET).expect("signature");
 
@@ -184,7 +186,7 @@ mod tests {
         let token = encode(
             &Header::new(Algorithm::HS512),
             &claims(LATER),
-            &EncodingKey::from_secret(SECRET.as_bytes()),
+            &EncodingKey::from_secret(SECRET.as_bytes()).expect("clé de test"),
         )
         .expect("signature HS512");
 
