@@ -27,7 +27,7 @@ commentaire HTML :
 
 {/* rbs:libre raison="schéma des deux zones d'AGENTS.md, leur contenu élidé" */}
 ```text
-# <projet> — mode d'emploi pour agents
+# <projet> · mode d'emploi pour agents
 
 <!-- rbs:guide 1.2.0 -->
 … le mode d'emploi …
@@ -62,7 +62,7 @@ ses titres :
 
 {/* rbs:transcript cmd="git show :AGENTS.md" setup="rbs new blog --yes --lang fr --database-url postgres://rbs:secret@localhost:5432/blog && git add AGENTS.md" dans="blog" extrait="oui" */}
 ```text
-# blog — mode d'emploi pour agents
+# blog · mode d'emploi pour agents
 
 <!-- rbs:guide 1.8.1 -->
 ## Le CLI d'abord

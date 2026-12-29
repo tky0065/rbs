@@ -24,7 +24,7 @@ Only two parts of `AGENTS.md` belong to rbs, each delimited by an HTML comment:
 
 {/* rbs:libre raison="schéma des deux zones d'AGENTS.md, leur contenu élidé" */}
 ```text
-# <project> — agent handbook
+# <project> · agent handbook
 
 <!-- rbs:guide 1.2.0 -->
 … the handbook …
@@ -58,7 +58,7 @@ headings:
 
 {/* rbs:transcript cmd="git show :AGENTS.md" setup="rbs new blog --yes --lang en --database-url postgres://rbs:secret@localhost:5432/blog && git add AGENTS.md" dans="blog" extrait="oui" */}
 ```text
-# blog — agent handbook
+# blog · agent handbook
 
 <!-- rbs:guide 1.8.1 -->
 ## CLI first
