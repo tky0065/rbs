@@ -54,19 +54,19 @@ existing project:
 
 Up to four steps, in order:
 
-1. **`docker compose up -d`**, if and only if the project has a `docker-compose.yml` —
+1. **`docker compose up -d`**, if and only if the project has a `docker-compose.yml`:
    written by [`rbs new`](./new.md) for most projects, whether or not `docker` is
    installed. A project with neither never has a compose file looked for;
 2. **waiting for the database** to accept a connection. Skipped for SQLite, which has no
-   server to wait on — its URL has neither host nor port;
+   server to wait on: its URL has neither host nor port;
 3. **[`rbs migrate up`](./migrate.md)**, so that a schema change pulled from a colleague
    applies without a second command;
 4. **the server**, `cargo run`, restarted on every change under `src/`.
 
 `--no-compose` removes the first step and `--no-migrate` the third. The wait stays,
 whatever is skipped: the server needs its database either way. The arguments after `--`
-go to the server binary, and show on its line. The generated `main` reads none — its port
-comes from `[server] port` in `config/` — so they serve a `main` you have taught to read
+go to the server binary, and show on its line. The generated `main` reads none (its port
+comes from `[server] port` in `config/`) so they serve a `main` you have taught to read
 them:
 
 {/* rbs:transcript cmd="rbs dev --no-compose --no-migrate -- --verbose" setup="rbs new demo --yes --lang fr --database-url postgres://rbs:secret@127.0.0.1:1/demo" dans="demo" extrait="oui" */}
@@ -76,7 +76,7 @@ $ rbs dev --no-compose --no-migrate -- --verbose
   serveur     cargo run -- --verbose, relancé à chaque changement
 ```
 
-A project with a compose — the default, for most — shows the extra step first:
+A project with a compose (the default, for most) shows the extra step first:
 
 {/* rbs:libre raison="rbs dev lance alors docker compose up -d, que le rejeu ne peut pas exiger" */}
 ```text
@@ -86,12 +86,12 @@ A project with a compose — the default, for most — shows the extra step firs
   serveur     cargo run, relancé à chaque changement
 ```
 
-`docker compose up -d` is called with no `--profile` — the same command
+`docker compose up -d` is called with no `--profile`: the same command
 [`rbs new`'s](./new.md) own hint names. That brings up `db` and
 whatever [`redis`](../guides/cache.md) or [`mail`](../guides/mail.md) added, all outside
 any profile, but never `api` or `migrate`: [`rbs add docker`](./add.md) put both of those
-under the `app` profile precisely so that `rbs dev` — which runs the server itself, from
-source, on every save — never has an image to build. `docker compose --profile app up
+under the `app` profile precisely so that `rbs dev` (which runs the server itself, from
+source, on every save) never has an image to build. `docker compose --profile app up
 --build` is the other path, the one for running the project as its own container instead
 of as `cargo run`.
 
@@ -102,7 +102,7 @@ when it was supposed to be running already.
 
 The asymmetry is the point. A container that has just started legitimately takes tens of
 seconds to accept connections. A database that was meant to be up and is not will never
-come up on its own — and thirty seconds of silence to learn you forgot to start PostgreSQL
+come up on its own, and thirty seconds of silence to learn you forgot to start PostgreSQL
 are thirty seconds wasted.
 
 {/* rbs:transcript cmd="rbs dev --no-compose" setup="rbs new demo --yes --lang fr --database-url postgres://rbs:secret@127.0.0.1:1/demo" dans="demo" extrait="oui" */}
@@ -117,7 +117,7 @@ trace: a database that is not running is an ordinary Tuesday, not a bug in rbs.
 
 ## The watch
 
-A change under `src/` restarts the server. A change under `target/` does not — and that
+A change under `src/` restarts the server. A change under `target/` does not, and that
 one is not a filter on events but a refusal to descend into the directory at all. A build
 script writing into `target/debug/build/…/out/` while the server restarts is exactly the
 loop this avoids.
@@ -125,7 +125,7 @@ loop this avoids.
 The hard part is neither the debounce nor the filtering. It is killing the server: a
 `cargo run` killed without its child leaves the port occupied, and the gesture differs on
 Linux, macOS and Windows. The child is started in its own process group and the whole group
-is signalled, which is what makes the port free by the next restart — asserted by a test
+is signalled, which is what makes the port free by the next restart: asserted by a test
 that runs on all three platforms of the CI.
 
 ## Failures
@@ -133,7 +133,7 @@ that runs on all three platforms of the CI.
 | Situation | What happens |
 |---|---|
 | No `.env`, or no database URL in it | Refusal naming the file and the variable |
-| URL with no host | Refusal naming the URL — a URL rbs cannot dial is a URL to fix |
+| URL with no host | Refusal naming the URL: a URL rbs cannot dial is a URL to fix |
 | Nothing listening | The message above, after the applicable timeout |
 | Migration fails | The migration binary's own error, and `rbs dev` stops there |
 | Not in a project | Refusal naming what it looked for, like every other command |

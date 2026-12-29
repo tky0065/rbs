@@ -6,8 +6,7 @@ title: Recevoir un fichier
 # Recevoir un fichier
 
 C'est le quatrième tutoriel. Il reprend `demo` ; cette page n'a besoin de rien
-au-delà de [Préparer le terrain](./setup.md). Le cas : un client dépose un justificatif —
-un reçu, un papier à garder — et à la fin de cette page, `PUT /uploads/{id}/content` le
+au-delà de [Préparer le terrain](./setup.md). Le cas : un client dépose un justificatif (un reçu, un papier à garder) et à la fin de cette page, `PUT /uploads/{id}/content` le
 range et répond `204`.
 
 ## Ce qu'il vous faut
@@ -49,12 +48,12 @@ plan pour …/demo
   les objets vont sous ./storage : ajoutez-le à .gitignore, ou passez storage.backend à "s3" et recopiez les RBS_STORAGE__* de .env.example
 ```
 
-Comme chaque brique qu'installe `rbs add`, `storage` ne monte aucune route — elle vous
+Comme chaque brique qu'installe `rbs add`, `storage` ne monte aucune route : elle vous
 donne un `Arc<dyn Storage>` sur `AppState` et vous laisse décider quand l'appeler. `add
 mail` et `add redis` ne sont pas lancées sur cette page : `demo` ne reçoit que le
 stockage. L'exemple que cette page lit,
 [`examples/file-drop`](https://github.com/tky0065/rbs/tree/main/examples/file-drop),
-porte les trois — ce qui explique que son service tienne des appels que cette page ne
+porte les trois, ce qui explique que son service tienne des appels que cette page ne
 montre jamais.
 
 ## 2. Engendrer la ressource
@@ -100,11 +99,11 @@ plan pour …/demo
 ```
 
 Deux choses méritent d'être nommées ici. `--with-upload` est ce qui a écrit les trois
-routes sur `/uploads/{id}/content` — `PUT`, `GET`, `HEAD` — contre le trait que `storage`
+routes sur `/uploads/{id}/content` (`PUT`, `GET`, `HEAD`) contre le trait que `storage`
 a installé un instant plus tôt ; sans le drapeau, `generate crud` aurait produit les
 mêmes six opérations que dans [Votre première ressource](./first-resource.md) et rien
-sous `/content`. Et `owner_email` — un champ ordinaire dans `--fields`, sans syntaxe
-particulière — a gagné une contrainte `email` dans le DTO engendré pour la seule raison
+sous `/content`. Et `owner_email` (un champ ordinaire dans `--fields`, sans syntaxe
+particulière) a gagné une contrainte `email` dans le DTO engendré pour la seule raison
 que son nom finit par `_email` ; rien dans la commande ne le demandait.
 
 ## 3. Appliquer la migration et lancer le serveur
@@ -135,7 +134,7 @@ INFO   demo                démarrage  adresse=127.0.0.1:8080
 ```
 
 Un démarrage propre est la preuve que les trois gestionnaires de contenu qu'a écrits
-`--with-upload` compilent contre le trait de stockage qu'`add storage` a installé — si le
+`--with-upload` compilent contre le trait de stockage qu'`add storage` a installé, si le
 câblage avait été mauvais, cette ligne ne se serait jamais affichée.
 
 ## Vérifier
@@ -218,8 +217,8 @@ date: Wed, 09 Sep 2026 09:55:05 GMT
 ```
 
 La preuve que la présence et l'absence se lisent différemment, même à travers un simple
-`HEAD` : `content-length` tombe de `130` — la taille du problème JSON qu'un `GET` aurait
-rendu un instant plus tôt — à un `0` sec, si bien qu'un appelant distingue les deux cas
+`HEAD` : `content-length` tombe de `130` (la taille du problème JSON qu'un `GET` aurait
+rendu un instant plus tôt) à un `0` sec, si bien qu'un appelant distingue les deux cas
 depuis l'en-tête seul, sans jamais récupérer de corps. Et en le relisant :
 
 ```bash
@@ -238,17 +237,17 @@ Justificatif de domicile, PDF simulé pour la démo du tutoriel.
 ```
 
 La preuve que l'aller-retour tient : les octets que `PUT` a envoyés sont ceux que `GET`
-rend, octet pour octet, à travers le magasin que `storage` a choisi — `fs` ici, `s3` sur
+rend, octet pour octet, à travers le magasin que `storage` a choisi : `fs` ici, `s3` sur
 un autre `storage.backend`, sans qu'aucune autre ligne de cette page ne change.
 
 ## Ce qui a été installé
 
 Trois fichiers, lus depuis
-[`examples/file-drop`](https://github.com/tky0065/rbs/tree/main/examples/file-drop) — les
+[`examples/file-drop`](https://github.com/tky0065/rbs/tree/main/examples/file-drop) : les
 deux mêmes commandes, lancées dans le même ordre, sur un projet compilé en CI.
 
 :::note
-`file-drop` porte les trois briques v0.3 à la fois — `storage`, `mail` et `redis` — sur un
+`file-drop` porte les trois briques v0.3 à la fois (`storage`, `mail` et `redis`) sur un
 même projet, si bien que son `src/uploads/service.rs` envoie aussi un courriel à la
 création et met la liste en cache, ce que cette page n'a installé ni l'un ni l'autre.
 L'extrait `contenu` ci-dessous est la part de ce fichier que le stockage seul explique.
@@ -273,7 +272,7 @@ en JSON, et passe directement au service.
 ### Le service
 
 La ligne est lue avant le dépôt, si bien que le magasin n'accumule jamais un objet
-qu'aucune ressource ne réclame — et `exists` répond à la requête `HEAD` plutôt qu'un
+qu'aucune ressource ne réclame, et `exists` répond à la requête `HEAD` plutôt qu'un
 `get` dont on jetterait le corps.
 
 ```rust file=examples/file-drop/src/uploads/service.rs region=contenu
@@ -283,7 +282,7 @@ qu'aucune ressource ne réclame — et `exists` répond à la requête `HEAD` pl
 
 - [Storage](../guides/storage.md) couvre les deux backends, la règle d'échappement des
   clés que cette page n'a jamais déclenchée, et tout ce qu'`--with-upload` vous laisse
-  faire — les limites de taille, le filtrage MIME, le listage.
+  faire : les limites de taille, le filtrage MIME, le listage.
 - [`rbs add`](../cli/add.md) couvre les autres features que ce projet pourrait
   encore installer.
 - [`rbs generate`](../cli/generate.md) a la grammaire complète d'`--with-upload`, y

@@ -7,7 +7,7 @@ title: Mail
 
 `rbs add mail` installs SMTP sending into an existing project: files under
 `src/modules/mail/`, a template directory, and a `Mailer` on your `AppState`. Like the other
-bricks, it mounts no route — when a message goes out is a decision only your domain can
+bricks, it mounts no route, when a message goes out is a decision only your domain can
 make.
 
 Every snippet on this page is taken from
@@ -45,10 +45,10 @@ plan pour …/depot
   réglez [mail] dans config/default.toml — un SMTP local par défaut
 ```
 
-A sample template, `templates/mail/bienvenue.html`, comes with it — a working starting
+A sample template, `templates/mail/bienvenue.html`, comes with it: a working starting
 point you are meant to replace. The `docker-compose.yml` line above is a `mailpit`
-service, no profile attached: `docker compose up -d` — plain, the one [`rbs
-dev`](../cli/dev.md) runs — brings it up alongside the database, and its web UI answers on
+service, no profile attached: `docker compose up -d`: plain, the one [`rbs
+dev`](../cli/dev.md) runs: brings it up alongside the database, and its web UI answers on
 `:8025`.
 
 ## Configuration
@@ -61,7 +61,7 @@ The defaults describe a development server: port 1025 in the clear, which is wha
 `tls = "starttls"` on port 587, or `tls = "wrapper"` on port 465, and an `smtp_user`.
 
 **The password is the one value no versioned file carries.** `rbs add mail` writes
-`RBS_MAIL__SMTP_PASSWORD=` into `.env.example` and nothing else — `config/default.toml` is
+`RBS_MAIL__SMTP_PASSWORD=` into `.env.example` and nothing else: `config/default.toml` is
 committed, and a password committed alongside it is a password to rotate.
 Because `.env.example` declares it empty, [`rbs doctor`](../cli/doctor.md) does not
 require the line in `.env`: its `.env` check names the key without failing, and the `mail`
@@ -74,7 +74,7 @@ check reads a missing password as an empty one:
 ```
 
 What the `mail` check diagnoses is the couple, not the variable alone: an empty password is
-legitimate as long as `smtp_user` is empty too — an unauthenticated local relay needs
+legitimate as long as `smtp_user` is empty too: an unauthenticated local relay needs
 neither.
 
 ## The transport
@@ -89,7 +89,7 @@ for the first message. That is what keeps `AppState::new` synchronous, as with t
 [cache](./cache.md).
 
 The sender address, on the other hand, is parsed **now**. A typo in `from` stops the
-project at startup rather than at the first send — the one moment where nobody is watching
+project at startup rather than at the first send: the one moment where nobody is watching
 the logs. Note the requirement in the doc comment: build it from inside a Tokio runtime,
 because `lettre`'s pool registers a maintenance task as it is created.
 
@@ -99,7 +99,7 @@ pool, which a per-message transport would make pointless.
 ## Templates
 
 Bodies are [minijinja](https://docs.rs/minijinja) templates read from the directory named
-by `templates` — `templates/mail` by default:
+by `templates`: `templates/mail` by default:
 
 ```html file=examples/newsletter-queue/templates/mail/newsletter.html
 ```
@@ -113,7 +113,7 @@ request and the templates should be loaded once rather than once per call. It us
 minijinja's `path_loader`, which refuses an absolute or upward-climbing name: a template
 name coming from user input cannot escape the directory.
 
-When a template is missing, the error names the full path — `templates/mail/absent.html` —
+When a template is missing, the error names the full path (`templates/mail/absent.html`)
 rather than the bare `absent.html` minijinja knows about, because a name alone points at no
 directory when you are trying to find out what went wrong.
 
@@ -129,7 +129,7 @@ takes one. Bodies are sent as `text/html`.
 
 Transport failures come back as `Error::Internal`: a broken relay is a server-side fact,
 and it tells the client nothing it could act on. It goes to the log, and the client gets
-a 500 — see the [errors guide](./errors.md).
+a 500: see the [errors guide](./errors.md).
 
 ## Not making the client wait
 
@@ -141,7 +141,7 @@ message does not condition the response, it can be detached instead:
 
 **Read the trade-off before reaching for it.** There is no queue and no retry: a message
 lost is lost, and the log is the only trace. Not the SMTP server being down for a minute,
-not a transient DNS failure, not a restart between the spawn and the send — none of these
+not a transient DNS failure, not a restart between the spawn and the send: none of these
 are recoverable, because nothing remembers the message existed.
 
 That is the price of a send that does not hold the response, and it is a fair price for a
@@ -156,7 +156,7 @@ somewhere, which is what the [jobs feature](./jobs.md) is:
 ```rust file=examples/newsletter-queue/src/modules/jobs/newsletter.rs region=job
 ```
 
-Read it against `send_detached` above. Nothing about the sending changed — same `Mailer`,
+Read it against `send_detached` above. Nothing about the sending changed: same `Mailer`,
 same `send_template`, same template. What changed is who holds the failure. `send_detached`
 swallows it into a log line; here the error is *returned*, and returning it is what asks
 for the retry.
@@ -168,7 +168,7 @@ mail:
 ```
 
 Which means the letter exists if and only if the work that justified it was committed. A
-`send_detached` two lines earlier would have gone out regardless — including for a
+`send_detached` two lines earlier would have gone out regardless: including for a
 transaction that rolled back.
 
 `send_detached` is still there, under a permission of its own: the fragment has to stay
@@ -184,23 +184,23 @@ template names its file without panicking.
 
 The sixth earns a look. `send_detached` is proven against a fake server that accepts the
 connection and never answers, so `lettre` stays hung on the SMTP banner: an awaited send
-would block the test outright. Two assertions together — the call returns, and the
-connection is nevertheless made — say what an empty method body could not.
+would block the test outright. Two assertions together (the call returns, and the
+connection is nevertheless made) say what an empty method body could not.
 
-The seventh is `#[ignore]`d and goes out to the SMTP server of the `[mail]` section —
+The seventh is `#[ignore]`d and goes out to the SMTP server of the `[mail]` section:
 Mailpit or MailHog in development. `cargo test -- --ignored` runs it, and
 `RBS_MAIL__SMTP_PORT` overrides the port. See the [testing guide](./testing.md).
 
 ## What it leaves to you
 
-- **when to send** — no route, no hook, no event. The example sends on creation because
+- **when to send**: no route, no hook, no event. The example sends on creation because
   that is what its domain is about;
-- **queueing and retries** — neither is in this feature. `rbs add jobs` is what adds them,
+- **queueing and retries**: neither is in this feature. `rbs add jobs` is what adds them,
   and the section above is how the two fit together;
-- **plain-text alternatives and attachments** — bodies go out as HTML;
+- **plain-text alternatives and attachments**: bodies go out as HTML;
   `lettre::Message` builds multipart if you need it;
-- **bounce handling, unsubscribe links, per-locale templates** — not in this feature;
-- **rate limits** — a provider that throttles will surface as transport errors, and
+- **bounce handling, unsubscribe links, per-locale templates**, not in this feature;
+- **rate limits**: a provider that throttles will surface as transport errors, and
   nothing here backs off.
 
 The code is in your tree, with no banner telling you not to touch it.

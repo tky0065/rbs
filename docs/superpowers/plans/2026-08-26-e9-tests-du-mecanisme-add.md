@@ -1,9 +1,9 @@
-# Tests du mécanisme `add` — plan d'implémentation
+# Tests du mécanisme `add` · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:test-driven-development.
 
-**Goal:** Que les quatre garanties du mécanisme — idempotence, ancre manquante, dépôt
-sale, rollback — soient éprouvées par la commande telle que l'utilisateur la lance, et
+**Goal:** Que les quatre garanties du mécanisme (idempotence, ancre manquante, dépôt
+sale, rollback) soient éprouvées par la commande telle que l'utilisateur la lance, et
 qu'elles tournent sur chaque PR.
 
 **Architecture:** E2 à E6 ont prouvé chaque garantie au niveau de son module, sur des
@@ -33,7 +33,7 @@ ce que le TODO assume délibérément. Le scénario « ancre manquante » est do
   pour les tests d'intégration.
 - Le rollback se provoque sans injection : un **répertoire** posé à l'emplacement d'un
   fichier que le plan doit écrire fait échouer l'écriture sur toute plateforme.
-  `Source::fichiers()` trie par destination — `Dockerfile` précède `docker-compose.yml`,
+  `Source::fichiers()` trie par destination : `Dockerfile` précède `docker-compose.yml`,
   le piège va donc sur le second pour qu'au moins une écriture ait eu lieu avant l'échec.
 
 ## File Structure
@@ -77,7 +77,7 @@ rouge réel sur chaque assertion).
 
 - [ ] **Step 2: Faire passer**
 
-Aucun code de production attendu — les garanties existent depuis E2–E6. Tout rouge qui
+Aucun code de production attendu : les garanties existent depuis E2–E6. Tout rouge qui
 subsiste est un défaut réel du mécanisme, à corriger ici et non à contourner par une
 assertion plus molle.
 
@@ -99,7 +99,7 @@ cargo test --workspace
 
 - [ ] **Step 5: Cocher E9 dans `TODO.md`, avec sa preuve sur une ligne**
 
-- [ ] **Step 6: Commit** — `test(cli): éprouve les quatre garanties du mécanisme add`
+- [ ] **Step 6: Commit** : `test(cli): éprouve les quatre garanties du mécanisme add`
 
 ## Après le plan
 

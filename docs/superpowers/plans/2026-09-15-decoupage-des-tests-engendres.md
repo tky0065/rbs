@@ -1,10 +1,10 @@
-# Découpage des fichiers de tests engendrés — plan d'implémentation
+# Découpage des fichiers de tests engendrés · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development
 > (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps
 > use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal :** aucun fichier de tests rendu chez l'utilisateur — ni `jobs/queue.rs` — ne dépasse
+**Goal :** aucun fichier de tests rendu chez l'utilisateur (ni `jobs/queue.rs`) ne dépasse
 ~250 lignes ; les tests se rangent par préoccupation du code qu'ils éprouvent.
 
 **Architecture :** chaque `tests.rs` trop long devient un répertoire `tests/` (`mod.rs` =
@@ -43,7 +43,7 @@ testcontainers (suites Docker `crates/rbs-cli/tests/integration_*.rs`), Docusaur
 
 ## Outils de vérification communs
 
-**Inventaire des tests d'un exemple** — la preuve qu'un déplacement n'a rien perdu. Le
+**Inventaire des tests d'un exemple** : la preuve qu'un déplacement n'a rien perdu. Le
 segment qui suit `tests::` est retiré, pour que `auth::tests::session::x` et
 `auth::tests::login::x` se comparent :
 
@@ -60,7 +60,7 @@ Avant la tâche : `inventaire examples/<ex> $S/<ex>-avant.txt` ; après :
 `inventaire examples/<ex> $S/<ex>-apres.txt` ; `diff` des deux → **vide**, et
 `wc -l` identique.
 
-**Tailles** — aucune sortie attendue hors exceptions du périmètre :
+**Tailles** : aucune sortie attendue hors exceptions du périmètre :
 
 ```bash
 find examples/*/src -name '*.rs' -not -path '*/target/*' \
@@ -74,7 +74,7 @@ fichiers et le bilan « N créés » à la page).
 
 ---
 
-### Task 1 : `storage` — `tests.rs` → `tests/`
+### Task 1 : `storage` · `tests.rs` → `tests/`
 
 **Files :**
 - Delete : `crates/rbs-cli/templates/features/storage/tests.rs.jinja`
@@ -98,7 +98,7 @@ par `use super::*;` puis ses propres `use`.
 - [ ] **Step 2 :** créer les trois templates en déplaçant le code tel quel ; supprimer
   `tests.rs.jinja` ; déclarer les trois fichiers dans `feature.toml`.
 - [ ] **Step 3 :** reproduire le même découpage dans `examples/file-drop` (même contenu que
-  les templates — ce fragment n'a pas de balise Jinja qui diffère à ce rendu ; le vérifier
+  les templates : ce fragment n'a pas de balise Jinja qui diffère à ce rendu ; le vérifier
   par `diff` de chaque paire).
 - [ ] **Step 4 :** `cargo test -p rbs-cli --test integration_examples` → 22/0 ;
   `cargo test -p rbs-cli --lib` → 0 échec (dont la déclaration des fichiers du fragment).
@@ -109,7 +109,7 @@ par `use super::*;` puis ses propres `use`.
 - [ ] **Step 7 :** `cargo test -p rbs-cli --test integration_storage --no-fail-fast -- --include-ignored` → 0 échec.
 - [ ] **Step 8 :** commit `refactor(storage): range les tests du fragment par backend`.
 
-### Task 2 : `scheduler` — `tests.rs` → `tests/`
+### Task 2 : `scheduler` · `tests.rs` → `tests/`
 
 **Files :**
 - Delete : `crates/rbs-cli/templates/features/scheduler/tests.rs.jinja`
@@ -121,7 +121,7 @@ par `use super::*;` puis ses propres `use`.
   (`a_due_schedule_is_not_moved_by_a_changed_expression` →
   `the_ticker_stops_when_shutdown_is_requested`)
 - Modify : `crates/rbs-cli/templates/features/scheduler/feature.toml`
-- Modify : `crates/rbs-cli/src/cron.rs:181` — `fragment("tests.rs.jinja")` lit désormais
+- Modify : `crates/rbs-cli/src/cron.rs:181` : `fragment("tests.rs.jinja")` lit désormais
   `fragment("tests/expression.rs.jinja")` : c'est là que vivent les appels
   `normaliser("…")` que le test compare au CLI. Vérifier que `fragment` accepte un
   sous-chemin ; sinon l'adapter.
@@ -140,7 +140,7 @@ par `use super::*;` puis ses propres `use`.
 - [ ] **Step 7 :** `integration_scheduler` sous Docker → 0 échec.
 - [ ] **Step 8 :** commit `refactor(scheduler): range les tests du fragment par mécanisme`.
 
-### Task 3 : `jobs` — `tests.rs` → `tests/`
+### Task 3 : `jobs` · `tests.rs` → `tests/`
 
 **Files :**
 - Delete : `crates/rbs-cli/templates/features/jobs/tests.rs.jinja`
@@ -161,14 +161,14 @@ par `use super::*;` puis ses propres `use`.
 - Modify : transcriptions `guides/jobs.md:32`, `guides/scheduler.md:37`,
   `tutorials/jobs.md:36` et jumelles
 
-**Interfaces :** Consumes/Produces `crate::modules::jobs::tests::verrou_base()` — appelé par
+**Interfaces :** Consumes/Produces `crate::modules::jobs::tests::verrou_base()` : appelé par
 les tests de `scheduler` et de `webhooks` ; le chemin ne change pas (`pub(crate) mod tests;`
 dans `jobs/mod.rs`, `pub(crate) fn verrou_base` dans `tests/mod.rs`).
 
 - [ ] **Step 1 :** inventaires avant (`newsletter-queue`, `event-hub`).
 - [ ] **Step 2 :** découper, déclarer ; nommer le sous-module `queue` ne masque pas
   `super::queue` du fragment : dans `tests/queue.rs`, `use super::*;` importe le module
-  `queue` du harnais — vérifier la résolution par la compilation, renommer le fichier en
+  `queue` du harnais : vérifier la résolution par la compilation, renommer le fichier en
   `reservation.rs` si elle échoue.
 - [ ] **Step 3 :** même découpage dans les deux exemples ; `integration_examples` 22/0.
 - [ ] **Step 4 :** inventaires après, `diff` vides ; tailles ; fmt/clippy des deux exemples.
@@ -191,7 +191,7 @@ dans `jobs/mod.rs`, `pub(crate) fn verrou_base` dans `tests/mod.rs`).
   `src/modules/jobs/queue/<f>.rs`)
 - Modify : les deux exemples, `src/modules/jobs/queue.rs` → `queue/…`
 - Vérifier : `grep -rn 'queue\.rs' crates/rbs-cli/src crates/rbs-cli/tests docs/docs docs/i18n examples/README.md`
-  — chaque occurrence suit (transcriptions `+ src/modules/jobs/queue.rs créé`, citations
+  : chaque occurrence suit (transcriptions `+ src/modules/jobs/queue.rs créé`, citations
   `file=… region=…`)
 
 **Interfaces :** chemins conservés : `jobs::enqueue`, `jobs::enqueue_at` (réexport de
@@ -207,7 +207,7 @@ Un `generate job` ou un fragment qui écrit `jobs::queue::…` doit compiler inc
   0 échec ; inventaires après, `diff` vides.
 - [ ] **Step 6 :** commit `refactor(jobs): scinde la file en dépôt, réservation et issue`.
 
-### Task 5 : `webhooks` — `tests.rs` → `tests/`
+### Task 5 : `webhooks` · `tests.rs` → `tests/`
 
 **Files :**
 - Delete : `crates/rbs-cli/templates/features/webhooks/tests.rs.jinja`
@@ -233,7 +233,7 @@ Un `generate job` ou un fragment qui écrit `jobs::queue::…` doit compiler inc
 - [ ] **Step 5 :** `integration_webhooks` → 0 échec ; inventaire après, `diff` vide.
 - [ ] **Step 6 :** commit `refactor(webhooks): range les tests du fragment par préoccupation`.
 
-### Task 6 : `auth` — `session`, `password`, `verification`
+### Task 6 : `auth` · `session`, `password`, `verification`
 
 **Files :**
 - Delete : `crates/rbs-cli/templates/features/auth/tests/session.rs.jinja`,
@@ -253,7 +253,7 @@ Un `generate job` ou un fragment qui écrit `jobs::queue::…` doit compiler inc
     `me_returns_the_callers_profile` ;
   - `refresh.rs.jinja` : `a_valid_refresh_returns_a_new_pair` →
     `the_other_sessions_of_the_same_account_stay_valid` (rotation, rejeu, expiration,
-    logout) — s'il dépasse ~250 lignes, les tests de logout passent dans `logout.rs.jinja` ;
+    logout) : s'il dépasse ~250 lignes, les tests de logout passent dans `logout.rs.jinja` ;
   - `sessions.rs.jinja` : les quatre tests de liste et de révocation nommée/totale ;
   - `roles.rs.jinja` : `admin_only_route`, `user_or_above_route`, `with_token`,
     `login_as_admin` et les cinq tests de rôle ;
@@ -268,7 +268,7 @@ Un `generate job` ou un fragment qui écrit `jobs::queue::…` doit compiler inc
   - `guard.rs.jinja` : `the_verified_guard_opens_only_after_verification`,
     `identity_leaves_the_account_it_read_for_the_verified_guard` (retirés de
     `verification.rs.jinja`).
-- Modify : `tests/mod.rs.jinja` — reçoit les aides partagées par plusieurs fichiers
+- Modify : `tests/mod.rs.jinja` : reçoit les aides partagées par plusieurs fichiers
   (`login_as`, `refresh_for`, `refresh`, `session_row`, `logout`, `access_for` selon leurs
   appelants) et les `mod …;`. S'il dépasse ~250 lignes, les constructeurs de requêtes
   (`call`, `without_body`, `post_json`, `post_json_authenticated`, `get_authenticated`,
@@ -294,7 +294,7 @@ Un `generate job` ou un fragment qui écrit `jobs::queue::…` doit compiler inc
 - [ ] **Step 6 :** `integration_auth` → 16/0 ; inventaires après, `diff` vides.
 - [ ] **Step 7 :** commit `refactor(auth): range les tests du fragment par route`.
 
-### Task 7 : CRUD engendré — `tests.rs` → `tests/`
+### Task 7 : CRUD engendré · `tests.rs` → `tests/`
 
 **Files :**
 - Delete : `crates/rbs-cli/templates/feature/tests.rs.jinja`
@@ -302,24 +302,24 @@ Un `generate job` ou un fragment qui écrit `jobs::queue::…` doit compiler inc
   - `mod.rs.jinja` : les `use`, `application`, `call`, le bloc `auth` (`JETON`, `token`,
     `bearer`), `request`, `without_body`, `compare`, `filled`, `unique_number`,
     `creation`, `modification` (lignes 1-213 de l'ancien template, conditions comprises),
-    puis les `mod …;` — chacun sous la même condition que le fichier qu'il déclare ;
+    puis les `mod …;` : chacun sous la même condition que le fichier qu'il déclare ;
   - `lifecycle.rs.jinja` : `the_full_lifecycle_goes_through_the_api`,
     `the_list_travels_compressed_when_the_client_accepts_it`,
     `two_creations_in_a_row_carry_increasing_ids`, et sous `cursor`
     `the_cursor_walks_every_page_without_duplicates` (rendu si `creatable`) ;
   - `errors.rs.jinja` : `an_invalid_email_returns_422` (sous `email_field`),
     `an_unknown_sort_column_returns_400`, `a_replayed_unique_value_returns_409` (sous
-    `unique_field`), `an_unknown_id_returns_404`, `an_unreadable_body_returns_400` —
+    `unique_field`), `an_unknown_id_returns_404`, `an_unreadable_body_returns_400` :
     toujours rendu ;
   - `filter.rs.jinja` : `the_filter_narrows_the_list`,
-    `contains_reads_percent_and_underscore_literally` — rendu sous `filterable` ;
+    `contains_reads_percent_and_underscore_literally` : rendu sous `filterable` ;
   - `access.rs.jinja` : `an_anonymous_request_returns_401`,
-    `an_anonymous_read_returns_401` — rendu sous `auth` ;
-  - `content.rs.jinja` : `binary`, `call_raw` et les scénarios de contenu — rendu sous
+    `an_anonymous_read_returns_401` : rendu sous `auth` ;
+  - `content.rs.jinja` : `binary`, `call_raw` et les scénarios de contenu : rendu sous
     `with_upload`.
   Relire l'ancien template ligne à ligne pour affecter chaque scénario et chaque garde
   Jinja ; un scénario qu'aucune condition ne rend plus est une faute.
-- Modify : `crates/rbs-cli/src/generate/tests_http.rs` — `render(feature)` rend
+- Modify : `crates/rbs-cli/src/generate/tests_http.rs` : `render(feature)` rend
   `Result<Vec<(&'static str, String)>, minijinja::Error>` : `("tests/mod.rs", …)` puis
   chaque fichier dont la condition tient ; le contexte minijinja actuel est partagé par
   tous les rendus et reçoit les booléens de présence (`with_lifecycle`, `with_filter`,
@@ -329,10 +329,10 @@ Un `generate job` ou un fragment qui écrit `jobs::queue::…` doit compiler inc
   `the_cursor_trials_render_the_frozen_fixture`, rustfmt) portent sur la concaténation
   des fichiers rendus, ou sur le fichier visé ; les fixtures figées se scindent comme les
   templates.
-- Modify : `crates/rbs-cli/src/generate/command.rs:636-638` — un `files.push` par fichier
+- Modify : `crates/rbs-cli/src/generate/command.rs:636-638` : un `files.push` par fichier
   rendu ; `command.rs:1110` (liste attendue) nomme `tests/mod.rs` et `tests/errors.rs`.
 - Modify : `crates/rbs-cli/tests/integration_examples.rs:78` (`edite_a_la_main`) et
-  `:714-721` — le fichier où atterrit le test 403 écrit à la main de
+  `:714-721` : le fichier où atterrit le test 403 écrit à la main de
   `examples/blog-auth/src/posts/` (dans `access.rs`) ; `integration_crud.rs:652`
   (commentaire).
 - Modify : les cinq CRUD d'exemple (`hello-crud/src/articles`, `blog-auth/src/posts`,
@@ -348,7 +348,7 @@ Un `generate job` ou un fragment qui écrit `jobs::queue::…` doit compiler inc
 
 - [ ] **Step 1 :** inventaires avant des cinq exemples.
 - [ ] **Step 2 :** écrire d'abord le test unitaire rouge dans `tests_http.rs` :
-  `a_complete_crud_renders_its_tests_as_a_directory` — pour une feature avec champ
+  `a_complete_crud_renders_its_tests_as_a_directory`, pour une feature avec champ
   filtrable, `auth` et `--with-upload`, `render` rend exactement
   `["tests/mod.rs", "tests/lifecycle.rs", "tests/errors.rs", "tests/filter.rs",
   "tests/access.rs", "tests/content.rs"]`, et sans ces options
@@ -373,7 +373,7 @@ Un `generate job` ou un fragment qui écrit `jobs::queue::…` doit compiler inc
   `add webhooks` et `generate crud` vivent dans des répertoires `tests/`, un fichier par
   préoccupation ; `jobs/queue.rs` devient `jobs/queue/` ; un projet déjà engendré garde
   ses fichiers.
-- Modify : `crates/rbs-cli/notes/1.5.0.md` — une section courte : rien à faire pour un
+- Modify : `crates/rbs-cli/notes/1.5.0.md` : une section courte : rien à faire pour un
   projet existant ; un CRUD engendré désormais porte `tests/`.
 
 - [ ] **Step 1 :** écrire les trois entrées.

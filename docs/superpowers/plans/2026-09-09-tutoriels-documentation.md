@@ -1,4 +1,4 @@
-# Tutoriels de la documentation — Plan d'implémentation
+# Tutoriels de la documentation · Plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -202,7 +202,7 @@ Expected: PASS.
 suivant le gabarit : `rbs new` (l'étape décisive, marquée), `cd demo && docker compose up -d`,
 `rbs migrate up`, `cargo run`. La section « Vérifier » interroge `curl localhost:8080/health`.
 
-La page ne cite **aucun** code — elle ne montre que des commandes — et sa section « Ce qui a
+La page ne cite **aucun** code (elle ne montre que des commandes) et sa section « Ce qui a
 été installé » est donc remplacée par un renvoi vers `../architecture.md`.
 
 Pour l'installation du CLI, renvoyer à `../getting-started.md` plutôt que de la répéter.
@@ -218,7 +218,7 @@ Pour l'installation du CLI, renvoyer à `../getting-started.md` plutôt que de l
 }
 ```
 
-Le fichier français porte le même contenu — Docusaurus lit le libellé traduit dans
+Le fichier français porte le même contenu : Docusaurus lit le libellé traduit dans
 `current.json`, où il faut ajouter, à côté des deux clés existantes :
 
 ```json
@@ -255,7 +255,7 @@ git commit -m "docs: ouvre une section tutoriels sur un prologue commun"
 
 ---
 
-### Task 2: Ma première ressource — `generate crud`
+### Task 2: Ma première ressource · `generate crud`
 
 **Files:**
 - Create: `docs/docs/tutorials/first-resource.md` et sa jumelle fr
@@ -331,7 +331,7 @@ git commit -m "docs: ajoute le tutoriel du premier CRUD"
 
 ---
 
-### Task 3: Fermer l'API aux inconnus — `add auth`
+### Task 3: Fermer l'API aux inconnus · `add auth`
 
 **Files:**
 - Create: `docs/docs/tutorials/auth.md` et sa jumelle fr
@@ -405,7 +405,7 @@ git commit -m "docs: ajoute le tutoriel de la protection des routes"
 
 ---
 
-### Task 4: Recevoir un fichier — `add storage`
+### Task 4: Recevoir un fichier · `add storage`
 
 **Files:**
 - Create: `docs/docs/tutorials/storage.md` et sa jumelle fr
@@ -474,7 +474,7 @@ git commit -m "docs: ajoute le tutoriel du dépôt de fichiers"
 
 ---
 
-### Task 5: Envoyer un mail — `add mail`
+### Task 5: Envoyer un mail · `add mail`
 
 **Files:**
 - Create: `docs/docs/tutorials/mail.md` et sa jumelle fr
@@ -540,7 +540,7 @@ git commit -m "docs: ajoute le tutoriel de l'envoi de mail"
 
 ---
 
-### Task 6: Ne pas recalculer deux fois — `add redis`
+### Task 6: Ne pas recalculer deux fois · `add redis`
 
 **Files:**
 - Create: `docs/docs/tutorials/cache.md` et sa jumelle fr
@@ -609,7 +609,7 @@ git commit -m "docs: ajoute le tutoriel de la mise en cache"
 
 ---
 
-### Task 7: Sortir le travail long de la requête — `add jobs`
+### Task 7: Sortir le travail long de la requête · `add jobs`
 
 **Files:**
 - Create: `docs/docs/tutorials/jobs.md` et sa jumelle fr
@@ -676,7 +676,7 @@ rien), l'inscription du job dans `registry()`, et l'enfilage depuis un service.
 Le point pédagogique, qui est le cœur du module : la file est une **ligne en base**, donc
 l'enfilage vit dans la transaction qui l'a motivé. Un travail poussé dans Redis survit au
 rollback qui l'annule ; ici, le job existe si et seulement si le travail qui l'a motivé
-existe. Dire aussi le prix — le débit est borné par la base.
+existe. Dire aussi le prix : le débit est borné par la base.
 
 - [ ] **Step 4: Écrire « Ce qui a été installé »**
 
@@ -710,7 +710,7 @@ git commit -m "docs: ajoute le tutoriel de la file de travaux"
 
 ---
 
-### Task 8: Voir ce que fait l'API — `add observability`
+### Task 8: Voir ce que fait l'API · `add observability`
 
 La seule tâche qui touche `examples/`, et donc la seule qui doit rejouer le test de
 non-dérive.
@@ -730,7 +730,7 @@ Expected: seule `tests.rs` porte une région (`cardinalite`).
 
 Ouvrir `examples/newsletter-queue/src/modules/observability/mod.rs`. La fonction
 `pub async fn serve` y commence ligne 37 ; encadrer la portion qui va du `let listener` au
-`);` fermant le `Router` — soit les lignes 49 à 59 dans l'état actuel du fichier —, en
+`);` fermant le `Router` (soit les lignes 49 à 59 dans l'état actuel du fichier), en
 plaçant les marqueurs seuls sur leur ligne, à l'indentation du code encadré :
 
 ```rust
@@ -823,7 +823,7 @@ git commit -m "docs: ajoute le tutoriel des métriques"
 
 ---
 
-### Task 9: Appeler l'API en TypeScript — `generate client`
+### Task 9: Appeler l'API en TypeScript · `generate client`
 
 **Files:**
 - Create: `docs/docs/tutorials/typescript-client.md` et sa jumelle fr
@@ -898,12 +898,12 @@ git commit -m "docs: ajoute le tutoriel du client typescript"
 
 **Interfaces:**
 - Consomme : les neuf pages des tâches 1 à 9.
-- Produit : rien — c'est la tâche terminale.
+- Produit : rien : c'est la tâche terminale.
 
 - [ ] **Step 1: Inscrire la section dans l'introduction**
 
 Dans `docs/docs/intro.md`, section « Where to go next », insérer une entrée **juste après**
-celle de « Getting started » — un lecteur installe avant de suivre un tutoriel :
+celle de « Getting started » : un lecteur installe avant de suivre un tutoriel :
 
 ```markdown
 - **[Tutorials](./tutorials/setup.md)** — nine step-by-step pages, one module at a time,
@@ -943,7 +943,7 @@ décalage des positions.
 - [ ] **Step 5: Compter les transcrits pour vérifier qu'aucun n'a été perdu**
 
 Run: `grep -ro "rbs:transcript" docs/docs docs/i18n --include="*.md" | wc -l`
-Expected: `38` — les 20 d'avant (10 par langue) plus les 9 pages × 2 langues.
+Expected: `38` : les 20 d'avant (10 par langue) plus les 9 pages × 2 langues.
 
 - [ ] **Step 6: Commit**
 
@@ -958,7 +958,7 @@ git commit -m "docs: raccorde les tutoriels à l'introduction"
 
 Rappelé ici pour qu'aucune tâche ne dérive vers ces terrains, tous écartés par la spec :
 
-- **Pas de tutoriel pour `scheduler`, `webhooks`, `audit`, `cors`, `rate-limit`, `ci`, `docker`** — aucun exemple ne porte leur code, et la documentation n'écrit aucun extrait à la main.
+- **Pas de tutoriel pour `scheduler`, `webhooks`, `audit`, `cors`, `rate-limit`, `ci`, `docker`** : aucun exemple ne porte leur code, et la documentation n'écrit aucun extrait à la main.
 - **Aucun guide n'est modifié.** Si un tutoriel semble avoir besoin d'un paragraphe qui vit dans un guide, il y renvoie.
 - **Aucun cinquième projet dans `examples/`.**
 - **Les `curl` ne sont pas gardés** par un transcrit : le harnais lance une commande dans un répertoire temporaire, il ne démarre pas de serveur.

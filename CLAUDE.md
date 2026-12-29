@@ -6,8 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Le workspace est en place et les six jalons de la feuille de route, de la v0.1 à la v1.1,
 sont livrés ; les versions 1.2 à 1.4, la 1.6.0, la 1.7.0 et la 1.8.0 sont publiées (`ROADMAP.md`,
-`CHANGELOG.md`). La racine porte deux crates publiables — `crates/rbs-core` et `crates/rbs-cli`,
-publiées séparément sur crates.io — six projets d'exemple compilés en CI, et le site
+`CHANGELOG.md`). La racine porte deux crates publiables (`crates/rbs-core` et `crates/rbs-cli`,
+publiées séparément sur crates.io) six projets d'exemple compilés en CI, et le site
 Docusaurus sous `docs/`. Le nom `rbs` étant déjà pris sur crates.io, le binaire s'installe
 par `cargo install rbs-cli`.
 
@@ -17,7 +17,7 @@ Quatre fichiers portent la décision :
 |---|---|
 | `docs/superpowers/specs/2026-08-25-rbs-design.md` | La spec. Autorité sur toute décision d'architecture. |
 | `IMPROVE.md` | Le backlog ouvert. Les tâches restantes, force-rankées de `P0` à `P3`, chacune avec le `fichier:ligne` qui l'atteste. |
-| `TODO.md` | Journal clos : les 147 tâches des cinq jalons livrés, chacune avec sa preuve datée. Ce n'est plus un backlog, on n'y coche plus rien — et il n'est pas déprécié pour autant. |
+| `TODO.md` | Journal clos : les 147 tâches des cinq jalons livrés, chacune avec sa preuve datée. Ce n'est plus un backlog, on n'y coche plus rien, et il n'est pas déprécié pour autant. |
 | `ROADMAP.md` | Les jalons et le hors-périmètre. |
 
 ## Exécuter une tâche du backlog
@@ -58,7 +58,7 @@ réellement que rbs fonctionne.
 
 `integration_examples.rs` est à part : il régénère les cinq projets d'`examples/` et les
 compare octet à octet à ce qui est versionné. Toute template modifiée le fait échouer tant
-que les exemples n'ont pas suivi — `examples/README.md` donne, projet par projet, les
+que les exemples n'ont pas suivi : `examples/README.md` donne, projet par projet, les
 commandes exactes qui les reconstruisent. Un exemple périmé fait mentir la documentation,
 qui n'en cite aucune ligne écrite à la main.
 
@@ -78,7 +78,7 @@ Les templates vivent **dans** la crate qui les embarque, et non à la racine : `
 package` n'emporte aucun fichier extérieur au paquet, et `include = [...]` ne lève pas
 cette règle. À la racine, `rbs-cli` compilait en local et échouait à se publier.
 
-Les deux crates sont indépendantes — `rbs-cli` ne dépend pas de `rbs-core`, qu'il ne fait
+Les deux crates sont indépendantes : `rbs-cli` ne dépend pas de `rbs-core`, qu'il ne fait
 qu'inscrire dans les manifestes qu'il génère. Elles se publient séparément.
 
 **La frontière noyau / généré est la décision structurante du projet** : `rbs-core` porte
@@ -94,19 +94,19 @@ controller → service → repository → model
 ```
 
 Chaque couche ne voit que la suivante. Un `service` n'accède jamais *directement* à
-`DatabaseConnection` — il la reçoit et la passe au `repository`, seul à construire une
+`DatabaseConnection` : il la reçoit et la passe au `repository`, seul à construire une
 requête SeaORM ; un `controller` n'en construit jamais. Cette règle rend chaque fichier
 lisible isolément.
 
 **Le CLI ne réécrit jamais d'AST.** Il insère dans des ancres en commentaires, vingt-deux
-au total, énumérées par `ANCRES` dans `crates/rbs-cli/src/anchors.rs` — c'est cette liste que
+au total, énumérées par `ANCRES` dans `crates/rbs-cli/src/anchors.rs` : c'est cette liste que
 `rbs doctor` parcourt, et non celle-ci :
 
 
 | Ancre | Fichier |
 |---|---|
 | `// <rbs:features>` | `src/lib.rs`, ou `src/main.rs` sur un projet sans bibliothèque |
-| `// <rbs:modules>` | `src/modules/mod.rs` — le point de montage des fragments, optionnelle |
+| `// <rbs:modules>` | `src/modules/mod.rs` : le point de montage des fragments, optionnelle |
 | `// <rbs:routes>` | `src/router.rs` |
 | `// <rbs:layers>` | `src/router.rs` |
 | `// <rbs:openapi>` | `src/openapi.rs` |
@@ -116,17 +116,17 @@ au total, énumérées par `ANCRES` dans `crates/rbs-cli/src/anchors.rs` — c'e
 | `// <rbs:state_init>` | `src/state.rs` |
 | `// <rbs:startup>` | `src/main.rs` |
 | `// <rbs:seeds>` | `src/seeds/main.rs` |
-| `# <rbs:services>` | `docker-compose.yml` — la seule en YAML, optionnelle |
-| `# <rbs:ignore>` | `.gitignore` — ce qu'un fragment exclut du dépôt, optionnelle |
-| `# <rbs:make>` | `Makefile` — le raccourci qu'ajoute un fragment, optionnelle |
+| `# <rbs:services>` | `docker-compose.yml` : la seule en YAML, optionnelle |
+| `# <rbs:ignore>` | `.gitignore` : ce qu'un fragment exclut du dépôt, optionnelle |
+| `# <rbs:make>` | `Makefile` : le raccourci qu'ajoute un fragment, optionnelle |
 | `// <rbs:health_probes>` | `src/health/controller.rs` |
-| `// <rbs:jobs>` | `src/modules/jobs/mod.rs` — le registre que pose le fragment `jobs`, optionnelle |
-| `// <rbs:job_modules>` | `src/modules/jobs/mod.rs` — la déclaration du module qu'engendre `rbs generate job`, optionnelle |
-| `// <rbs:schedules>` | `src/modules/scheduler/mod.rs` — l'échéance qu'engendre `rbs generate job --every`, optionnelle |
-| `// <rbs:auth_impl>` | `src/auth/mod.rs` — la seule ancre *intérieure* à un bloc `impl`, posée par le fragment `auth`, optionnelle |
-| `// <rbs:vite_proxy>` | `frontend/vite.config.ts` — les préfixes que le serveur de développement relaie au binaire, posés par le fragment `frontend`, optionnelle |
-| `// <rbs:admin_routes>` | `frontend/src/admin/montage.ts` — la table de routage de l'espace d'administration, posée par le fragment `frontend-admin`, optionnelle |
-| `// <rbs:admin_rail>` | `frontend/src/admin/rail.ts` — les entrées du rail, posées par le même fragment, optionnelle |
+| `// <rbs:jobs>` | `src/modules/jobs/mod.rs` : le registre que pose le fragment `jobs`, optionnelle |
+| `// <rbs:job_modules>` | `src/modules/jobs/mod.rs` : la déclaration du module qu'engendre `rbs generate job`, optionnelle |
+| `// <rbs:schedules>` | `src/modules/scheduler/mod.rs` : l'échéance qu'engendre `rbs generate job --every`, optionnelle |
+| `// <rbs:auth_impl>` | `src/auth/mod.rs` : la seule ancre *intérieure* à un bloc `impl`, posée par le fragment `auth`, optionnelle |
+| `// <rbs:vite_proxy>` | `frontend/vite.config.ts` : les préfixes que le serveur de développement relaie au binaire, posés par le fragment `frontend`, optionnelle |
+| `// <rbs:admin_routes>` | `frontend/src/admin/montage.ts` : la table de routage de l'espace d'administration, posée par le fragment `frontend-admin`, optionnelle |
+| `// <rbs:admin_rail>` | `frontend/src/admin/rail.ts` : les entrées du rail, posées par le même fragment, optionnelle |
 
 Onze sont optionnelles. Neuf le sont parce que leur fichier porteur peut manquer :
 `modules`, sur un projet qui n'a encore reçu aucun fragment ; `services`, sur un projet
@@ -137,12 +137,12 @@ Les deux dernières, `ignore` et `make`, vivent dans des fichiers que le squelet
 toujours : elles sont optionnelles parce que ces fichiers appartiennent au développeur, qui
 peut les avoir supprimés.
 
-`make` vise le `Makefile` que pose le squelette : des **raccourcis** — le mot du
-`CONTEXT.md` — qui n'appellent que `cargo`, `npm` et `docker compose`, jamais `rbs`. Un
+`make` vise le `Makefile` que pose le squelette : des **raccourcis** (le mot du
+`CONTEXT.md`) qui n'appellent que `cargo`, `npm` et `docker compose`, jamais `rbs`. Un
 projet engendré appartient à son auteur et doit tourner sur une machine qui n'a pas le
 générateur. **Un fragment n'inscrit une cible que s'il apporte un exécutable de plus à
 lancer** : `frontend` en pose trois et sa moitié de `make dev`, `docker` en pose une,
-`jobs` et `observability` aucune — ce qu'ils apportent tourne déjà dans le binaire. Les
+`jobs` et `observability` aucune : ce qu'ils apportent tourne déjà dans le binaire. Les
 noms de cibles sont invariants et en anglais quelle que soit `--lang` ; seules les
 descriptions qu'affiche `make help` sont traduites.
 
@@ -151,28 +151,28 @@ méthode, et une ancre mal placée y romprait la compilation plutôt que d'ajout
 morte.
 
 `vite_proxy`, `admin_routes` et `admin_rail` sont les trois seules du frontend, et les
-seules en TypeScript — `services`, `ignore` et `make`, elles, sont les trois seules au
+seules en TypeScript : `services`, `ignore` et `make`, elles, sont les trois seules au
 marqueur `#`.
 Les trois prennent `//` : un `#` n'ouvre pas un commentaire en TypeScript, où il ne nomme
 qu'un membre privé de classe, et l'ancre y arrêterait la construction du client plutôt que
 de s'y taire. Il n'y en a pas de quatrième pour déclarer le module d'un écran : en
 TypeScript, l'import qui donne son composant à la route *est* la déclaration, là où Rust
 demande un `pub mod` distinct du montage. `admin_rail` vit dans un module `.ts` et non
-dans le `<template>` de la coquille — le mécanisme ne sait ouvrir une ancre que derrière
-`//` ou `#` — et le rail, servi deux fois, parcourt cette liste aux deux endroits.
+dans le `<template>` de la coquille (le mécanisme ne sait ouvrir une ancre que derrière
+`//` ou `#`) et le rail, servi deux fois, parcourt cette liste aux deux endroits.
 
-`generate crud` en emploie six, sept sur un projet portant le fragment `frontend` — il
+`generate crud` en emploie six, sept sur un projet portant le fragment `frontend` (il
 inscrit alors le préfixe de route de la table dans `vite_proxy`, faute de quoi `npm run dev`
-rendrait l'application en réponse à son appel — et neuf s'il porte aussi `frontend-admin` :
+rendrait l'application en réponse à son appel) et neuf s'il porte aussi `frontend-admin` :
 il y écrit l'écran d'administration de la table, et le monte par `admin_routes` et
 `admin_rail`. Ces trois-là sont les seules ancres que la commande vise sans qu'elles
 appartiennent au squelette, et les seules qu'elle saute plutôt que de refuser quand l'ancre
 manque.
-`generate job` en emploie trois — `job_modules` et
+`generate job` en emploie trois : `job_modules` et
 `schedules`, qui ne servent qu'à lui, et `jobs`, où le fragment `webhooks` inscrit aussi sa
 livraison ; les autres appartiennent aux fragments qu'installe `add`. Une ancre insérée dans `<rbs:layers>` est *intérieure* à `trace` et `request_id` :
 un `.layer()` enveloppe ce qui le précède, si bien qu'un middleware posé là voit le
-`request_id` et que ses propres réponses courtes — un 429, un préflight refusé — restent
+`request_id` et que ses propres réponses courtes (un 429, un préflight refusé) restent
 dans la trace.
 
 Ancre absente → le CLI n'écrit rien et affiche le bloc à coller. Toute commande modifiant un projet
@@ -185,7 +185,7 @@ migration depuis `--fields`, sans base de données démarrée. L'inverse de
 
 Deux contraintes techniques à connaître avant de toucher aux templates ou aux logs :
 minijinja utilise des **délimiteurs alternatifs** (Jinja et `format!` se disputent `{{ }}`),
-et le formateur de logs `pretty` est un `FormatEvent` maison — celui de
+et le formateur de logs `pretty` est un `FormatEvent` maison : celui de
 `tracing-subscriber` est trop verbeux pour l'objectif de lisibilité du projet.
 
 ## Conventions de code
@@ -193,7 +193,7 @@ et le formateur de logs `pretty` est un `FormatEvent` maison — celui de
 - **Un commentaire explique le *pourquoi*, jamais le *quoi*.** Un commentaire qui
   paraphrase la ligne suivante se supprime.
 - `#![warn(missing_docs)]` sur `rbs-core` : les items publics portent un `///` d'une à
-  trois lignes — seule exception à la règle ci-dessus.
+  trois lignes : seule exception à la règle ci-dessus.
 - Le code généré par le CLI ne commente que ses points d'extension. Pas de bandeau
   « généré, ne pas modifier » : ce code est fait pour être modifié.
 - Un fichier de feature au-delà de ~200 lignes signale une feature à scinder.
@@ -202,7 +202,7 @@ et le formateur de logs `pretty` est un `FormatEvent` maison — celui de
 
 ## Commits
 
-**Conventional Commits, et rien d'autre.** `type(portée): sujet` — sujet en français, à
+**Conventional Commits, et rien d'autre.** `type(portée): sujet` : sujet en français, à
 l'impératif, sans majuscule initiale ni point final. Types employés : `feat`, `fix`,
 `docs`, `test`, `refactor`, `perf`, `ci`, `build`, `chore`.
 
@@ -217,7 +217,7 @@ Un message décrit **ce qui est fait dans le dépôt**, jamais le processus qui 
 
 Le corps porte le *pourquoi* technique du changement et, sous un intertitre
 `Vérifications :`, les commandes lancées avec leur résultat réel. C'est là que vit le
-détail des preuves — `TODO.md` n'en garde qu'une ligne.
+détail des preuves : `TODO.md` n'en garde qu'une ligne.
 
 Travailler sur une branche dédiée, jamais directement sur `main`.
 

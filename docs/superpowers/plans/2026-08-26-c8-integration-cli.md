@@ -1,8 +1,8 @@
-# Test d'intégration du CLI — plan d'implémentation
+# Test d'intégration du CLI · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** prouver, en invoquant le binaire livré, qu'un projet créé par `rbs new` compile et passe ses tests — ce qu'aucun test unitaire de `new::` ne peut établir.
+**Goal:** prouver, en invoquant le binaire livré, qu'un projet créé par `rbs new` compile et passe ses tests : ce qu'aucun test unitaire de `new::` ne peut établir.
 
 **Architecture:** un test d'intégration unique dans `crates/rbs-cli/tests/`, marqué `#[ignore]`, qui déroule `rbs new` dans un `TempDir` puis lance `cargo build` et `cargo test` sur le projet obtenu. Trois décisions le séparent des tests unitaires existants :
 
@@ -19,7 +19,7 @@
 - Le test porte `#[ignore]` : `cargo test --workspace` reste rapide en local. La CI le lance par une étape dédiée.
 - Aucun Docker, aucun PostgreSQL. Le squelette ne génère pas encore de test ; c'est D8 qui lui en donne et D13 qui branche `testcontainers`.
 - `cargo build` et `cargo test` du projet généré passent `--workspace` : la crate `migration` est membre du projet sans être une dépendance de sa racine, donc elle échapperait autrement à la compilation.
-- `cargo clippy --workspace --all-targets -- -D warnings` et `cargo fmt --all --check` restent propres — `--all-targets` compile le nouveau test sans l'exécuter.
+- `cargo clippy --workspace --all-targets -- -D warnings` et `cargo fmt --all --check` restent propres : `--all-targets` compile le nouveau test sans l'exécuter.
 
 ---
 
@@ -102,7 +102,7 @@ Expected: `1 passed`. Le premier lancement compile tout le projet généré ; le
 
 ### Task 2 : la preuve du rouge
 
-**Files:** aucun de façon durable — une modification temporaire de `templates/project/src/main.rs.jinja`, restaurée par `git checkout`.
+**Files:** aucun de façon durable : une modification temporaire de `templates/project/src/main.rs.jinja`, restaurée par `git checkout`.
 
 Le critère dit « échoue si le projet généré ne compile pas ». Un test vert ne le démontre pas : il faut voir le rouge, et le voir sur l'étape `cargo build`, pas sur `rbs new`.
 
@@ -139,7 +139,7 @@ Après `cargo test`, `--workspace` plutôt qu'un nom de test précis pour que D1
 - [x] **Step 2 : vérifier l'ensemble**
 
 Run: `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo fmt --all --check`
-Expected: tout vert, aucun warning, et `cargo test --workspace` toujours rapide — le test lourd est ignoré.
+Expected: tout vert, aucun warning, et `cargo test --workspace` toujours rapide : le test lourd est ignoré.
 
 - [x] **Step 3 : cocher C8 et commiter**
 

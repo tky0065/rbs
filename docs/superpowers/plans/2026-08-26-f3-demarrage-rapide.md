@@ -1,16 +1,16 @@
-# F3 — Démarrage rapide (FR + EN)
+# F3 · Démarrage rapide (FR + EN)
 
 ## Décision
 
 La page est complète et exacte sur l'essentiel : elle traite déjà le `--core-path` rendu
 nécessaire par la non-publication de `rbs-core`, et la collision de nom avec le `rbs` de
-Ruby. Ce qui la bloquait tenait au dépôt, pas au texte — et le dépôt a changé.
+Ruby. Ce qui la bloquait tenait au dépôt, pas au texte, et le dépôt a changé.
 
 Un seul passage est devenu faux. Un encart `:::caution` avertit que `main` « ne porte pas
 toujours toutes les commandes » et renvoie le lecteur vers un « arbre de développement de
 la 0.1 ». La vérification de F13 établit le contraire : le binaire installé depuis le
 dépôt public expose `new`, `add`, `generate`, `migrate` et `doctor`. Un encart qui envoie
-chercher un dépôt inexistant coûte plus qu'il ne protège — et c'est exactement la question
+chercher un dépôt inexistant coûte plus qu'il ne protège, et c'est exactement la question
 que le critère de sortie V1 interdit de faire naître.
 
 ## Étapes
@@ -25,7 +25,7 @@ que le critère de sortie V1 interdit de faire naître.
 ## Preuve
 
 Le critère est « suivi à la lettre sur une machine vierge, sans intervention extérieure ».
-Ce qui l'empêchait — un `origin/main` périmé — ne l'empêche plus.
+Ce qui l'empêchait (un `origin/main` périmé) ne l'empêche plus.
 
 Réserve à consigner : le clone porte `origin/main`, qui n'a pas les commits de CI et de
 publication du site faits aujourd'hui. Ils ne touchent ni le CLI ni les templates, donc le

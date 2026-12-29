@@ -1,10 +1,10 @@
-# Route `/health` — plan d'implémentation
+# Route `/health` · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** qu'un orchestrateur puisse distinguer une application vivante d'une application coupée de sa base, sans avoir à interroger une route métier.
 
-**Architecture:** la spec porte ici la même tension qu'en B2 — « health check » est listé côté noyau, `features/health/` côté projet généré — tranchée de la même façon : `rbs-core` porte le handler et la logique, le projet génère la feature qui la monte et reste libre d'en changer la route. Le handler est générique sur `HasCoreState`, donc montable sur l'`AppState` d'un projet comme sur un `CoreState` nu. La décision est séparée du transport par une fonction pure : sans base démarrée, seule la branche 503 est atteignable par une requête réelle, et laisser l'autre moitié non couverte jusqu'à D13 serait un trou inutile.
+**Architecture:** la spec porte ici la même tension qu'en B2 (« health check » est listé côté noyau, `features/health/` côté projet généré) tranchée de la même façon : `rbs-core` porte le handler et la logique, le projet génère la feature qui la monte et reste libre d'en changer la route. Le handler est générique sur `HasCoreState`, donc montable sur l'`AppState` d'un projet comme sur un `CoreState` nu. La décision est séparée du transport par une fonction pure : sans base démarrée, seule la branche 503 est atteignable par une requête réelle, et laisser l'autre moitié non couverte jusqu'à D13 serait un trou inutile.
 
 **Tech Stack:** `axum`, `sea-orm` (`ping`), `serde`, `utoipa`.
 
@@ -45,7 +45,7 @@ Expected: échec de compilation, `health::handler` inexistant.
 - [ ] **Step 3 : implémenter**
 
 - `Sante { status, checks: Checks { database } }`, sérialisable et `ToSchema`.
-- `fn etat(ping: Result<(), DbErr>) -> (StatusCode, Sante)` : la logique, sans transport. Une erreur y est journalisée puis abandonnée — le client n'obtient que `unreachable`.
+- `fn etat(ping: Result<(), DbErr>) -> (StatusCode, Sante)` : la logique, sans transport. Une erreur y est journalisée puis abandonnée : le client n'obtient que `unreachable`.
 - `pub async fn handler<S: HasCoreState>(State(state): State<S>) -> Response`.
 - `pub fn routes<S: HasCoreState>() -> Router<S>` montant `GET /health`.
 

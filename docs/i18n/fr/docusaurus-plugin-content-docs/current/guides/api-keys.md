@@ -6,7 +6,7 @@ title: Clés d'API
 # Authentification machine par clés d'API
 
 `rbs add api-keys` donne au projet des justificatifs qu'une machine peut porter : une table,
-quatre routes pour les administrer, et un en-tête de plus qu'`Identity` accepte — de sorte
+quatre routes pour les administrer, et un en-tête de plus qu'`Identity` accepte : de sorte
 que **tout ce qu'un jeton ouvre déjà, une clé l'ouvre aussi**, sans qu'un seul contrôleur
 engendré ne change.
 
@@ -15,7 +15,7 @@ C'est toute la valeur du fragment, et c'est aussi son tranchant. Lisez
 
 Il exige `auth`, qui entraîne à son tour `mail` et `rate-limit` : une clé appartient à un
 compte, porte un rôle, et les deux viennent de là. Sur un projet nu, les quatre descendent
-dans un seul plan — en voici un extrait :
+dans un seul plan : en voici un extrait :
 
 {/* rbs:transcript cmd="rbs add api-keys" setup="rbs new demo --yes --database-url postgres://rbs:secret@localhost:5432/demo && git add -A && git -c user.email=rbs@example.com -c user.name=rbs commit -q -m init" dans="demo" extrait="oui" */}
 ```text
@@ -64,7 +64,7 @@ spécifique, et un mandataire qui injecterait une clé de service ne doit pas su
 que l'appelant a offert.
 
 La conséquence est délibérée et mérite d'être dite sans détour : une clé ouvre **toutes** les
-routes que garde `Identity` — y compris `/auth/change-password` et `/auth/sessions`. Rien
+routes que garde `Identity` : y compris `/auth/change-password` et `/auth/sessions`. Rien
 dans le code engendré ne distingue une requête faite à la clé d'une requête faite au jeton,
 et c'est précisément ce qui rend le fragment utile : un CRUD que vous avez engendré il y a
 six mois accepte une clé le jour où vous installez celui-ci, sans une ligne à récrire.
@@ -76,7 +76,7 @@ Si c'est plus que ce que vous voulez, le plafond ci-dessous est ce qui le borne.
 Chaque clé porte son propre rôle, et le rôle qui lui est **servi** est le moindre du sien et
 de celui de son porteur, recalculé à chaque requête :
 
-- à la création, un rôle supérieur à celui du créateur est refusé par un `403` — nul ne
+- à la création, un rôle supérieur à celui du créateur est refusé par un `403` : nul ne
   délègue plus qu'il ne détient ;
 - à chaque requête, le compte est relu, si bien qu'une clé cesse d'administrer le jour où son
   porteur est rétrogradé. Vous n'avez pas à penser à la révoquer.
@@ -85,7 +85,7 @@ C'est ce qui achète la clé en lecture seule : un administrateur tire une clé 
 script, et ce script n'écrira jamais sur une route que le générateur de CRUD a fermée par
 `--role admin`.
 
-L'ordre vient de l'énumération `Role` de `src/auth/model.rs` — celle-là même que lit
+L'ordre vient de l'énumération `Role` de `src/auth/model.rs` : celle-là même que lit
 `require_role`. Un rôle que vous y ajoutez devient utilisable par les clés sans migration.
 
 ## Tirer, lister, révoquer
@@ -94,7 +94,7 @@ Quatre routes, calquées sur `/auth/sessions`, qui administre le même genre d'o
 
 | Route | Rend |
 |---|---|
-| `POST /api-keys` | `201` avec la clé en clair — **cette seule fois** |
+| `POST /api-keys` | `201` avec la clé en clair : **cette seule fois** |
 | `GET /api-keys` | les clés de l'appelant, jamais la clé, jamais son empreinte |
 | `DELETE /api-keys/{id}` | `204`, ou `404` si elle n'est pas la sienne |
 | `DELETE /api-keys` | `204`, toutes les clés de l'appelant |
@@ -134,7 +134,7 @@ sert-elle encore ? Une clé que personne n'ose révoquer parce que personne ne s
 éternelle.
 
 L'écriture est bornée à **une par minute et par clé**, décidée en mémoire avant tout
-aller-retour — la ligne vient d'être lue, sa trace précédente est donc déjà sous la main. La
+aller-retour : la ligne vient d'être lue, sa trace précédente est donc déjà sous la main. La
 mise à jour part détachée : une trace manquée vaut mieux qu'un appel refusé.
 
 ## La table
@@ -142,14 +142,14 @@ mise à jour part détachée : une trace manquée vaut mieux qu'un appel refusé
 | Colonne | Rôle |
 |---|---|
 | `user_id` | le porteur ; une clé ne vaut jamais plus que le compte |
-| `name` | ce qu'elle sert — « ci », « script de facturation » |
+| `name` | ce qu'elle sert : « ci », « script de facturation » |
 | `prefix` | les douze premiers caractères, pour la reconnaître dans une liste |
-| `token_hash` | SHA-256 de la clé entière, index unique — le chemin de lecture de chaque requête machine |
+| `token_hash` | SHA-256 de la clé entière, index unique : le chemin de lecture de chaque requête machine |
 | `role` | le rôle propre à la clé, plafonné à la lecture |
 | `last_used_at`, `expires_at`, `revoked_at` | la trace, l'échéance facultative, la révocation datée |
 
 La clé elle-même n'est jamais stockée. Une base lue par un tiers ne livre aucun justificatif
-utilisable — la règle même que suivent les jetons à usage unique d'`auth`.
+utilisable : la règle même que suivent les jetons à usage unique d'`auth`.
 
 Péremption et révocation vivent **dans** la condition de la recherche, et non dans une
 vérification qui la suivrait : une clé révoquée entre la lecture et le contrôle ne doit pas
@@ -167,13 +167,13 @@ ouvrir la requête en cours.
   `controller::create`.
 - **L'échéance d'une clé ne borne pas ce que cette clé émet.** Le plafond porte sur le rôle,
   à chaque requête ; rien ne plafonne le temps. Une clé créée avec `expires_in_days: 1` peut
-  appeler `POST /api-keys` et recevoir une clé de même rôle sans aucune échéance — un accès
+  appeler `POST /api-keys` et recevoir une clé de même rôle sans aucune échéance : un accès
   qui survit à la péremption censée le fermer. La conception autorise qu'une clé en tire une
   autre, le provisionnement en dépend, et le plafond de rôle interdit l'escalade ; l'échéance,
   elle, n'a jamais été arbitrée. Tant qu'elle ne l'est pas, traitez une clé fuitée comme un
   compte fuité : `GET /api-keys` montre ce qu'elle a émis, `DELETE /api-keys` ferme tout d'un
   coup. Pour faire propager l'échéance, plafonnez l'`expires_at` de la fille par celle de
-  l'appelant dans `service::create` — `Claims.jti` dit déjà que la requête vient d'une clé et
+  l'appelant dans `service::create` : `Claims.jti` dit déjà que la requête vient d'une clé et
   non d'une session.
 
 ## Les tests
@@ -182,7 +182,7 @@ Les tests du fragment l'accompagnent, sous `src/modules/api_keys/tests/`. Ils jo
 que décrit votre `.env`, et portent donc `#[ignore]` : `cargo test -- --ignored` les lance
 une fois `rbs migrate up` appliquée.
 
-Ce sont eux qui prouvent que le fragment fonctionne — le plafond recalculé quand un porteur
+Ce sont eux qui prouvent que le fragment fonctionne : le plafond recalculé quand un porteur
 est rétrogradé, une clé inconnue, révoquée ou périmée rendant la même chose, la trace écrite
 une seule fois sur des appels rapprochés, et une clé qui ouvre une route gardée par
 `Identity`.

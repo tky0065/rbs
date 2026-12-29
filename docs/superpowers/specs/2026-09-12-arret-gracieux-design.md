@@ -14,7 +14,7 @@ compose du fragment `docker` ; un binaire worker séparé.
 ## Le problème
 
 `main.rs.jinja` sert le routeur par un `axum::serve(...).await?` nu. Aucun projet engendré
-n'écoute Ctrl-C ni SIGTERM, et aucun n'appelle `rbs_core::logs::shutdown()` — seul
+n'écoute Ctrl-C ni SIGTERM, et aucun n'appelle `rbs_core::logs::shutdown()` : seul
 `examples/newsletter-queue` le fait, à la main. Conséquences, vérifiées dans le code du 12
 septembre :
 
@@ -26,7 +26,7 @@ septembre :
 - Le worker de `jobs` (`worker.rs.jinja`) et le ticker de `scheduler` (`ticker.rs.jinja`)
   tournent dans le processus de l'API, détachés par l'ancre `startup`. Un job en cours
   d'exécution est tué avec le processus, sa ligne reste `running`, et le bail de
-  `lease_secs` (300 s par défaut) est le seul à la rendre à la file — cinq minutes de
+  `lease_secs` (300 s par défaut) est le seul à la rendre à la file : cinq minutes de
   retard sur chaque déploiement, pour un job qui aurait fini en une seconde.
 
 ## Options pesées
@@ -40,12 +40,12 @@ optionnelles existe (`anchors.rs`, `plan/mod.rs`).
 Coût : le compte « quatorze ancres » vit dans `CLAUDE.md`, `docs/docs/compatibility.md`,
 `cli/add.md`, `cli/generate.md`, `cli/new.md` et leurs versions françaises, et dans `rbs
 doctor` ; une ancre de plus exige une note d'`upgrade` et un `doctor --fix` qui sache la
-reposer. Surtout, ce qu'elle porterait — un `.await` sur une poignée de tâche — suppose que
+reposer. Surtout, ce qu'elle porterait (un `.await` sur une poignée de tâche) suppose que
 chaque fragment ait rangé sa poignée quelque part d'accessible depuis `main`, donc une
 seconde ancre ou une variable engendrée par fragment. La solution grossit à chaque brique
 de fond, et chaque brique doit écrire le même `select!`.
 
-### B. Un signal d'arrêt porté par `rbs-core`, exposé par `CoreState` — retenue
+### B. Un signal d'arrêt porté par `rbs-core`, exposé par `CoreState` · retenue
 
 L'écoute d'un signal POSIX, un drapeau « arrêt demandé » et l'attente d'un ensemble de
 tâches n'ont aucune raison de varier d'un projet à l'autre : c'est exactement le critère du
@@ -55,7 +55,7 @@ aucun projet).
 
 Le contenu des ancres `startup` ne change pas : `spawn(state.clone())` et
 `spawn(state.clone()).await?` restent tels quels, si bien qu'un `rbs add jobs` sur un projet
-engendré avant cette version compile toujours — son worker s'arrête simplement avec le
+engendré avant cette version compile toujours : son worker s'arrête simplement avec le
 processus, comme aujourd'hui, tant que le projet n'a pas repris la fin de `main.rs`
 (documentée dans la note 1.5.0).
 
@@ -115,12 +115,12 @@ worker et le ticker est le même signal que celui que `main` déclenche.
 `ServerConfig` gagne `shutdown_timeout_secs: u64`, défaut figment `30`, inscrit dans
 `config/default.toml.jinja` sous `[server]` comme `timeout_secs`. C'est la borne de
 `Shutdown::wait` : au-delà, `main` sort sans attendre les tâches de fond restantes, qui
-meurent avec le processus — et le bail de `lease_secs` reprend alors son rôle.
+meurent avec le processus, et le bail de `lease_secs` reprend alors son rôle.
 
 Pourquoi pas `server.timeout_secs` : il borne une *requête* ; un job a le droit de durer plus
 longtemps (`lease_secs` est à 300 s). Trente secondes : c'est la grâce que Kubernetes
 accorde par défaut avant SIGKILL, et un défaut au-delà attendrait un signal qui ne viendra
-jamais. Docker n'en accorde que dix — un projet dont les jobs dépassent dix secondes règle
+jamais. Docker n'en accorde que dix : un projet dont les jobs dépassent dix secondes règle
 `stop_grace_period` dans son compose, ce qui est hors de cette tâche.
 
 ## La fin de `main.rs.jinja`
@@ -158,7 +158,7 @@ vient en dernier, pour que les spans des derniers jobs partent avec le dernier l
 `jobs::worker::spawn` détache par `state.core().shutdown().spawn(...)` et non `tokio::spawn`.
 La boucle de `run` fait `tokio::select!` entre le sommeil de `poll_interval_secs` et
 `requested()`, et vérifie `is_requested()` en tête de tour : un job réservé est toujours
-exécuté jusqu'au bout et son sort inscrit — c'est la garantie que le bail ne rattrape
+exécuté jusqu'au bout et son sort inscrit : c'est la garantie que le bail ne rattrape
 plus rien en temps normal. `run` se scinde : `run(state)` lit la configuration et le
 registre, puis délègue à `run_with(state, registry, config)`, visible du module pour que
 les tests livrés jouent la boucle sur un registre à eux. Le worker dit « worker arrêté »
@@ -200,13 +200,13 @@ Dans `rbs-core` (`shutdown::tests`, sans base) :
   `kill -TERM` sur son propre pid une fois les gestionnaires posés.
 
 Dans le projet engendré (`jobs/tests.rs.jinja`, joint la base, exigé nommément par
-`integration_jobs`) : `the_worker_finishes_its_job_and_stops_when_shutdown_is_requested` —
+`integration_jobs`) : `the_worker_finishes_its_job_and_stops_when_shutdown_is_requested` :
 un job d'une seconde est enfilé, la boucle détachée par le signal de l'état, l'arrêt
 demandé pendant que la ligne est `running`, et `wait` rend `0` avec la ligne `done`.
 Dans `scheduler/tests.rs.jinja` : `the_ticker_stops_when_shutdown_is_requested`.
 
 Dans `integration_jobs.rs` (Docker) :
-`a_sigterm_lets_the_job_in_progress_finish_before_the_process_exits` — le binaire est lancé,
+`a_sigterm_lets_the_job_in_progress_finish_before_the_process_exits` : le binaire est lancé,
 son job d'exemple réécrit pour dormir trois secondes, un job enfilé par `psql`, SIGTERM
 envoyé quand la ligne est `running` ; le processus doit sortir en 0 dans les trente
 secondes, la ligne être `done` avec `attempts = 1`.

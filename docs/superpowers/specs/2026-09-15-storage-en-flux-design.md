@@ -1,4 +1,4 @@
-# Storage en flux — design
+# Storage en flux · design
 
 **Date :** 2026-09-15 · **Portée :** fragment `storage` et routes `/{module}/{id}/content`
 qu'engendre `generate crud --with-upload`.
@@ -8,12 +8,12 @@ qu'engendre `generate crud --with-upload`.
 Le trait `Storage` du fragment (`templates/features/storage/mod.rs.jinja:37,40`) prend et
 rend des `Vec<u8>` :
 
-- `get` charge l'objet entier en mémoire — `fs::read` côté fichiers, `body.collect()` puis
+- `get` charge l'objet entier en mémoire : `fs::read` côté fichiers, `body.collect()` puis
   `to_vec()` côté S3 (`s3.rs.jinja:80`), soit une copie de plus ;
 - `put` reçoit un `Vec<u8>` que le contrôleur fabrique par `Bytes::to_vec()`
   (`feature/controller.rs.jinja:337`) : une copie du corps déjà en mémoire ;
 - vingt GET concurrents d'un objet de 10 Mio tiennent 400 Mo résidents, et un objet déposé
-  par une autre voie que l'API — donc hors de `DefaultBodyLimit` — n'est borné par rien.
+  par une autre voie que l'API (donc hors de `DefaultBodyLimit`) n'est borné par rien.
 
 ## Décision
 
@@ -40,11 +40,11 @@ async fn get(&self, key: &str) -> Result<Object, StorageError>;
 
 ### Backends
 
-- **Fichiers** — `File::open` tranche `NotFound` avant tout octet envoyé ; la taille vient
+- **Fichiers** : `File::open` tranche `NotFound` avant tout octet envoyé ; la taille vient
   de `file.metadata()` ; le corps est un `tokio_util::io::ReaderStream` sur le fichier.
   `put` garde son `spawn_blocking(deposit)` (écriture atomique par fichier temporaire) :
   `Bytes` se déréférence en `&[u8]`.
-- **S3** — `get_object` tranche `NoSuchKey` avant tout octet envoyé, comme aujourd'hui ;
+- **S3** : `get_object` tranche `NoSuchKey` avant tout octet envoyé, comme aujourd'hui ;
   la taille vient de `content_length()` ; le corps est
   `ReaderStream::new(object.body.into_async_read())`. `put` passe
   `ByteStream::from(content)` sans copie.
@@ -57,7 +57,7 @@ async fn get(&self, key: &str) -> Result<Object, StorageError>;
   compression du squelette reste libre de retirer `content-length` quand elle compresse.
 - `has_content` (HEAD) ne change pas : il passe par `exists`.
 
-Une erreur au milieu du flux — fichier tronqué, connexion S3 coupée — ne peut plus devenir
+Une erreur au milieu du flux (fichier tronqué, connexion S3 coupée) ne peut plus devenir
 un 500 : les en-têtes sont partis. La réponse s'interrompt, ce que le client voit comme un
 corps incomplet face à `content-length`. C'est le prix du flux, et c'est ce que fait tout
 serveur de fichiers.
@@ -78,7 +78,7 @@ tant qu'il ne réengendre pas. La note `1.5.0` dit comment adopter le flux à la
 
 - Ronde des deux backends réécrite sur `Object` : longueur rendue, contenu recollé,
   `NotFound` sur une clé absente.
-- Un objet de 1 Mio lu par le backend fichiers arrive en **plus d'un** morceau — la preuve
+- Un objet de 1 Mio lu par le backend fichiers arrive en **plus d'un** morceau : la preuve
   que rien n'est plus chargé d'un bloc.
 - Le test CRUD `the_content_round_trips_through_put_get_and_head` vérifie `content-length`.
 - `integration_storage` (MinIO) et `integration_crud` verts, `integration_examples` vert

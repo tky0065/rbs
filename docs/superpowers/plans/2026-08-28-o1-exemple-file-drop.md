@@ -1,10 +1,10 @@
-# `examples/file-drop` — plan d'implémentation
+# `examples/file-drop` · plan d'implémentation
 
 > **Pour un exécutant :** dérouler tâche par tâche, chaque étape dans l'ordre.
 > Les cases suivent l'avancement.
 
-**But :** un exemple portant les trois features du jalon v0.3 — `redis`, `mail`,
-`storage` — câblées dans un CRUD `uploads`, compilé par la CI et comparé à une
+**But :** un exemple portant les trois features du jalon v0.3 (`redis`, `mail`,
+`storage`) câblées dans un CRUD `uploads`, compilé par la CI et comparé à une
 génération fraîche par `integration_examples`.
 
 **Approche :** l'infrastructure existe et reste intacte. La boucle
@@ -18,7 +18,7 @@ Le travail neuf est l'exemple lui-même et son câblage.
 
 **Note du 2026-08-28, après la tâche 1 :** les identifiants du dépôt sont passés à
 l'anglais entre la tâche 1 et la tâche 2. Les signatures citées plus bas sont celles
-d'après la migration — voir
+d'après la migration : voir
 `docs/superpowers/plans/2026-08-28-glossaire-migration-anglais.md`.
 
 ## Contraintes globales
@@ -35,7 +35,7 @@ d'après la migration — voir
   `git add -f .env` que le `.gitignore` du projet ignore.
 - Les marqueurs `// region:` sont hors comparaison (`est_marqueur`) : les poser ne
   coûte aucune exclusion.
-- `#![warn(missing_docs)]` ne concerne que `rbs-core` — l'exemple est un projet
+- `#![warn(missing_docs)]` ne concerne que `rbs-core` : l'exemple est un projet
   utilisateur, ses commentaires n'expliquent que le *pourquoi*.
 
 ---
@@ -43,7 +43,7 @@ d'après la migration — voir
 ### Tâche 1 : l'exemple brut ne dérive pas
 
 Le socle : l'exemple existe, il est exactement ce que le CLI produit, et le test de
-dérive le constate. Aucun câblage à ce stade — une régression ici serait invisible
+dérive le constate. Aucun câblage à ce stade : une régression ici serait invisible
 sous les éditions à la main.
 
 **Fichiers :**
@@ -52,7 +52,7 @@ sous les éditions à la main.
 
 **Interfaces :**
 - Consomme : `Exemple { nom, database_url, features, crud, champs, edite_a_la_main }`,
-  `verifier_non_derive`, `engendrer` — tous déjà génériques, aucun à modifier.
+  `verifier_non_derive`, `engendrer` : tous déjà génériques, aucun à modifier.
 - Produit : l'entrée `file-drop` dans `EXEMPLES`, lue par la tâche 2.
 
 - [ ] **Étape 1 : écrire le test qui échoue**
@@ -88,7 +88,7 @@ fn file_drop_est_celui_que_le_cli_produit_aujourd_hui() {
 - [ ] **Étape 2 : le voir échouer**
 
 `cargo test -p rbs-cli --test integration_examples file_drop`
-Attendu : FAILED — `examples/file-drop` n'existe pas.
+Attendu : FAILED : `examples/file-drop` n'existe pas.
 
 - [ ] **Étape 3 : engendrer l'exemple**
 
@@ -118,7 +118,7 @@ Puis les trois éditions communes : `rm -rf examples/file-drop/.git`, `rbs-core`
 
 `cd examples/file-drop && cargo clippy --workspace --all-targets -- -D warnings`,
 puis `cargo fmt --all --check`. Le `Cargo.lock` écrit par cette compilation est
-versionné — la CI compile l'exemple à dépendances figées — et reste hors comparaison.
+versionné (la CI compile l'exemple à dépendances figées) et reste hors comparaison.
 
 - [ ] **Étape 6 : commit**
 
@@ -167,8 +167,8 @@ le fragment livre (contexte `{ title, link }`).
 Dans `examples/file-drop/src/uploads/tests.rs`, le cycle : un dépôt relu à
 l'identique, une suppression qui retire l'objet du stockage, et la liste servie par le
 cache après un premier appel. Dans `integration_examples.rs`,
-`les_editions_a_la_main_de_file_drop_sont_en_place` — sur la forme de
-`les_editions_a_la_main_de_blog_auth_sont_en_place` — assertant :
+`les_editions_a_la_main_de_file_drop_sont_en_place` (sur la forme de
+`les_editions_a_la_main_de_blog_auth_sont_en_place`) assertant :
 
 ```rust
 for module in ["cache", "mail", "storage"] {
@@ -196,7 +196,7 @@ Attendu : FAILED des deux côtés.
 `create` dépose le contenu, invalide `uploads:`, envoie le gabarit en détaché ;
 `update` et `delete` invalident ; `delete` retire aussi l'objet du stockage.
 `controller.rs` : `PUT /uploads/{id}/content` et `GET /uploads/{id}/content`, corps
-en `text/plain` — pas de DTO à changer, pas de base64, aucune dépendance neuve.
+en `text/plain` : pas de DTO à changer, pas de base64, aucune dépendance neuve.
 Retirer les trois `allow(dead_code)` des `mod.rs` de features.
 
 - [ ] **Étape 5 : les voir passer**
@@ -231,7 +231,7 @@ la promesse.
 
 Ligne `file-drop` dans la table des projets, section « Regenerating » reprenant les
 commandes de la tâche 1, et la liste des sept éditions à la main sous « Edits the CLI
-does not produce » — une phrase par édition, disant *pourquoi* elle existe.
+does not produce » : une phrase par édition, disant *pourquoi* elle existe.
 
 - [ ] **Étape 2 : rejouer la régénération depuis le README seul**
 
@@ -252,15 +252,15 @@ git commit -m "docs(examples): consigne la régénération de file-drop"
 
 | Critère `✓` de `TODO.md` | Commande |
 |---|---|
-| Compilé par le step `examples/` de la CI, sur les trois plateformes | La boucle `for exemple in examples/*/` de `ci.yml` — voir la réserve ci-dessous |
+| Compilé par le step `examples/` de la CI, sur les trois plateformes | La boucle `for exemple in examples/*/` de `ci.yml` : voir la réserve ci-dessous |
 | `integration_examples` le compare à une génération fraîche | `cargo test -p rbs-cli --test integration_examples` |
 
 **Réserve sur le premier critère, à arbitrer avant de cocher.** Le step
 `cargo clippy (examples)` n'existe que dans le job `linux`. Le job `portabilite`
 (macOS, Windows) lance `cargo clippy --workspace` et `cargo test --workspace`, et le
 manifeste racine **exclut** les exemples. Aucun exemple n'est donc compilé ailleurs
-que sous Linux — `hello-crud` et `blog-auth` compris. `ci.yml` le dit et l'argumente :
-« les contrôles de dépôt — format, exemples, dry-run de publication — ne dépendent pas
+que sous Linux : `hello-crud` et `blog-auth` compris. `ci.yml` le dit et l'argumente :
+« les contrôles de dépôt : format, exemples, dry-run de publication : ne dépendent pas
 de la plateforme ; les tripler coûterait des minutes de runner sans rien démontrer de
 plus ».
 
@@ -271,7 +271,7 @@ backlog de trancher :
    l'exécute. Le critère est alors tenu au sens littéral, contre la décision inscrite
    dans `ci.yml`.
 2. **Corriger le critère** : les exemples restent sur Linux, et `O1` se coche sur un
-   critère réécrit. C'est un changement de critère, pas une preuve — il se demande.
+   critère réécrit. C'est un changement de critère, pas une preuve : il se demande.
 
 Tant qu'aucune n'est retenue, `O1` reste `- [ ]` avec une annotation `PARTIEL` : le
 second critère est prouvable dès aujourd'hui, le premier ne l'est pas.

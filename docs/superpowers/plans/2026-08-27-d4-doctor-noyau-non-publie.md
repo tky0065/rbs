@@ -1,4 +1,4 @@
-# `doctor` — signaler un noyau déclaré depuis crates.io alors que rbs n'y est pas publié
+# `doctor` · signaler un noyau déclaré depuis crates.io alors que rbs n'y est pas publié
 
 > **For agentic workers:** REQUIRED SUB-SKILL: `superpowers:executing-plans`.
 
@@ -9,7 +9,7 @@ d'alignement des numéros qu'il rend aujourd'hui.
 **Architecture :** le contrôle `versions` ne peut pas savoir sans réseau si une version de
 crates.io est résoluble ; il sait en revanche, à la compilation du CLI, si son noyau est
 publié. Une constante porte ce fait, et la décision est extraite dans une fonction qui la
-reçoit en paramètre — sans quoi le chemin « publié » resterait à jamais inatteignable donc
+reçoit en paramètre, sans quoi le chemin « publié » resterait à jamais inatteignable donc
 non testé, et basculerait la constante sur quatre tests cassés d'un coup.
 
 **Spec :** `docs/superpowers/plans/2026-08-27-v1-frictions.md`, friction **D4**.
@@ -19,14 +19,14 @@ non testé, et basculerait la constante sur quatre tests cassés d'un coup.
 - Verdict retenu : `Etat::Echec`. Aucun troisième état n'est ajouté au modèle.
 - Le constat de non-publication **prime** sur l'écart de numéros : sans résolution
   possible, comparer deux versions n'apprend rien.
-- `Noyau::Local` reste `✓` — c'est le parcours du guide de démarrage, qui aboutit.
+- `Noyau::Local` reste `✓` : c'est le parcours du guide de démarrage, qui aboutit.
 - Le remède est non destructif : le lecteur a déjà un projet, « regénérez » lui ferait
   perdre son travail.
 - Ne coche pas `V1`. Lève sa dernière friction connue.
 
 ## Fichiers
 
-- Modifier : `crates/rbs-cli/src/doctor/versions.rs` — seul fichier touché.
+- Modifier : `crates/rbs-cli/src/doctor/versions.rs` : seul fichier touché.
 - Tests : le module `tests` du même fichier.
 
 Vérifié avant d'écrire ce plan : les quatre tests d'intégration génèrent avec
@@ -42,7 +42,7 @@ déjà `rbs-core pris d'un chemin local` : la doc reste exacte, aucune page à r
 - Produit : `controler(&Path) -> Controle` (signature publique inchangée) et, en interne,
   `controler_avec(racine: &Path, noyau_publie: bool) -> Controle`.
 
-- [ ] **Étape 1 — écrire les tests qui échouent**
+- [ ] **Étape 1 : écrire les tests qui échouent**
 
 Les quatre premiers portent le nouveau comportement, le cinquième est le garde-fou du
 parcours qui marche.
@@ -114,11 +114,11 @@ passe par un noyau local, pour isoler l'écart de numéros du blocage de résolu
 `un_noyau_pris_d_un_chemin_local_est_dit_sans_etre_tenu_pour_fautif` et
 `un_manifeste_sans_dependance_au_noyau_est_signale` restent inchangés.
 
-- [ ] **Étape 2 — les voir échouer**
+- [ ] **Étape 2 : les voir échouer**
 
 `cargo test -p rbs-cli doctor::versions` → échec de compilation, `controler_avec` n'existe pas.
 
-- [ ] **Étape 3 — implémenter**
+- [ ] **Étape 3 : implémenter**
 
 ```rust
 /// Faux tant que `rbs-core` n'est pas sur crates.io : un projet qui l'y déclare ne résout
@@ -143,14 +143,14 @@ Noyau::Version(version) if !noyau_publie => {
 }
 ```
 
-- [ ] **Étape 4 — les voir passer**
+- [ ] **Étape 4 : les voir passer**
 
 `cargo test -p rbs-cli doctor::versions`, puis `cargo test --workspace`,
 `cargo clippy --workspace --all-targets -- -D warnings`, `cargo fmt --all --check`.
 
-- [ ] **Étape 5 — preuve manuelle du rendu**
+- [ ] **Étape 5 : preuve manuelle du rendu**
 
 Générer un projet sans `--core-path` dans un répertoire temporaire, y lancer `rbs doctor`,
 et lire la sortie réelle : c'est elle que le lecteur bloqué verra.
 
-- [ ] **Étape 6 — commit, puis annotation `PARTIEL` de `V1` mise à jour**
+- [ ] **Étape 6 : commit, puis annotation `PARTIEL` de `V1` mise à jour**

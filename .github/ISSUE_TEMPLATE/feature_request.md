@@ -9,7 +9,7 @@ assignees: ''
 ## The problem
 
 <!-- What are you trying to do, and where does rbs get in the way? Describe the situation
-     rather than the solution you have in mind — the best fix is often not the one that
+     rather than the solution you have in mind: the best fix is often not the one that
      comes to mind first. -->
 
 ## What you do today instead
@@ -24,5 +24,5 @@ assignees: ''
 ## Scope
 
 Read [ROADMAP.md](../../ROADMAP.md) first: it lists what rbs deliberately leaves out, and
-why. If your request is on that list, say why the reasoning does not hold for your case —
+why. If your request is on that list, say why the reasoning does not hold for your case:
 that is a useful issue, not a rejected one.

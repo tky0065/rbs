@@ -1,8 +1,8 @@
-# `rbs generate crud --with-upload` — plan d'implémentation
+# `rbs generate crud --with-upload` · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Un drapeau `--with-upload` sur `rbs generate crud` qui engendre trois routes de contenu binaire branchées sur le trait `Storage` du fragment `storage` — exactement ce que `examples/file-drop` porte aujourd'hui à la main.
+**Goal:** Un drapeau `--with-upload` sur `rbs generate crud` qui engendre trois routes de contenu binaire branchées sur le trait `Storage` du fragment `storage` : exactement ce que `examples/file-drop` porte aujourd'hui à la main.
 
 **Architecture:** Le drapeau engendre ce qui existe déjà, écrit à la main, dans un exemple compilé en CI. Le contrôleur passe le stockage sans le toucher, le service dérive la clé de l'`id` et parle au trait, le repository ne bouge pas. Une garde refuse le drapeau sur un projet sans le fragment `storage`, avant toute écriture.
 
@@ -18,7 +18,7 @@
 - **`UndefinedBehavior::Strict`** (`template.rs:26`) : une variable référencée et absente du contexte fait échouer le rendu. `mod.rs` est rendu par `controller::render_mod`, dont le contexte est **reconstruit** (`controller.rs:28-33`, `context! { with_tests, ..Value::from_serialize(feature) }`) : la clé `with_upload` y arrive par la sérialisation de `Feature`, mais **le vérifier est un point de contrôle de la Task 3**.
 - **Les templates écrivent ce que rustfmt écrirait** : 100 colonnes (`max_width`), 98 pour un `use`, 60 pour une chaîne (`chain_width`) et pour les arguments d'un appel (`fn_call_width`).
 - **Un commentaire explique le *pourquoi*, jamais le *quoi*.**
-- Un fichier de feature au-delà de ~200 lignes signale une feature à scinder — `controller.rs.jinja` est déjà à 200 lignes, et gagne trois handlers : **surveiller, et scinder le fichier engendré si le seuil est franchi de beaucoup.**
+- Un fichier de feature au-delà de ~200 lignes signale une feature à scinder : `controller.rs.jinja` est déjà à 200 lignes, et gagne trois handlers : **surveiller, et scinder le fichier engendré si le seuil est franchi de beaucoup.**
 - Le code **engendré** doit passer `clippy -D warnings` : un `use` posé sans usage le ferait échouer.
 - Bancs `#[ignore]` : Docker requis, **`--no-fail-fast` obligatoire**, noms de feature et de migration uniques (`static CARGO: Mutex<()>`, `bench.rs:80`).
 - Rediriger la sortie des suites longues vers le scratchpad.
@@ -118,7 +118,7 @@ Dans `crates/rbs-cli/src/cli.rs`, `mod tests` :
 - [ ] **Step 2: Lancer les tests pour les voir échouer**
 
 Run: `cargo test -p rbs-cli --lib -- upload 2>&1 | tail -20`
-Expected: FAIL à la compilation — `no method named 'uploading'`, `no variant named 'UploadSansStorage'`, `has no field named 'with_upload'`.
+Expected: FAIL à la compilation : `no method named 'uploading'`, `no variant named 'UploadSansStorage'`, `has no field named 'with_upload'`.
 
 - [ ] **Step 3: Déclarer le drapeau et le faire descendre**
 
@@ -226,7 +226,7 @@ EOF
 
 ---
 
-### Task 2: Le service — clé dérivée, dépôt, relecture, présence
+### Task 2: Le service · clé dérivée, dépôt, relecture, présence
 
 **Files:**
 - Modify: `crates/rbs-cli/templates/feature/service.rs.jinja`
@@ -425,7 +425,7 @@ Expected: PASS.
 - [ ] **Step 5: Vérifier la conformité rustfmt**
 
 Run: `cargo test -p rbs-cli --lib -- service::tests::the_render_is_already_what_rustfmt_would_write --exact`
-Expected: PASS, la plage de divergence inchangée. Le service passe de 118 à ~180 lignes engendrées sous le drapeau — sous le seuil de 200 qui signalerait une feature à scinder, mais tout juste.
+Expected: PASS, la plage de divergence inchangée. Le service passe de 118 à ~180 lignes engendrées sous le drapeau : sous le seuil de 200 qui signalerait une feature à scinder, mais tout juste.
 
 - [ ] **Step 6: Commit**
 
@@ -466,7 +466,7 @@ EOF
 - Consomme : les quatre signatures de service de la Task 2, la clé `with_upload`.
 - Produit : trois handlers, trois routes, et neuf lignes à l'ancre `openapi` au lieu de six.
 
-**Le point qu'aucune compilation ne signale :** `mount.rs:12` porte `const HANDLERS: [&str; 6]`, la liste des handlers inscrits à l'ancre `openapi`. Les trois nouveaux doivent y figurer, faute de quoi les routes existeraient sans apparaître au document — et rien ne le dirait.
+**Le point qu'aucune compilation ne signale :** `mount.rs:12` porte `const HANDLERS: [&str; 6]`, la liste des handlers inscrits à l'ancre `openapi`. Les trois nouveaux doivent y figurer, faute de quoi les routes existeraient sans apparaître au document, et rien ne le dirait.
 
 - [ ] **Step 1: Écrire les tests qui échouent**
 
@@ -585,7 +585,7 @@ Dans `crates/rbs-cli/src/generate/controller.rs`, `mod tests` :
 - [ ] **Step 2: Lancer les tests pour les voir échouer**
 
 Run: `cargo test -p rbs-cli --lib -- mount::tests controller::tests 2>&1 | tail -20`
-Expected: FAIL — `pour` prend deux arguments, les handlers n'existent pas.
+Expected: FAIL : `pour` prend deux arguments, les handlers n'existent pas.
 
 - [ ] **Step 3: Rendre `HANDLERS` conditionnel**
 
@@ -717,7 +717,7 @@ pub async fn head_content(
 {% endif %}
 ```
 
-**Note :** le `delete` engendré appelle désormais `service::delete(state.core().db(), state.storage().as_ref(), id)` sous le drapeau — ajuster son corps de la même manière, avec un `{% if with_upload %}`.
+**Note :** le `delete` engendré appelle désormais `service::delete(state.core().db(), state.storage().as_ref(), id)` sous le drapeau : ajuster son corps de la même manière, avec un `{% if with_upload %}`.
 
 - [ ] **Step 5: Monter les routes**
 
@@ -750,7 +750,7 @@ et, à la fin de la chaîne de `routes()`, après la route `/{@ module @}/{id}` 
 
 Compléter l'import `use axum::routing::{get, post};` en `{get, post, put}` sous le drapeau.
 
-**Point de contrôle `UndefinedBehavior::Strict` :** `mod.rs` passe par `controller::render_mod` (`controller.rs:28-33`), dont le contexte est `context! { with_tests, ..Value::from_serialize(feature) }`. La clé `with_upload` y arrive par la sérialisation de `Feature` — le test `the_content_routes_are_mounted` du Step 1 échouerait au rendu si ce n'était pas le cas.
+**Point de contrôle `UndefinedBehavior::Strict` :** `mod.rs` passe par `controller::render_mod` (`controller.rs:28-33`), dont le contexte est `context! { with_tests, ..Value::from_serialize(feature) }`. La clé `with_upload` y arrive par la sérialisation de `Feature` : le test `the_content_routes_are_mounted` du Step 1 échouerait au rendu si ce n'était pas le cas.
 
 - [ ] **Step 6: Lancer les tests pour les voir passer**
 
@@ -780,7 +780,7 @@ EOF
 
 ---
 
-### Task 4: Le banc — le code engendré s'accorde vraiment au trait
+### Task 4: Le banc · le code engendré s'accorde vraiment au trait
 
 **Files:**
 - Create: un test `#[ignore]` dans `crates/rbs-cli/tests/integration_crud.rs`
@@ -789,7 +789,7 @@ EOF
 - Consomme : les Tasks 1 à 3 ; `bench::Project::fresh()`, `Project::rbs_ok`, `Project::compile()`, `Project::clippy()` (`bench.rs:137, 341, 443, 464`).
 - Produit : la seule preuve que les appels engendrés satisfont les cinq méthodes du trait `Storage`. Les tests unitaires comparent des chaînes.
 
-**Nom de feature :** `attachments`, jamais `uploads` — `file-drop` porte déjà ce nom et les projets de banc partagent `target/rbs-integration`.
+**Nom de feature :** `attachments`, jamais `uploads` : `file-drop` porte déjà ce nom et les projets de banc partagent `target/rbs-integration`.
 
 - [ ] **Step 1: Écrire le test**
 
@@ -823,7 +823,7 @@ Adapter les noms de helpers à ce que `bench.rs` expose ; le test voisin de `int
 
 - [ ] **Step 2: Écrire le test de la garde**
 
-Dans le même fichier, un test **sans compilation** — donc rapide et non `#[ignore]` s'il tient sans Docker :
+Dans le même fichier, un test **sans compilation**, donc rapide et non `#[ignore]` s'il tient sans Docker :
 
 ```rust
 /// `--with-upload` sur un projet sans le fragment refuse en nommant la commande qui répare.
@@ -890,7 +890,7 @@ EOF
 
 **Interfaces:** aucune.
 
-**Pourquoi c'est le meilleur test du lot, et gratuit :** `file-drop` porte les trois handlers à la main, suivis par des marqueurs `region:` et exclus de la comparaison octet à octet. Les faire engendrer transforme `integration_examples` en preuve que l'engendré vaut l'écrit à la main — sur du code qu'un humain a jugé bon.
+**Pourquoi c'est le meilleur test du lot, et gratuit :** `file-drop` porte les trois handlers à la main, suivis par des marqueurs `region:` et exclus de la comparaison octet à octet. Les faire engendrer transforme `integration_examples` en preuve que l'engendré vaut l'écrit à la main : sur du code qu'un humain a jugé bon.
 
 **Attention :** régénérer **par diff entre deux générations, jamais par écrasement**. Le test de non-dérive est l'oracle.
 
@@ -968,7 +968,7 @@ Dans `CHANGELOG.fr.md`, la note correspondante.
 
 - [ ] **Step 2: Écrire les deux sections de guide**
 
-Dans le guide du stockage et sa paire française : ce que le drapeau monte, la forme du corps et pourquoi, la clé dérivée, la borne de taille et où la changer, la garde. Dire aussi ce qu'il ne fait pas — un fichier par ligne, pas de table de pièces jointes, aucun filtrage de type MIME.
+Dans le guide du stockage et sa paire française : ce que le drapeau monte, la forme du corps et pourquoi, la clé dérivée, la borne de taille et où la changer, la garde. Dire aussi ce qu'il ne fait pas : un fichier par ligne, pas de table de pièces jointes, aucun filtrage de type MIME.
 
 - [ ] **Step 3: Parité**
 
@@ -1015,7 +1015,7 @@ Puis, dans `IMPROVE.md`, cocher la ligne 78 avec ` — Fait le 2026-09-02 : ` et
 | Section de la spec | Tâche |
 |---|---|
 | Corps brut, pas de multipart | Task 3, test `the_three_content_handlers_are_rendered` |
-| Aucune colonne injectée | aucune tâche n'en ajoute — c'est la décision |
+| Aucune colonne injectée | aucune tâche n'en ajoute : c'est la décision |
 | La garde `storage` | Task 1, Step 5 ; Task 4, Step 2 (avant tout écrit) |
 | Les trois routes et leur tableau de réponses | Task 3, Step 4 |
 | `DefaultBodyLimit` sur la seule route de dépôt | Task 3, test `the_upload_route_alone_raises_the_body_limit` |
@@ -1029,6 +1029,6 @@ Puis, dans `IMPROVE.md`, cocher la ligne 78 avec ` — Fait le 2026-09-02 : ` et
 | `file-drop` régénéré, `edite_a_la_main` réduit | Task 5 |
 | CHANGELOG ×2, README ×2, guide ×2 | Tasks 5 et 6 |
 
-**Un écart avec la spec, découvert en écrivant :** la spec listait `tests_http.rs:36-56` parmi les contextes à qui passer `with_upload`. Aucune tâche ne le fait — les scénarios HTTP engendrés ne couvrent pas l'aller-retour de contenu, qui exigerait un backend de stockage monté dans le harnais de test du projet engendré. **C'est un trou assumé** : la compilation et clippy sont prouvés par le banc de la Task 4, l'exécution des routes ne l'est par rien. À dire dans le cochage d'`IMPROVE.md`, en `PARTIEL` sur ce point plutôt qu'en silence.
+**Un écart avec la spec, découvert en écrivant :** la spec listait `tests_http.rs:36-56` parmi les contextes à qui passer `with_upload`. Aucune tâche ne le fait : les scénarios HTTP engendrés ne couvrent pas l'aller-retour de contenu, qui exigerait un backend de stockage monté dans le harnais de test du projet engendré. **C'est un trou assumé** : la compilation et clippy sont prouvés par le banc de la Task 4, l'exécution des routes ne l'est par rien. À dire dans le cochage d'`IMPROVE.md`, en `PARTIEL` sur ce point plutôt qu'en silence.
 
-**Cohérence des types :** les quatre signatures de service (Task 2) sont appelées littéralement par les handlers de la Task 3 — `service::put_content(db, storage, id, content)`, `service::get_content(storage, id)`, `service::has_content(storage, id)`, `service::delete(db, storage, id)`. `Feature::uploading()` → clé `with_upload` → lue par `service.rs.jinja`, `controller.rs.jinja`, `mod.rs.jinja`. `mount::pour(module, features, with_upload)` : le troisième paramètre est ajouté en Task 3 et répercuté sur son unique appelant dans `command.rs`.
+**Cohérence des types :** les quatre signatures de service (Task 2) sont appelées littéralement par les handlers de la Task 3 : `service::put_content(db, storage, id, content)`, `service::get_content(storage, id)`, `service::has_content(storage, id)`, `service::delete(db, storage, id)`. `Feature::uploading()` → clé `with_upload` → lue par `service.rs.jinja`, `controller.rs.jinja`, `mod.rs.jinja`. `mount::pour(module, features, with_upload)` : le troisième paramètre est ajouté en Task 3 et répercuté sur son unique appelant dans `command.rs`.

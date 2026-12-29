@@ -1,4 +1,4 @@
-# U3 — Publication réelle de 0.4.0
+# U3 · Publication réelle de 0.4.0
 
 **Conception.** Cinq changements, puis un geste qui ne se reprend pas.
 
@@ -8,7 +8,7 @@ qui part reste, et `yank` ne fait que la masquer aux résolutions neuves.
 
 **Le numéro se pose à cinq endroits, non à un.** `Cargo.toml` porte
 `workspace.package.version`, mais les cinq `Cargo.lock` du dépôt inscrivent le numéro
-résolu — celui de la racine pour les deux crates, ceux des quatre exemples parce qu'ils
+résolu : celui de la racine pour les deux crates, ceux des quatre exemples parce qu'ils
 déclarent `rbs-core` par `path`. Les régénérer n'est pas cosmétique : `release.yml` publie
 en `--locked`, et un verrou resté en `0.1.0` ferait échouer la publication après le tag,
 c'est-à-dire au pire moment.
@@ -30,7 +30,7 @@ ce qui est sur crates.io. Conséquence assumée : le push expose d'un coup les c
 
 **Vérifié avant d'engager quoi que ce soit** : `rbs-core` et `rbs-cli` sont libres au
 registre (`cargo info` les y déclare introuvables). Le nom court `rbs` est pris par un
-tiers sans rapport — d'où `cargo install rbs-cli`, jamais `cargo install rbs`.
+tiers sans rapport : d'où `cargo install rbs-cli`, jamais `cargo install rbs`.
 
 ## Étapes
 
@@ -39,7 +39,7 @@ tiers sans rapport — d'où `cargo install rbs-cli`, jamais `cargo install rbs`
 3. `NOYAU_PUBLIE` à `true` dans `crates/rbs-cli/src/doctor/versions.rs`.
 4. Vérifier avant de pousser : `cargo test --workspace --all-features`, `clippy`, `fmt`,
    `npm run parite`, et surtout `garde-version.sh v0.4.0` qui doit **passer** là où il
-   refusait, et `v0.1.0` qui doit désormais être refusé — la garde change de verdict, ce
+   refusait, et `v0.1.0` qui doit désormais être refusé : la garde change de verdict, ce
    qui est la preuve qu'elle lit vraiment le dépôt.
 5. Commit, merge dans `main`, push, tag `v0.4.0`, push du tag. Suivre le run.
 6. Preuves des trois critères, après publication : `cargo install rbs-cli` depuis le

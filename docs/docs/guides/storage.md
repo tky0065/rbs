@@ -6,8 +6,7 @@ title: Storage
 # Storage
 
 `rbs add storage` installs object storage into an existing project: files under
-`src/modules/storage/`, and an `Arc<dyn Storage>` on your `AppState`. Two backends come with it —
-the local filesystem and S3 — and the point of the feature is that your code cannot tell
+`src/modules/storage/`, and an `Arc<dyn Storage>` on your `AppState`. Two backends come with it (the local filesystem and S3) and the point of the feature is that your code cannot tell
 which one it is talking to.
 
 Every snippet on this page is taken from
@@ -59,11 +58,11 @@ is worth exactly as much as that identity. The fifth carries nothing and answers
 `GET /health`: it is what stops the route replying `ok` on a store your project can no
 longer reach.
 
-`get` hands back an `Object` — its length when the backend knows it, its content as a
+`get` hands back an `Object`: its length when the backend knows it, its content as a
 stream of `Bytes`. Serving an object never loads it into memory: the file backend reads it
 from disk, and S3 from the bucket, as the client consumes it. `NotFound` is settled before
 the first byte leaves; a failure midway can no longer become a status, the headers being
-gone, and the response is cut short instead — which a client reading against
+gone, and the response is cut short instead, which a client reading against
 `content-length` sees as an incomplete body. `put` still takes the whole content, as
 `Bytes` handed down from the route without a copy: the route's body limit already bounds
 it, and streaming a deposit to S3 would mean its multipart upload, which nothing here
@@ -74,7 +73,7 @@ Failures are one enum, which is what lets a caller tell a client error from an o
 ```rust file=examples/file-drop/src/modules/storage/mod.rs region=erreurs
 ```
 
-`NotFound` is the only variant that comes from the caller. `delete` does not raise it — a
+`NotFound` is the only variant that comes from the caller. `delete` does not raise it: a
 missing key is not an error there, because S3's `DeleteObject` succeeds on a key it cannot
 find, and two backends that disagreed on that would not be substitutable.
 
@@ -84,7 +83,7 @@ find, and two backends that disagreed on that would not be substitutable.
 ```
 
 The error message spells out the accepted values rather than deferring to a serde enum,
-and the unknown backend is refused rather than silently falling back to `fs` — a project
+and the unknown backend is refused rather than silently falling back to `fs`: a project
 that thinks it writes to S3 and writes to a local disk is a project that loses data on its
 next deploy.
 
@@ -97,13 +96,13 @@ The local backend is small enough to read in full:
 ```
 
 Two things in it are deliberate. `put` never writes the object in place: the bytes go to a
-temporary file **next to** the target — same directory, hence same filesystem — and a
+temporary file **next to** the target (same directory, hence same filesystem) and a
 `rename` moves them onto it, so a concurrent `get` sees either the previous object or the
 new one, whole, never a truncated file; the temporary carries a UUID per deposit, so two
 deposits on the same key never share it, and the content is synced to disk before the
 rename so a power cut cannot leave an empty file under the final name. And the root is
 created **at construction**, not at the first deposit: a root that cannot be created is a
-configuration error, reported at startup rather than as a 500 later — which is what lets
+configuration error, reported at startup rather than as a 500 later, which is what lets
 `available` report without writing anything. It only checks that the root is still a
 directory; a root that vanished turns `/health` red instead of being silently recreated
 empty. A write permission taken away, or a volume remounted read-only, is not seen there:
@@ -112,7 +111,7 @@ it shows at the first `put`, as a 500 in the log.
 The S3 backend is `src/modules/storage/s3.rs`. Its one decision worth knowing: credentials come
 from the configuration, not from the SDK's default provider chain. That chain is async and
 interrogates the instance metadata service, which a synchronous `AppState::new` can neither
-launch nor await — so `aws-config` is not a dependency here, and `Credentials`, `Region`
+launch nor await, so `aws-config` is not a dependency here, and `Credentials`, `Region`
 and `BehaviorVersion` are taken from `aws_sdk_s3::config` instead. `force_path_style` puts
 the bucket in the path rather than the sub-domain, which is what MinIO expects.
 
@@ -128,7 +127,7 @@ root. A substring search for `..` would be both too strict and too lax: it would
 harmless `sub/../received.txt`, and let `a/../../b` through on some inputs. What is refused
 is the escape, not the presence of a `..`.
 
-`normalize` serves **both** backends — S3 keys are as untrusted as paths — which is the
+`normalize` serves **both** backends (S3 keys are as untrusted as paths) which is the
 second condition of their substitutability, after idempotent `delete`.
 
 ## Configuration
@@ -140,8 +139,8 @@ other than AWS, `force_path_style`, and the two credentials.
 Those credentials belong in the environment, not in the committed
 `config/default.toml`: `rbs add storage` writes `RBS_STORAGE__BUCKET`,
 `RBS_STORAGE__ACCESS_KEY_ID` and `RBS_STORAGE__SECRET_ACCESS_KEY` into `.env.example`.
-[`rbs doctor`](../cli/doctor.md) checks the pair that actually breaks a deployment — a
-`backend = "s3"` with no bucket named anywhere — and says nothing about any of it while
+[`rbs doctor`](../cli/doctor.md) checks the pair that actually breaks a deployment (a
+`backend = "s3"` with no bucket named anywhere) and says nothing about any of it while
 the backend is `fs`, which needs none of it.
 
 ## Generated content routes
@@ -156,17 +155,17 @@ the backend is `fs`, which needs none of it.
 | `HEAD` | 204 | 404 | 404 |
 
 The flag writes their tests into the resource's `tests/content.rs` as well, `#[ignore]`d like the
-others and played by `cargo test -- --include-ignored`: the round trip — `PUT` a binary
+others and played by `cargo test -- --include-ignored`: the round trip (`PUT` a binary
 body, `GET` it back byte for byte as `application/octet-stream` with a `content-length`
 equal to what was deposited, `HEAD` before and after,
-a second `PUT` that replaces —, the 404 of an unknown id on all three verbs, the 413 one
+a second `PUT` that replaces), the 404 of an unknown id on all three verbs, the 413 one
 byte past `TAILLE_MAX`, and under `auth` the 401 of a request without a token. A change to
 one of the three handlers is caught in your project, not only in rbs's own suite.
 
 On a project carrying [`auth`](./auth.md), all three are closed like the rest of the CRUD:
 they take an `Identity`, call `require_role(Role::User)`, and carry the padlock in the
 OpenAPI document. Add [`--role`](../cli/generate.md) and the `PUT` joins the writes whose
-threshold the flag raises — replacing a resource's payload is a write — while `GET` and
+threshold the flag raises (replacing a resource's payload is a write) while `GET` and
 `HEAD` keep the default threshold, as `list`, `filter` and `find` do. Opening one of the
 three to the public is an edit of the generated handler; [the authentication
 guide](./auth.md#closed-by-default-at-generation-time) lists what to remove.
@@ -187,7 +186,7 @@ table in step:
 
 Two choices are visible there. The row is read **before** the deposit, so the store cannot
 accumulate objects no resource claims. And `exists` answers the HEAD request rather than a
-`get` whose body would be thrown away — the question does not require transferring the
+`get` whose body would be thrown away: the question does not require transferring the
 object, and both backends can answer it without reading one.
 
 Deletion goes the other way: the content leaves with the row, and `delete` being idempotent
@@ -197,7 +196,7 @@ Unless [`--soft-delete`](../cli/generate.md) comes along, in which case it does 
 flag only stamps the row, which survives; erasing its content would hand an empty resource
 back to whoever restores it, and emptying the row of its payload is what the stamp exists to
 avoid. The two flags therefore combine into: row stamped, content kept. The generated
-`delete` says so in a comment and takes no store at all — remove the object there if your
+`delete` says so in a comment and takes no store at all: remove the object there if your
 own purge is meant to carry it away.
 
 The content travels outside the DTO, as `application/octet-stream` rather than JSON:
@@ -205,7 +204,7 @@ The content travels outside the DTO, as `application/octet-stream` rather than J
 ```rust file=examples/file-drop/src/uploads/controller.rs region=put_content
 ```
 
-Base64 would mean holding the file twice in memory — once decoded, once as the JSON string
+Base64 would mean holding the file twice in memory: once decoded, once as the JSON string
 carrying it. The storage key is derived from the row's `id`, `format!("uploads/{id}")`, so
 no column carries it: wanting metadata such as `content_type` or `size` means declaring it
 in `--fields` yourself, which is what `file-drop` does above. The three verbs are mounted
@@ -214,20 +213,20 @@ together, behind a body limit that applies to the deposit route alone:
 ```rust file=examples/file-drop/src/uploads/mod.rs
 ```
 
-`TAILLE_MAX` is a plain constant in the generated `mod.rs` — raise it, or read it from
+`TAILLE_MAX` is a plain constant in the generated `mod.rs`: raise it, or read it from
 configuration, exactly as you would any other generated code. Posing the limit on the whole
 router instead would also raise it for the JSON routes.
 
-What the flag does not do: **one file per row**, and no table of attachments — a second
+What the flag does not do: **one file per row**, and no table of attachments: a second
 file for the same row replaces the first. **No MIME-type filtering** either: the store
 holds bytes, and a whitelist guessed for the documentation would be wrong for every
-project that reads it. And it injects no column of any kind — an id is all it needs to
+project that reads it. And it injects no column of any kind: an id is all it needs to
 derive a key.
 
 ## Testing
 
 The generated `src/modules/storage/tests/mod.rs` is built around one function, `round`,
-which exercises what the trait promises — put, get, exists, delete — against `&dyn
+which exercises what the trait promises (put, get, exists, delete) against `&dyn
 Storage` rather than a concrete type, shared by `tests/files.rs` and `tests/s3.rs`.
 
 That is the design of the two backend files. `tests/files.rs` plays the round against the
@@ -236,13 +235,13 @@ the `RejectedKey` variant *and* the absence of witness files outside the root. F
 tests pin down the file backend alone: a deposit leaves no temporary file behind; an
 object of one mebibyte reads back in more than one chunk, the proof that nothing loads it
 whole before sending it; four readers re-reading a key while a writer replaces it two
-hundred times only ever see one of the two contents, whole — on an in-place write, they
+hundred times only ever see one of the two contents, whole: on an in-place write, they
 catch an empty or truncated body within the first few reads; and the probe reports a root
 removed under the running store rather than recreating it. `tests/s3.rs` builds an S3
 client without touching the network, and checks that an unknown backend is refused by
 name.
 
-Two `#[ignore]`d tests join the service of the `[storage]` section — MinIO in development.
+Two `#[ignore]`d tests join the service of the `[storage]` section: MinIO in development.
 The first replays **the same** `round`, called without a line of difference: a suite
 rewritten for S3 would prove that S3 works, never that the trait abstracts. The second
 reads an object back through its own `aws_sdk_s3` client rather than through
@@ -251,15 +250,15 @@ and not assumed. See the [testing guide](./testing.md).
 
 ## What it leaves to you
 
-- **listing objects** — not in the trait. A store that must be browsed usually wants an
+- **listing objects**, not in the trait. A store that must be browsed usually wants an
   index in your database anyway, which is what the example's table is;
-- **signed URLs** — serving a private object means proxying it through your handler, as
+- **signed URLs**: serving a private object means proxying it through your handler, as
   the example does. Pre-signed links are an S3 feature the trait does not expose;
-- **size limits** — the trait itself caps nothing. `--with-upload` sets one on its content
+- **size limits**: the trait itself caps nothing. `--with-upload` sets one on its content
   route alone, as the `TAILLE_MAX` constant above; a project built without the flag caps
   nothing, and Axum's `DefaultBodyLimit` is where that belongs;
-- **content types** — the store holds bytes. The example keeps `content_type` in its
+- **content types**: the store holds bytes. The example keeps `content_type` in its
   table because the store will not remember it;
-- **lifecycle, versioning, encryption at rest** — configured on the bucket, not here.
+- **lifecycle, versioning, encryption at rest**: configured on the bucket, not here.
 
 The code is in your tree, with no banner telling you not to touch it.

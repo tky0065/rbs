@@ -1,9 +1,9 @@
-# Extraits de code depuis `examples/` — plan d'implémentation
+# Extraits de code depuis `examples/` · plan d'implémentation
 
 **Goal:** Que les blocs de code de la documentation soient lus dans un projet réel qui
 compile, et qu'aucun ne soit écrit à la main dans le Markdown.
 
-**Architecture:** La spec pose la contrainte comme conséquence assumée de D6 — Docusaurus
+**Architecture:** La spec pose la contrainte comme conséquence assumée de D6 : Docusaurus
 n'exécute pas les extraits, et cette compensation est le prix du choix. `examples/` est
 donc versionné : au moment où le site se construit, aucune commande cargo ne tourne, les
 sources doivent être présentes.
@@ -13,7 +13,7 @@ commité ne bouge pas et les extraits se mettent à mentir, sans que rien ne le 
 D'où le test de non-dérive : ce n'est pas un test de confort, c'est ce qui rend le
 versionnement acceptable.
 
-Les projets d'`examples/` déclarent leur propre `[workspace]` — Cargo interdit
+Les projets d'`examples/` déclarent leur propre `[workspace]` : Cargo interdit
 l'imbrication, ils ne peuvent donc pas être membres du workspace racine, qui les exclut
 explicitement. Ils dépendent de `rbs-core` par `--core-path`, comme la spec du squelette
 l'a prévu pour les tests d'intégration.
@@ -31,7 +31,7 @@ documentation du projet. Le test de non-dérive compare donc en les ignorant.
 - Aucun bloc de code Rust écrit à la main dans le Markdown.
 - Le plugin échoue **dur** : fichier ou région absents font tomber le build du site, ils
   ne dégradent pas l'extrait en silence.
-- `ci.yml` reste sans Node — la garantie de CONTRIBUTING se vérifie en comptant les
+- `ci.yml` reste sans Node : la garantie de CONTRIBUTING se vérifie en comptant les
   occurrences, et compiler du Rust ne la met pas en cause.
 - Un seul exemple pour la v0.1.
 
@@ -46,8 +46,8 @@ documentation du projet. Le test de non-dérive compare donc en les ignorant.
 
 ### Task 1: Le plugin d'extraction
 
-- [ ] **Step 1:** Écrire les cas d'échec d'abord — fichier absent, région absente, région
-      non refermée — et les voir échouer.
+- [ ] **Step 1:** Écrire les cas d'échec d'abord (fichier absent, région absente, région
+      non refermée) et les voir échouer.
 - [ ] **Step 2:** Écrire le plugin : `file=` seul rend le fichier entier, `region=` en
       découpe une part entre `// region: <nom>` et `// endregion: <nom>`.
 - [ ] **Step 3:** Brancher le plugin dans `docusaurus.config.ts`.
@@ -56,7 +56,7 @@ documentation du projet. Le test de non-dérive compare donc en les ignorant.
 
 - [ ] **Step 4:** Générer `examples/hello-crud` par `rbs new --core-path` puis
       `rbs generate crud`, avec des champs qui donnent à voir plusieurs types.
-- [ ] **Step 5:** `cargo check --workspace` dans l'exemple — lire la sortie réelle.
+- [ ] **Step 5:** `cargo check --workspace` dans l'exemple : lire la sortie réelle.
 - [ ] **Step 6:** Poser les marqueurs de région sur les fragments que la documentation
       citera.
 - [ ] **Step 7:** `exclude = ["examples"]` au workspace racine, et vérifier que
@@ -78,4 +78,4 @@ documentation du projet. Le test de non-dérive compare donc en les ignorant.
       pour une région supprimée contre le build du site.
 - [ ] **Step 13:** Cocher F2 dans `TODO.md`, avec sa preuve sur une ligne, en disant ce
       qui est prouvé localement et ce qui ne l'est pas.
-- [ ] **Step 14: Commit** — `docs: tire les extraits de la documentation d'un projet compilé`
+- [ ] **Step 14: Commit** : `docs: tire les extraits de la documentation d'un projet compilé`

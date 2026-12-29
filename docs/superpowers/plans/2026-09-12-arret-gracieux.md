@@ -1,4 +1,4 @@
-# Arrêt gracieux des projets engendrés — plan d'implémentation
+# Arrêt gracieux des projets engendrés · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -22,14 +22,14 @@
 
 ---
 
-### Task 1: `rbs_core::shutdown` — le signal et les tâches à attendre
+### Task 1: `rbs_core::shutdown` · le signal et les tâches à attendre
 
 **Files:**
 - Create: `crates/rbs-core/src/shutdown.rs`
-- Modify: `crates/rbs-core/Cargo.toml` (tokio `signal`, `sync` ; `tokio-util = { workspace = true, features = ["rt"] }`), `Cargo.toml` racine (`tokio-util = "0.7.x"` — dernière stable, vérifier par `cargo add --dry-run`), `crates/rbs-core/src/lib.rs` (`pub mod shutdown;`)
+- Modify: `crates/rbs-core/Cargo.toml` (tokio `signal`, `sync` ; `tokio-util = { workspace = true, features = ["rt"] }`), `Cargo.toml` racine (`tokio-util = "0.7.x"` : dernière stable, vérifier par `cargo add --dry-run`), `crates/rbs-core/src/lib.rs` (`pub mod shutdown;`)
 
 **Interfaces:**
-- Produces: `Shutdown::{new, request, is_requested, requested, spawn, wait, on_signal}`, `shutdown::signal()` — signatures du spec.
+- Produces: `Shutdown::{new, request, is_requested, requested, spawn, wait, on_signal}`, `shutdown::signal()` : signatures du spec.
 
 - [ ] **Step 1: Écrire les tests rouges** dans `shutdown.rs` (module `tests`) :
 
@@ -79,7 +79,7 @@ async fn the_listener_resolves_when_the_process_receives_sigterm() {
 
 - [ ] **Step 2: Rouge** : `cargo test -p rbs-core shutdown::` → erreur de compilation (module absent).
 - [ ] **Step 3: Implémenter** `shutdown.rs` : `Shutdown { token: CancellationToken, tasks: TaskTracker }` ; `request` = `cancel()` + `close()` ; `requested` = `token.clone().cancelled_owned()` ; `spawn` = `tasks.spawn` ; `wait` = `request()` puis `timeout(timeout, tasks.wait())`, rend `tasks.len()`, `warn!` si > 0 ; `on_signal` = `async move { signal().await; tracing::info!("arrêt demandé"); token.cancel(); tasks.close(); }` ; `signal()` = `Listeners::new()?.wait().await` (une erreur de pose → `error!` puis `pending()`), `Listeners` privé : `ctrl_c` + `#[cfg(unix)] SignalKind::terminate()`.
-- [ ] **Step 4: Vert** : `cargo test -p rbs-core shutdown::` — 4 passés.
+- [ ] **Step 4: Vert** : `cargo test -p rbs-core shutdown::` : 4 passés.
 - [ ] **Step 5: `CoreState`** : champ `shutdown: Shutdown`, accesseur `shutdown()`, test `the_shutdown_signal_is_shared_by_the_clones_of_the_state`.
 - [ ] **Step 6: `ServerConfig.shutdown_timeout_secs`** + défaut figment 30 + les trois littéraux de tests (`state.rs`, `extract.rs`, `health.rs`) ; test dans `config::tests` que le défaut vaut 30.
 - [ ] **Step 7:** `cargo test -p rbs-core --all-features`, `cargo clippy -p rbs-core --all-targets --all-features -- -D warnings`, `cargo doc -p rbs-core --no-deps` (missing_docs).
@@ -90,9 +90,9 @@ async fn the_listener_resolves_when_the_process_receives_sigterm() {
 **Files:**
 - Modify: `crates/rbs-cli/templates/project/src/main.rs.jinja`, `templates/project/config/default.toml.jinja`, `templates/features/jobs/{worker,tests}.rs.jinja`, `templates/features/scheduler/{mod,ticker,tests}.rs.jinja`, `crates/rbs-cli/tests/integration_jobs.rs` (`TESTS`), `crates/rbs-cli/tests/integration_scheduler.rs` (`TESTS_SOUS_CONTENEUR`)
 
-- [ ] **Step 1: `main.rs.jinja`** — fin de `main` selon le spec ; `let arret = Duration::from_secs(config.server.shutdown_timeout_secs);` à côté d'`adresse` ; `use rbs_core::HasCoreState;`.
-- [ ] **Step 2: `default.toml.jinja`** — `shutdown_timeout_secs = 30` sous `[server]`.
-- [ ] **Step 3: worker** — `spawn` par `shutdown.spawn` ; `run` → `run_with(state, registry, config)` ; boucle :
+- [ ] **Step 1: `main.rs.jinja`** : fin de `main` selon le spec ; `let arret = Duration::from_secs(config.server.shutdown_timeout_secs);` à côté d'`adresse` ; `use rbs_core::HasCoreState;`.
+- [ ] **Step 2: `default.toml.jinja`** : `shutdown_timeout_secs = 30` sous `[server]`.
+- [ ] **Step 3: worker** : `spawn` par `shutdown.spawn` ; `run` → `run_with(state, registry, config)` ; boucle :
 
 ```rust
     loop {
@@ -110,8 +110,8 @@ async fn the_listener_resolves_when_the_process_receives_sigterm() {
 avec `async fn pause(shutdown: &Shutdown, duree: Duration) { tokio::select! { _ = tokio::time::sleep(duree) => {}, _ = shutdown.requested() => {} } }`.
 
 - [ ] **Step 4: test livré** `the_worker_finishes_its_job_and_stops_when_shutdown_is_requested` (`#[ignore]`, joint la base) : job `Slow` (dort 1 s), `state.core().shutdown().spawn(worker::run_with(state.clone(), registry(), config(5)))`, attend `running` (≤ 5 s, pas de 100 ms), `wait(10 s) == 0`, ligne `done`, `attempts == 1`. L'ajouter à `TESTS` d'`integration_jobs.rs`.
-- [ ] **Step 5: ticker** — `scheduler::spawn` par `shutdown.spawn` ; `run` : même `select!` ; « calendrier arrêté ». Test `the_ticker_stops_when_shutdown_is_requested` (`spawn(state.clone()).await` puis `wait(5 s) == 0`), ajouté à `TESTS_SOUS_CONTENEUR`.
-- [ ] **Step 6: Projet jetable** : `rbs new` + `add jobs` + `add scheduler` dans le scratchpad, `cargo check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --lib` (tests ordinaires) — avant Docker.
+- [ ] **Step 5: ticker** : `scheduler::spawn` par `shutdown.spawn` ; `run` : même `select!` ; « calendrier arrêté ». Test `the_ticker_stops_when_shutdown_is_requested` (`spawn(state.clone()).await` puis `wait(5 s) == 0`), ajouté à `TESTS_SOUS_CONTENEUR`.
+- [ ] **Step 6: Projet jetable** : `rbs new` + `add jobs` + `add scheduler` dans le scratchpad, `cargo check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --lib` (tests ordinaires) : avant Docker.
 - [ ] **Step 7: Commit** `feat(templates): arrête le serveur, le worker et le ticker sur Ctrl-C ou SIGTERM`.
 
 ### Task 3: La preuve Docker
@@ -122,7 +122,7 @@ avec `async fn pause(shutdown: &Shutdown, duree: Duration) { tokio::select! { _ 
 - [ ] **Step 1:** `Serveur::terminer(self) -> (bool, String)` : `kill -TERM pid`, `try_wait` toutes les 100 ms pendant 30 s, sinon `kill` ; rend (sorti en 0, journal).
 - [ ] **Step 2:** `fn slow_down_the_demo_job(racine)` réécrit `src/modules/jobs/demo.rs` : `tokio::time::sleep(Duration::from_secs(3)).await` avant le log.
 - [ ] **Step 3:** test `a_sigterm_lets_the_job_in_progress_finish_before_the_process_exits` : projet, `slow_down`, migrate, compile, `Serveur::lancer(.., 1)`, `enqueue`, `wait_for_status("running", 15 s)`, `terminer`, assert sorti en 0, `status == "done"`, `attempts == "1"`.
-- [ ] **Step 4:** Rouge d'abord : jouer le test avec le `main.rs.jinja` d'avant (`git stash` de la template) — le processus meurt et la ligne reste `running`. Puis vert : `cargo test -p rbs-cli --test integration_jobs -- --ignored --no-fail-fast > $SCRATCHPAD/jobs-14-docker.log`.
+- [ ] **Step 4:** Rouge d'abord : jouer le test avec le `main.rs.jinja` d'avant (`git stash` de la template) : le processus meurt et la ligne reste `running`. Puis vert : `cargo test -p rbs-cli --test integration_jobs -- --ignored --no-fail-fast > $SCRATCHPAD/jobs-14-docker.log`.
 - [ ] **Step 5: Commit** `test(jobs): prouve qu'un SIGTERM laisse finir le job en cours`.
 
 ### Task 4: Exemples, message d'`add observability`, documentation, changelog, note

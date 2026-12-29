@@ -15,17 +15,17 @@ la machine.
 Chaque couche recouvre la précédente :
 
 1. **Les défauts** portés par `rbs-core`.
-2. **`config/default.toml`** — les réglages communs à tous les environnements.
-3. **`config/{RBS_ENV}.toml`** — les réglages du profil actif. `RBS_ENV` vaut
+2. **`config/default.toml`** : les réglages communs à tous les environnements.
+3. **`config/{RBS_ENV}.toml`** : les réglages du profil actif. `RBS_ENV` vaut
    `development` à défaut.
-4. **`.env`** — les seules clés préfixées `RBS_`, et pour cette lecture seulement. rbs ne
+4. **`.env`** : les seules clés préfixées `RBS_`, et pour cette lecture seulement. rbs ne
    les exporte jamais dans l'environnement du processus, pour que la précédence entre les
    deux dernières couches reste explicite.
 5. **Les variables d'environnement** préfixées `RBS_`.
 
 Dans un nom de variable, `__` sépare les niveaux : `RBS_DATABASE__URL` alimente
 `database.url`, `RBS_SERVER__PORT` alimente `server.port`. Les deux fichiers TOML sont
-optionnels — un projet entièrement configuré par l'environnement se charge tout aussi
+optionnels : un projet entièrement configuré par l'environnement se charge tout aussi
 bien.
 
 Le profil lui-même est résolu en deux temps : les couches indépendantes du profil sont
@@ -43,8 +43,8 @@ Et le fichier de profil, qui ne porte que ce qui diffère :
 ```toml file=examples/hello-crud/config/development.toml
 ```
 
-`.env` est l'endroit où vit l'URL de la base, à côté des deux variables de log et — sur
-un projet dont le compose porte une base — des identifiants que celui-ci interpole :
+`.env` est l'endroit où vit l'URL de la base, à côté des deux variables de log et (sur
+un projet dont le compose porte une base) des identifiants que celui-ci interpole :
 
 ```bash file=examples/hello-crud/.env.example
 ```
@@ -59,7 +59,7 @@ un projet dont le compose porte une base — des identifiants que celui-ci inter
 | `server.timeout_secs` | `RBS_SERVER__TIMEOUT_SECS` | `30` |
 | `server.shutdown_timeout_secs` | `RBS_SERVER__SHUTDOWN_TIMEOUT_SECS` | `30` |
 | `server.lang` | `RBS_SERVER__LANG` | `fr` |
-| `database.url` | `RBS_DATABASE__URL` | **aucun — requis** |
+| `database.url` | `RBS_DATABASE__URL` | **aucun : requis** |
 | `database.max_connections` | `RBS_DATABASE__MAX_CONNECTIONS` | `10` |
 | `database.min_connections` | `RBS_DATABASE__MIN_CONNECTIONS` | `0` |
 | `database.connect_timeout_secs` | `RBS_DATABASE__CONNECT_TIMEOUT_SECS` | `5` |
@@ -73,7 +73,7 @@ un projet dont le compose porte une base — des identifiants que celui-ci inter
 place : son absence arrête le processus au démarrage, avec un message qui nomme le champ.
 
 `server.lang` est aussi ce que lisent `rbs add` et `rbs generate crud` pour choisir la
-langue des messages destinés au client qu'ils écrivent dans votre code — depuis
+langue des messages destinés au client qu'ils écrivent dans votre code : depuis
 `config/default.toml` seul, jamais depuis `RBS_SERVER__LANG` ni aucune autre couche : une
 génération ne doit rien devoir au shell de celui qui la lance. Voir
 [le guide des erreurs](./errors.md#la-langue-du-corps) pour la liste complète de ce que
@@ -88,7 +88,7 @@ pas d'usage. Un seul booléen ne saurait pas l'exprimer, il y en a donc deux. Le
 
 ## Échouer au démarrage n'est pas une réponse HTTP
 
-Le chargement rend `Result<Config, ConfigError>`, et `ConfigError` est un type à part —
+Le chargement rend `Result<Config, ConfigError>`, et `ConfigError` est un type à part :
 délibérément *pas* l'`Error` du runtime. Une erreur de runtime sait devenir une réponse
 `application/problem+json` ; une erreur de démarrage n'a aucun client à qui répondre. Elle
 remonte à `main`, qui la propage :

@@ -4,7 +4,7 @@
 
 **Goal:** `dotenv::parse` coupe le commentaire qui suit une valeur, pour que `RBS_ENV=production # ne jamais semer` soit lu `production` et que le garde-fou de `rbs seed` se prononce.
 
-**Architecture:** une fonction privée `strip_comment`, intercalée entre le découpage sur `=` et `unquote`, appliquant la règle de `dotenvy` : hors guillemets un `#` n'ouvre un commentaire que s'il est précédé d'un blanc ou ouvre la valeur ; entre guillemets il est littéral et seul ce qui suit le guillemet fermant tombe. `seed.rs` n'est pas touché — son égalité stricte (`:172`) redevient correcte dès que la valeur est propre.
+**Architecture:** une fonction privée `strip_comment`, intercalée entre le découpage sur `=` et `unquote`, appliquant la règle de `dotenvy` : hors guillemets un `#` n'ouvre un commentaire que s'il est précédé d'un blanc ou ouvre la valeur ; entre guillemets il est littéral et seul ce qui suit le guillemet fermant tombe. `seed.rs` n'est pas touché : son égalité stricte (`:172`) redevient correcte dès que la valeur est propre.
 
 **Tech Stack:** Rust, `std` seul. Aucune dépendance ajoutée.
 
@@ -15,7 +15,7 @@
 - Commits en Conventional Commits, sujet français à l'impératif, **aucun** identifiant de tâche, aucun renvoi à `IMPROVE.md`, aucune ligne `Co-Authored-By` ni mention d'un assistant (`CLAUDE.md`, section Commits).
 - Un commentaire explique le *pourquoi*, jamais le *quoi*.
 - `cargo clippy --workspace --all-targets -- -D warnings` et `cargo fmt --all --check` sont bloquants.
-- Un seul fichier de production est touché : `crates/rbs-cli/src/dotenv.rs`. Ne rien changer à `seed.rs`, `doctor/`, ni `plan/text.rs` — ils consomment ce parseur et bénéficient du correctif sans modification.
+- Un seul fichier de production est touché : `crates/rbs-cli/src/dotenv.rs`. Ne rien changer à `seed.rs`, `doctor/`, ni `plan/text.rs` : ils consomment ce parseur et bénéficient du correctif sans modification.
 
 ---
 
@@ -76,7 +76,7 @@ fn an_unclosed_quote_keeps_the_rest_of_the_line() {
 - [x] **Step 2: lancer les tests et les voir échouer**
 
 Run: `cargo test -p rbs-cli dotenv::`
-Expected: FAIL sur `a_trailing_comment_is_cut_from_the_value` (`"production # ne jamais semer"` au lieu de `"production"`), `a_quoted_value_keeps_its_hash_and_loses_what_follows` et `a_value_reduced_to_a_comment_is_empty`. Les deux autres passent déjà — c'est voulu : ils gardent le comportement qui doit survivre.
+Expected: FAIL sur `a_trailing_comment_is_cut_from_the_value` (`"production # ne jamais semer"` au lieu de `"production"`), `a_quoted_value_keeps_its_hash_and_loses_what_follows` et `a_value_reduced_to_a_comment_is_empty`. Les deux autres passent déjà : c'est voulu : ils gardent le comportement qui doit survivre.
 
 **Lire la sortie et vérifier que l'échec est bien celui-là** avant d'écrire la moindre ligne d'implémentation.
 
@@ -119,12 +119,12 @@ fn strip_comment(value: &str) -> &str {
 }
 ```
 
-Note sur les indices : `fin` est un décalage en octets dans `value[1..]`, et un guillemet fait un octet — d'où `fin + 2` pour inclure le guillemet fermant. `char_indices` rend directement des décalages en octets valides.
+Note sur les indices : `fin` est un décalage en octets dans `value[1..]`, et un guillemet fait un octet : d'où `fin + 2` pour inclure le guillemet fermant. `char_indices` rend directement des décalages en octets valides.
 
 - [x] **Step 4: lancer les tests et les voir passer**
 
 Run: `cargo test -p rbs-cli dotenv::`
-Expected: PASS, tous les tests du module — dont les préexistants `the_surrounding_quotes_are_stripped` (`A="info,api=debug"`) et `only_the_first_equals_separates_the_key_from_the_value` (une URL avec `?opt=1`), qui prouvent qu'aucune valeur légitime n'a été rognée.
+Expected: PASS, tous les tests du module, dont les préexistants `the_surrounding_quotes_are_stripped` (`A="info,api=debug"`) et `only_the_first_equals_separates_the_key_from_the_value` (une URL avec `?opt=1`), qui prouvent qu'aucune valeur légitime n'a été rognée.
 
 - [x] **Step 5: vérifier les consommateurs du parseur**
 
@@ -133,7 +133,7 @@ Expected: PASS. `plan::text::add_variable` (`plan/text.rs:51`), `doctor::auth` (
 
 - [x] **Step 6: prouver le garde-fou de bout en bout**
 
-Ajouter au module `tests` de `crates/rbs-cli/src/seed.rs` un test qui pose un `.env` portant `RBS_ENV=production # ne jamais semer` et vérifie que `production(root, |_| None)` rend `true` — reprendre la fixture du module, `fn production` prend déjà l'environnement en paramètre pour être testable.
+Ajouter au module `tests` de `crates/rbs-cli/src/seed.rs` un test qui pose un `.env` portant `RBS_ENV=production # ne jamais semer` et vérifie que `production(root, |_| None)` rend `true` : reprendre la fixture du module, `fn production` prend déjà l'environnement en paramètre pour être testable.
 
 Run: `cargo test -p rbs-cli seed::`
 Expected: PASS.
@@ -149,6 +149,6 @@ git commit -m "fix(dotenv): coupe le commentaire de fin de ligne d'une valeur"
 
 ### Vérification finale (avant de rendre la main)
 
-- [x] `cargo test --workspace` — lire la sortie, pas la supposer
+- [x] `cargo test --workspace` : lire la sortie, pas la supposer
 - [x] `cargo clippy --workspace --all-targets -- -D warnings`
 - [x] `cargo fmt --all --check`

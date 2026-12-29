@@ -5,11 +5,11 @@ title: rbs doctor
 
 # `rbs doctor`
 
-Diagnostique un projet généré par des contrôles indépendants — parmi eux les ancres,
+Diagnostique un projet généré par des contrôles indépendants : parmi eux les ancres,
 [`AGENTS.md`](../guides/agents.md), les relations déjà écrites dans ses modèles, le
 `.env`, les versions, la base, la disposition des fragments et, sous SQLite seulement, les
 colonnes `decimal` que son pilote ne sait pas lire. Chacun est indépendant et rend son
-verdict sans interrompre les autres — un diagnostic qui s'arrête au premier problème oblige
+verdict sans interrompre les autres : un diagnostic qui s'arrête au premier problème oblige
 à le relancer autant de fois qu'il y a de problèmes.
 
 :::note
@@ -46,14 +46,14 @@ pris puis ignoré.
 
 | Contrôle | Ce qu'il regarde |
 |---|---|
-| `ancres` | Les ancres Rust en commentaire : `// <rbs:features>` dans `src/lib.rs` — ou dans `src/main.rs`, sur un projet engendré avant que cette bibliothèque existe — `// <rbs:modules>` dans `src/modules/mod.rs`, `// <rbs:routes>` et `// <rbs:layers>` dans `src/router.rs`, `// <rbs:openapi>` dans `src/openapi.rs`, `// <rbs:migration_modules>` et `// <rbs:migrations>` dans `migration/src/lib.rs`, `// <rbs:state_champs>` et `// <rbs:state_init>` dans `src/state.rs`, `// <rbs:startup>` dans `src/main.rs`, `// <rbs:seeds>` dans `src/seeds/main.rs`, `// <rbs:jobs>` et `// <rbs:job_modules>` dans `src/modules/jobs/mod.rs`, `// <rbs:schedules>` dans `src/modules/scheduler/mod.rs`, `// <rbs:health_probes>` dans `src/health/controller.rs`, `// <rbs:auth_impl>` dans `src/auth/mod.rs` — la seule ancre intérieure à un bloc `impl` — plus trois en TypeScript, qui se commente comme le Rust : `// <rbs:vite_proxy>` dans `frontend/vite.config.ts`, `// <rbs:admin_routes>` dans `frontend/src/admin/montage.ts` et `// <rbs:admin_rail>` dans `frontend/src/admin/rail.ts`, et trois au marqueur `#` de Git : `# <rbs:services>` dans `docker-compose.yml`, `# <rbs:ignore>` dans `.gitignore` et `# <rbs:make>` dans le `Makefile`, {/* rbs:chiffre ancres */}vingt-deux en tout. {/* rbs:chiffre ancres-optionnelles */}Onze sont optionnelles, inapplicables plutôt qu'absentes quand leur fichier n'existe pas : `modules`, sur un projet qui n'a jamais installé de fragment ; `jobs` et `job_modules`, sur un qui n'a pas installé la file ; `schedules`, sur un qui n'a pas installé le calendrier ; `services`, sur un sans compose ; `auth_impl`, sur un qui n'a pas installé l'authentification ; `vite_proxy`, sur un qui n'a pas installé le [client](../guides/frontend.md) ; `admin_routes` et `admin_rail`, sur un qui n'a pas installé le shell d'administration ; `ignore` et `make`, sur un dont le propriétaire a supprimé le `.gitignore` ou le `Makefile` que le squelette a écrit. Une ancre optionnelle absente d'un fichier présent fait échouer le contrôle, sauf quand le fichier n'a pas la ligne même sous laquelle `--fix` la reposerait : le fichier précède l'ancre — `schedules`, sur un calendrier encore écrit en littéral `vec![]` —, et le contrôle n'avertit qu'en donnant la réécriture à faire. Une ancre à demi effacée, ou une ligne d'accroche trouvée deux fois, le fait toujours échouer. |
-| `agents` | [`AGENTS.md`](../guides/agents.md) : présent, ses deux zones présentes, la version du guide accordée à celle du CLI, l'inventaire accordé au projet, chaque feature déclarée adossée à un répertoire — et, en simple avertissement, un répertoire de `src/` que rien ne déclare. Couvert à part plus bas. |
-| `relations` | Les deux ancres qu'un modèle réclame pour recevoir une relation — `// <rbs:relations:table>` et `// <rbs:related:table>`, une paire par entité. Hors du registre des ancres ci-dessus, puisque le fichier qui les porte dépend des features du projet. Il ne rougit que pour un modèle qui porte déjà un `belongs_to` ou un `has_many` sans l'une de ses deux ancres — un état vraisemblablement issu d'une retouche à la main, puisque [`rbs generate`](./generate.md) n'en laisse jamais derrière lui. |
-| `.env` | Toute variable déclarée par `.env.example` est renseignée dans `.env`. `.env.example` sert de référence parce qu'il est versionné et généré avec le squelette — une liste tenue dans le CLI aurait fait deux vérités à synchroniser. Une clé que `.env.example` laisse vide (`CLE=`, `CLE=""`, ou `CLE=` suivi d'un commentaire) peut manquer : le contrôle la compte à part et la nomme, sans échouer — `RBS_MAIL__SMTP_PASSWORD`, que `mail` déclare vide, ferait sinon échouer `doctor` sur un projet qui sort de `rbs new`. |
+| `ancres` | Les ancres Rust en commentaire : `// <rbs:features>` dans `src/lib.rs` (ou dans `src/main.rs`, sur un projet engendré avant que cette bibliothèque existe) `// <rbs:modules>` dans `src/modules/mod.rs`, `// <rbs:routes>` et `// <rbs:layers>` dans `src/router.rs`, `// <rbs:openapi>` dans `src/openapi.rs`, `// <rbs:migration_modules>` et `// <rbs:migrations>` dans `migration/src/lib.rs`, `// <rbs:state_champs>` et `// <rbs:state_init>` dans `src/state.rs`, `// <rbs:startup>` dans `src/main.rs`, `// <rbs:seeds>` dans `src/seeds/main.rs`, `// <rbs:jobs>` et `// <rbs:job_modules>` dans `src/modules/jobs/mod.rs`, `// <rbs:schedules>` dans `src/modules/scheduler/mod.rs`, `// <rbs:health_probes>` dans `src/health/controller.rs`, `// <rbs:auth_impl>` dans `src/auth/mod.rs` (la seule ancre intérieure à un bloc `impl`) plus trois en TypeScript, qui se commente comme le Rust : `// <rbs:vite_proxy>` dans `frontend/vite.config.ts`, `// <rbs:admin_routes>` dans `frontend/src/admin/montage.ts` et `// <rbs:admin_rail>` dans `frontend/src/admin/rail.ts`, et trois au marqueur `#` de Git : `# <rbs:services>` dans `docker-compose.yml`, `# <rbs:ignore>` dans `.gitignore` et `# <rbs:make>` dans le `Makefile`, {/* rbs:chiffre ancres */}vingt-deux en tout. {/* rbs:chiffre ancres-optionnelles */}Onze sont optionnelles, inapplicables plutôt qu'absentes quand leur fichier n'existe pas : `modules`, sur un projet qui n'a jamais installé de fragment ; `jobs` et `job_modules`, sur un qui n'a pas installé la file ; `schedules`, sur un qui n'a pas installé le calendrier ; `services`, sur un sans compose ; `auth_impl`, sur un qui n'a pas installé l'authentification ; `vite_proxy`, sur un qui n'a pas installé le [client](../guides/frontend.md) ; `admin_routes` et `admin_rail`, sur un qui n'a pas installé le shell d'administration ; `ignore` et `make`, sur un dont le propriétaire a supprimé le `.gitignore` ou le `Makefile` que le squelette a écrit. Une ancre optionnelle absente d'un fichier présent fait échouer le contrôle, sauf quand le fichier n'a pas la ligne même sous laquelle `--fix` la reposerait : le fichier précède l'ancre (`schedules`, sur un calendrier encore écrit en littéral `vec![]`), et le contrôle n'avertit qu'en donnant la réécriture à faire. Une ancre à demi effacée, ou une ligne d'accroche trouvée deux fois, le fait toujours échouer. |
+| `agents` | [`AGENTS.md`](../guides/agents.md) : présent, ses deux zones présentes, la version du guide accordée à celle du CLI, l'inventaire accordé au projet, chaque feature déclarée adossée à un répertoire, et, en simple avertissement, un répertoire de `src/` que rien ne déclare. Couvert à part plus bas. |
+| `relations` | Les deux ancres qu'un modèle réclame pour recevoir une relation : `// <rbs:relations:table>` et `// <rbs:related:table>`, une paire par entité. Hors du registre des ancres ci-dessus, puisque le fichier qui les porte dépend des features du projet. Il ne rougit que pour un modèle qui porte déjà un `belongs_to` ou un `has_many` sans l'une de ses deux ancres : un état vraisemblablement issu d'une retouche à la main, puisque [`rbs generate`](./generate.md) n'en laisse jamais derrière lui. |
+| `.env` | Toute variable déclarée par `.env.example` est renseignée dans `.env`. `.env.example` sert de référence parce qu'il est versionné et généré avec le squelette : une liste tenue dans le CLI aurait fait deux vérités à synchroniser. Une clé que `.env.example` laisse vide (`CLE=`, `CLE=""`, ou `CLE=` suivi d'un commentaire) peut manquer : le contrôle la compte à part et la nomme, sans échouer : `RBS_MAIL__SMTP_PASSWORD`, que `mail` déclare vide, ferait sinon échouer `doctor` sur un projet qui sort de `rbs new`. |
 | `versions` | Le rbs inscrit dans `[package.metadata.rbs]`, la dépendance `rbs-core`, et le CLI qui diagnostique. |
-| `base` | Le pilote compilé au manifeste face au schéma de l'URL, puis une connexion TCP en moins de trois secondes, puis la version du serveur — demandée au binaire de la crate `migration`, rbs n'embarquant aucun client SQL. Chaque moteur a son plancher, et chaque plancher sa raison : PostgreSQL 14, le plus ancien encore maintenu ; MySQL 8.0, pour `FOR UPDATE SKIP LOCKED` ; SQLite 3.35, pour `UPDATE … RETURNING`. |
-| `disposition` | Si le projet mêle les deux dispositions qu'un fragment peut prendre : un répertoire que `rbs add` posait jadis à la racine de `src/` — l'un d'`audit`, `cache`, `cors`, `jobs`, `mail`, `observability`, `rate_limit`, `scheduler`, `storage`, `webhooks` — toujours là aux côtés d'un `src/modules/` que le projet a depuis commencé à recevoir. Seulement un avertissement : le remède est un déplacement à la main, réécrire vos propres `use` n'étant pas au CLI de le faire. `auth` n'est jamais compté — il reste à la racine par décision. |
-| `decimal` | Sur un projet SQLite seulement, et prévu nulle part ailleurs : les colonnes `Decimal` que son pilote ne lira pas. [`rbs generate`](./generate.md) refuse un champ `decimal` sous SQLite, sur le CRUD comme sur une migration, mais rien ne gardait le chemin inverse — un projet basculé vers SQLite après coup conserve ses colonnes `DECIMAL(19,4)` et un modèle en `rust_decimal::Decimal` que sqlx-sqlite refuse de lier, et la casse ne se voit qu'à l'exécution. Le contrôle nomme chaque champ et le fichier qui le porte. Le scan est textuel, comme les autres : un `Decimal` qu'une retouche à vous aurait mis dans une structure auxiliaire d'un `model.rs` serait nommé aussi — un `Decimal` en commentaire, non. |
+| `base` | Le pilote compilé au manifeste face au schéma de l'URL, puis une connexion TCP en moins de trois secondes, puis la version du serveur : demandée au binaire de la crate `migration`, rbs n'embarquant aucun client SQL. Chaque moteur a son plancher, et chaque plancher sa raison : PostgreSQL 14, le plus ancien encore maintenu ; MySQL 8.0, pour `FOR UPDATE SKIP LOCKED` ; SQLite 3.35, pour `UPDATE … RETURNING`. |
+| `disposition` | Si le projet mêle les deux dispositions qu'un fragment peut prendre : un répertoire que `rbs add` posait jadis à la racine de `src/` (l'un d'`audit`, `cache`, `cors`, `jobs`, `mail`, `observability`, `rate_limit`, `scheduler`, `storage`, `webhooks`) toujours là aux côtés d'un `src/modules/` que le projet a depuis commencé à recevoir. Seulement un avertissement : le remède est un déplacement à la main, réécrire vos propres `use` n'étant pas au CLI de le faire. `auth` n'est jamais compté : il reste à la racine par décision. |
+| `decimal` | Sur un projet SQLite seulement, et prévu nulle part ailleurs : les colonnes `Decimal` que son pilote ne lira pas. [`rbs generate`](./generate.md) refuse un champ `decimal` sous SQLite, sur le CRUD comme sur une migration, mais rien ne gardait le chemin inverse : un projet basculé vers SQLite après coup conserve ses colonnes `DECIMAL(19,4)` et un modèle en `rust_decimal::Decimal` que sqlx-sqlite refuse de lier, et la casse ne se voit qu'à l'exécution. Le contrôle nomme chaque champ et le fichier qui le porte. Le scan est textuel, comme les autres : un `Decimal` qu'une retouche à vous aurait mis dans une structure auxiliaire d'un `model.rs` serait nommé aussi : un `Decimal` en commentaire, non. |
 
 Une ancre disparue ne casse rien tant qu'aucune génération n'a lieu : c'est précisément
 pourquoi `doctor` la cherche avant que [`rbs generate`](./generate.md) ne bute dessus.
@@ -69,14 +69,14 @@ fichier :
       alignez les deux : la feature `sqlx-mysql` de sea-orm au manifeste, ou une URL `postgres://` dans le .env
 ```
 
-C'est la contradiction que [`rbs new`](./new.md) refuse d'emblée, rencontrée ici après coup
-— sur un projet dont le `.env` a été édité plus tard.
+C'est la contradiction que [`rbs new`](./new.md) refuse d'emblée, rencontrée ici après coup :
+sur un projet dont le `.env` a été édité plus tard.
 
 ## Les quatre avertissements
 
 Tout autre verdict ci-dessus est un succès ou un échec. `agents` peut aussi avertir, à une
 seule condition : un répertoire de `src/` qu'aucun fragment installé et qu'aucune feature
-déclarée dans `[package.metadata.rbs]` n'explique — du code que personne n'a engendré.
+déclarée dans `[package.metadata.rbs]` n'explique : du code que personne n'a engendré.
 
 {/* rbs:libre raison="exige de modifier le projet à la main : un répertoire sous src/ qu'aucune feature ne déclare" */}
 ```text
@@ -85,13 +85,13 @@ déclarée dans `[package.metadata.rbs]` n'explique — du code que personne n'a
 ```
 
 Il reste un avertissement plutôt qu'un échec, et c'est voulu. Écrire à la main ce que rbs
-n'engendre pas — un endpoint qui n'est pas un CRUD, un client HTTP externe, une règle
-métier — est légitime et prévu ; c'est précisément ce qu'[`AGENTS.md`](../guides/agents.md)
+n'engendre pas (un endpoint qui n'est pas un CRUD, un client HTTP externe, une règle
+métier) est légitime et prévu ; c'est précisément ce qu'[`AGENTS.md`](../guides/agents.md)
 dit à un agent de faire quand il rencontre du code que rbs n'a pas vocation à engendrer.
 Faire échouer la commande là-dessus rendrait `rbs doctor` rouge sur un projet parfaitement
 sain dès que quelqu'un ajoute ce genre de code, ce qui rendrait le contrôle inutilisable en
 CI. Un avertissement ne change ni le code de sortie ni le verdict d'ensemble : un projet
-qui ne porte qu'un avertissement continue de sortir en 0 et d'être rapporté comme sain —
+qui ne porte qu'un avertissement continue de sortir en 0 et d'être rapporté comme sain :
 seul un échec véritable change cela.
 
 Le second appartient à `gardes`, et n'existe que sur un projet portant
@@ -105,7 +105,7 @@ aucune `require_role`.
 ```
 
 Le même raisonnement, deux fois. Une API qui écrit sans demander qui appelle est un choix
-légitime — un catalogue public, un service derrière une passerelle qui authentifie déjà —
+légitime (un catalogue public, un service derrière une passerelle qui authentifie déjà)
 et le constat ne peut donc pas être un échec. Et la garde se reconnaît à ce seul appel : un
 projet qui protège ses écritures autrement est nommé ici aussi.
 
@@ -118,7 +118,7 @@ cherche dans le corps de chaque handler d'écriture : le bandeau que porte le co
 engendré nomme `require_role` sans rien garder, et ne répond pas pour elle.
 
 Le troisième appartient à `disposition`, sur un projet qui porte les deux dispositions
-qu'un fragment peut prendre — un des dix répertoires que `rbs add` posait jadis à la racine
+qu'un fragment peut prendre : un des dix répertoires que `rbs add` posait jadis à la racine
 de `src/`, toujours là aux côtés d'un `src/modules/` que le projet a depuis commencé à
 recevoir :
 
@@ -129,16 +129,16 @@ recevoir :
 ```
 
 Le remède est manuel, et le reste : déplacer `src/mail/` reviendrait à réécrire les lignes
-`use crate::mail::` que votre propre code a déjà écrites — un AST auquel le CLI ne touche
+`use crate::mail::` que votre propre code a déjà écrites : un AST auquel le CLI ne touche
 pas.
 
-Le quatrième appartient à `cors`, sur un projet dont la liste `origins` est vide — traité
+Le quatrième appartient à `cors`, sur un projet dont la liste `origins` est vide : traité
 avec les autres contrôles de fragment plus bas.
 
 ## Les features installées
 
 Chaque feature qui porte de la configuration ajoute une ligne à elle, et cette ligne
-n'existe que sur un projet qui a déclaré la feature. `auth` en ajoute deux — son secret, et
+n'existe que sur un projet qui a déclaré la feature. `auth` en ajoute deux : son secret, et
 le contrôle `gardes` ci-dessus. `jobs` est celle que ce jalon a ajoutée :
 
 {/* rbs:libre raison="exige de modifier le projet à la main : la section [jobs] retirée de config/default.toml" */}
@@ -155,7 +155,7 @@ le contrôle `gardes` ci-dessus. `jobs` est celle que ce jalon a ajoutée :
 ```
 
 Une feature déclarée dans `[package.metadata.rbs]` dont la section a disparu de la
-configuration est un projet qui compile et échoue au démarrage — ce que `doctor` sait dire
+configuration est un projet qui compile et échoue au démarrage, ce que `doctor` sait dire
 à froid, avant que vous ne le lanciez. Une section mise en commentaire ne compte pas pour
 une section.
 
@@ -172,22 +172,22 @@ que l'API écoute.
 ```
 
 L'endpoint OTLP, lui, n'est pas contrôlé. Son absence est un mode de fonctionnement
-légitime — un poste de développement n'a pas de collecteur — et non une faute.
+légitime (un poste de développement n'a pas de collecteur) et non une faute.
 
 Huit autres fragments portent un contrôle à eux. Aucun ne cesse de compiler quand son
 contrôle rougit : une expression cron que le démarrage refuse, une livraison de webhook que
-personne n'a inscrite, une table d'audit qu'aucune migration ne crée — chacun est un projet
+personne n'a inscrite, une table d'audit qu'aucune migration ne crée : chacun est un projet
 qui se construit, puis se conduit mal.
 
 | Feature | Ce qu'il regarde |
 |---|---|
-| `api-keys` | La délégation que `// <rbs:auth_impl>` doit porter dans `src/auth/mod.rs`, la ligne unique qui renvoie une clé au fragment qui la juge. Sans elle, le projet compile, démarre, et rend `401` à toute clé présentée — la panne la plus muette du fragment. |
-| `cors` | La section `[cors]`, puis `origins`. Une liste vide — ce que le fragment écrit, à dessein — est un avertissement plutôt qu'un échec : c'est le défaut sûr, et aussi le premier obstacle que rencontre un front. |
+| `api-keys` | La délégation que `// <rbs:auth_impl>` doit porter dans `src/auth/mod.rs`, la ligne unique qui renvoie une clé au fragment qui la juge. Sans elle, le projet compile, démarre, et rend `401` à toute clé présentée : la panne la plus muette du fragment. |
+| `cors` | La section `[cors]`, puis `origins`. Une liste vide (ce que le fragment écrit, à dessein) est un avertissement plutôt qu'un échec : c'est le défaut sûr, et aussi le premier obstacle que rencontre un front. |
 | `rate-limit` | La section `[rate_limit]`. |
-| `scheduler` | Chaque expression littérale passée à `Schedule::every` dans `src/modules/scheduler/mod.rs` — ou `src/scheduler/mod.rs`, sur un projet qui a reçu le fragment avant 1.3.0 et l'y porte encore —, lue avec la crate et la normalisation du démarrage du projet — cinq champs gagnent la seconde zéro, six passent, tout autre nombre est refusé. Une expression tirée d'une constante reste au jugement du démarrage. |
-| `webhooks` | La ligne qui inscrit `Delivery` dans `// <rbs:jobs>` de `src/modules/jobs/mod.rs` — `src/jobs/mod.rs` avant 1.3.0, où la ligne nomme `crate::webhooks` plutôt que `crate::modules::webhooks`. Sans elle, chaque livraison part en réessai, puis en échec. |
+| `scheduler` | Chaque expression littérale passée à `Schedule::every` dans `src/modules/scheduler/mod.rs` (ou `src/scheduler/mod.rs`, sur un projet qui a reçu le fragment avant 1.3.0 et l'y porte encore), lue avec la crate et la normalisation du démarrage du projet : cinq champs gagnent la seconde zéro, six passent, tout autre nombre est refusé. Une expression tirée d'une constante reste au jugement du démarrage. |
+| `webhooks` | La ligne qui inscrit `Delivery` dans `// <rbs:jobs>` de `src/modules/jobs/mod.rs` : `src/jobs/mod.rs` avant 1.3.0, où la ligne nomme `crate::webhooks` plutôt que `crate::modules::webhooks`. Sans elle, chaque livraison part en réessai, puis en échec. |
 | `audit` | La migration `create_audit_log`, déclarée et inscrite dans `migration/src/lib.rs`. |
-| `docker` | `config/production.toml`, le profil que le service `api` du compose retient par `RBS_ENV: production` — celui qui coupe `/docs`. |
+| `docker` | `config/production.toml`, le profil que le service `api` du compose retient par `RBS_ENV: production` : celui qui coupe `/docs`. |
 | `ci` | `.github/workflows/ci.yml`, le workflow que GitHub exécute. Le `.github/dependabot.yml` du fragment n'est pas contrôlé : sans lui la CI tourne encore, seules ses actions cessent d'être montées. |
 
 Un fichier posé par l'un de ces fragments et disparu depuis se restaure depuis Git, et le
@@ -206,10 +206,10 @@ remède le dit : `rbs add` ne rejoue pas une feature que le manifeste déclare d
 
 ## Un rapport machine-lisible
 
-`--json` écrit les mêmes constats en un seul document sur la sortie standard — rien d'autre
-n'y va, ni couleur ni glyphe — de sorte qu'une étape de CI peut nommer le contrôle qui a
+`--json` écrit les mêmes constats en un seul document sur la sortie standard (rien d'autre
+n'y va, ni couleur ni glyphe) de sorte qu'une étape de CI peut nommer le contrôle qui a
 échoué au lieu de chercher une croix. Le code de sortie garde le sens qu'il avait déjà : 0
-quand le projet est sain, 1 quand un contrôle a échoué — 2 ou 3 quand le diagnostic n'a pas
+quand le projet est sain, 1 quand un contrôle a échoué : 2 ou 3 quand le diagnostic n'a pas
 pu tourner, voir les [codes de sortie](#codes-de-sortie).
 
 {/* rbs:transcript cmd="rbs doctor --json" setup="rbs new demo --yes --lang fr --database-url postgres://rbs:secret@127.0.0.1:5499/demo" dans="demo" extrait="oui" */}
@@ -233,7 +233,7 @@ $ rbs doctor --json
 }
 ```
 
-`status` vaut `ok`, `avertissement` ou `erreur` — les trois états que le rendu texte dessine
+`status` vaut `ok`, `avertissement` ou `erreur` : les trois états que le rendu texte dessine
 `✓`, `!` et `✗`. `remede` n'est présent que sur les contrôles qui en portent un. `sain` est
 faux dès qu'un contrôle a échoué, soit la condition même du code de sortie 1.
 
@@ -244,7 +244,7 @@ rbs doctor --json | jq -r '.checks[] | select(.status != "ok") | "\(.name) : \(.
 ## Pourquoi cela prend parfois une minute
 
 Le contrôle `base` lance le binaire de migration du projet, ce qui suppose que cargo
-bâtisse d'abord la crate `migration` — une minute ou plus sur un répertoire de compilation
+bâtisse d'abord la crate `migration` : une minute ou plus sur un répertoire de compilation
 froid. `doctor` annonce cette ligne avant de bloquer plutôt qu'après, pour qu'une attente
 muette ne passe jamais pour un blocage. La progression de cargo, elle, reste hors du
 rapport : capturée, elle n'est rejouée que si la compilation échoue, comme le montre le
@@ -317,8 +317,8 @@ mais un script doit pouvoir le distinguer d'un projet sain : le code diffère.
 
 Une ancre, ce sont deux lignes de commentaire, et rien ne dit où elles vivaient une fois
 qu'elles ont disparu. `--fix` les repose : chaque ancre déclare la ligne sous laquelle
-elle se tient — `.merge(docs)` pour `// <rbs:layers>`, `Ok(Self {` pour
-`// <rbs:state_init>` — et le bloc revient sous cette ligne, à la colonne qui était la
+elle se tient : `.merge(docs)` pour `// <rbs:layers>`, `Ok(Self {` pour
+`// <rbs:state_init>`, et le bloc revient sous cette ligne, à la colonne qui était la
 sienne.
 
 La réparation passe avant le diagnostic, pour que le contrôle `ancres` du même rapport
@@ -326,7 +326,7 @@ compte ce qui vient d'être reposé plutôt que d'annoncer rouge un projet que l
 vient de remettre d'aplomb.
 
 La sortie ci-dessous a été capturée sur un projet engendré en 1.2.0, et elle est gardée
-telle quelle : les comptes qu'elle montre — onze ancres, quatre variables — sont ceux de ce
+telle quelle : les comptes qu'elle montre (onze ancres, quatre variables) sont ceux de ce
 projet-là, et aucun projet d'aujourd'hui ne les donne. Ce qu'elle illustre est l'ordre des
 deux étapes, qui n'a pas bougé depuis.
 
@@ -395,7 +395,7 @@ $ rbs doctor --fix
 
 ## Quand elle s'abstient
 
-Une ligne d'accroche que le fichier ne porte pas — ou qu'il porte deux fois — ne dit plus
+Une ligne d'accroche que le fichier ne porte pas (ou qu'il porte deux fois) ne dit plus
 où va le bloc. `--fix` laisse alors l'ancre où elle n'est pas, la nomme, et le contrôle qui
 suit affiche le bloc à coller, exactement comme avant :
 
@@ -421,7 +421,7 @@ Code de sortie 1, un contrôle ayant échoué. L'autre ancre a bien été repos�
 abstention vaut pour une ancre, non pour toute l'exécution.
 
 S'abstenir est le but, non un défaut. `// <rbs:layers>` se tient *à l'intérieur* de `trace`
-et de `request_id` — un `.layer()` enveloppe ce qui le précède — si bien qu'une couche
+et de `request_id` (un `.layer()` enveloppe ce qui le précède) si bien qu'une couche
 ajoutée à cette ancre voit l'identifiant de la requête, et que ses propres réponses
 courtes, un 429 ou un préflight refusé, restent dans la trace. Reposez la même ancre deux
 lignes plus bas et plus rien de tout cela ne tient, sans que rien ne le dise avant la
@@ -429,7 +429,7 @@ lecture d'un journal. Une ancre reposée au mauvais endroit coûte plus cher qu'
 laissée absente.
 
 Il en va de même d'une ancre dont les deux balises n'ont pas disparu ensemble : celle qui
-reste ne dit pas où était l'autre — entre les deux, il y avait tout ce que l'ancre portait.
+reste ne dit pas où était l'autre : entre les deux, il y avait tout ce que l'ancre portait.
 
 Sous `--json`, la réparation a son propre objet, pour qu'un script n'ait pas à déduire d'un
 verdict devenu vert que quelque chose a été écrit :
@@ -464,13 +464,13 @@ sortie standard porte le document, et rien d'autre.
 
 ## Joignable mais illisible
 
-La sortie ci-dessous a été capturée sur un projet engendré en 1.2.0 — de là les quinze
+La sortie ci-dessous a été capturée sur un projet engendré en 1.2.0 : de là les quinze
 ancres, les sept variables et la ligne des versions. Rien de ce qu'elle illustre ne dépend
 de l'âge du projet : les deux moitiés du contrôle `base` échouent séparément sur n'importe
 quelle version.
 
 Les deux moitiés du contrôle `base` échouent séparément. Ici l'hôte répond sur le port, mais
-la version n'a pas pu être lue, la crate `migration` n'ayant pas abouti — le remède nomme la
+la version n'a pas pu être lue, la crate `migration` n'ayant pas abouti : le remède nomme la
 commande à lancer à la main :
 
 {/* rbs:libre raison="exige de modifier le projet à la main : une erreur introduite dans la crate migration, et une base qui répond" */}
@@ -513,12 +513,12 @@ Code de sortie 2.
 
 | Code | Sens |
 |---|---|
-| 0 | Le projet est sain — pour les autres commandes, la commande a fait ce qu'elle annonçait. |
-| 1 | Une faute du projet : un contrôle a échoué, ou le projet a arrêté la commande — une ancre disparue, un manifeste qui ne s'analyse pas, un `.env` sans URL de base. |
-| 2 | Un appel à corriger : hors d'un projet, un nom ou une feature inconnus, un working tree sale ou un conflit sans `--force`, une feature prérequise absente — le code que clap rend déjà à un flag mal tapé. |
+| 0 | Le projet est sain, pour les autres commandes, la commande a fait ce qu'elle annonçait. |
+| 1 | Une faute du projet : un contrôle a échoué, ou le projet a arrêté la commande : une ancre disparue, un manifeste qui ne s'analyse pas, un `.env` sans URL de base. |
+| 2 | Un appel à corriger : hors d'un projet, un nom ou une feature inconnus, un working tree sale ou un conflit sans `--force`, une feature prérequise absente : le code que clap rend déjà à un flag mal tapé. |
 | 3 | L'environnement a manqué : un fichier impossible à lire ou à écrire, un outil impossible à lancer, un service qui ne répond pas, un CLI plus ancien que le projet. |
 
 `rbs doctor` en a le plus besoin : 1 dit que le diagnostic a tourné et trouvé quelque chose,
-2 ou 3 qu'il n'a pas pu tourner. Le contrat vaut pour toutes les commandes — `new`, `add`,
-`generate`, `migrate`, `seed`, `dev`, `routes`, `openapi`, `upgrade` — à une exception près :
+2 ou 3 qu'il n'a pas pu tourner. Le contrat vaut pour toutes les commandes (`new`, `add`,
+`generate`, `migrate`, `seed`, `dev`, `routes`, `openapi`, `upgrade`) à une exception près :
 quand un test échoue, [`rbs test`](./test.md) rend le code que `cargo test` a rendu.

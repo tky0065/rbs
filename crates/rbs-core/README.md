@@ -13,17 +13,17 @@ command, not hidden here.
 
 `rbs new` writes `rbs-core` into the manifest of the project it generates, with the database
 feature you picked. Reaching for `cargo add rbs-core` in an unrelated project is possible, but
-the crate is designed as the runtime half of a generated project — start with
+the crate is designed as the runtime half of a generated project: start with
 [`rbs-cli`](https://crates.io/crates/rbs-cli) and the
 [getting started guide](https://tky0065.github.io/rbs/getting-started).
 
 ## What it gives you
 
-- **Errors.** One `Error` type for the whole chain — repository, service, controller — and a
+- **Errors.** One `Error` type for the whole chain (repository, service, controller) and a
   `Result<T>` alias. Every variant renders as an RFC 9457 `application/problem+json` response;
   database and internal failures keep their source for the log and never leak it to the client.
-- **Configuration.** Five layers merged in order — defaults, `config/default.toml`,
-  `config/{RBS_ENV}.toml`, `.env`, environment — and validated at boot.
+- **Configuration.** Five layers merged in order (defaults, `config/default.toml`,
+  `config/{RBS_ENV}.toml`, `.env`, environment) and validated at boot.
 - **Logs.** Two formatters, chosen by `RBS_LOG_FORMAT`: one readable in development, one JSON
   for production.
 - **State.** `CoreState` holds the connection pool and the configuration, and `HasCoreState`
@@ -35,7 +35,7 @@ the crate is designed as the runtime half of a generated project — start with
 
 ## Feature flags
 
-`postgres` (default), `mysql` and `sqlite` select the SeaORM driver — pick exactly one.
+`postgres` (default), `mysql` and `sqlite` select the SeaORM driver: pick exactly one.
 
 `auth` adds Argon2 password hashing, JWT signing and verification, opaque tokens, and an
 `Identity` extractor.
@@ -62,7 +62,7 @@ given another meaning, and `cargo-semver-checks` fails the build rather than let
 
 ## Documentation
 
-The site is at <https://tky0065.github.io/rbs/> — architecture, guides, CLI reference. A French
+The site is at <https://tky0065.github.io/rbs/>: architecture, guides, CLI reference. A French
 version lives at <https://tky0065.github.io/rbs/fr/>.
 
 Requires Rust 1.94 or later.

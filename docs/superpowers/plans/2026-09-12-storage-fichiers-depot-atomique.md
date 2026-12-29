@@ -1,10 +1,10 @@
-# Dépôt atomique du backend fichiers — plan d'implémentation
+# Dépôt atomique du backend fichiers · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** `FileStorage::put` écrit dans un temporaire à nom unique puis `rename`, la racine est créée à la construction, et `available()` n'écrit plus rien.
 
-**Architecture:** Le dépôt est une fonction synchrone `deposit(path, content)` jouée en un seul `spawn_blocking` — quatre appels `std::fs` d'affilée n'ont aucun point de reprise, et un seul saut vers le pool bloquant vaut mieux que quatre. `new` rend `Result`, `build` propage par `?`. Trois tests sans base dans `tests.rs.jinja`, dont un de concurrence lecteur/écrivain qui voit rouge sur l'écriture en place.
+**Architecture:** Le dépôt est une fonction synchrone `deposit(path, content)` jouée en un seul `spawn_blocking` : quatre appels `std::fs` d'affilée n'ont aucun point de reprise, et un seul saut vers le pool bloquant vaut mieux que quatre. `new` rend `Result`, `build` propage par `?`. Trois tests sans base dans `tests.rs.jinja`, dont un de concurrence lecteur/écrivain qui voit rouge sur l'écriture en place.
 
 **Tech Stack:** `std::fs`, `tokio::task::spawn_blocking`, `uuid` v4 (déjà au squelette), tests `#[tokio::test]`.
 
@@ -138,7 +138,7 @@ async fn the_probe_reports_a_root_that_vanished() {
 
 `use std::path::{Path, PathBuf};` remplace l'import de `PathBuf` seul.
 
-- [ ] **Step 2 : voir le rouge** — copier le gabarit sur `examples/file-drop/src/modules/storage/tests.rs`, puis `cd examples/file-drop && cargo test modules::storage::tests`. Attendu : erreur de compilation sur `.expect` (l'ancien `new` rend `Self`). Retirer provisoirement les `.expect` pour observer les trois échecs et **compter** les lectures fautives du test de remplacement sur l'ancien `put` ; consigner le chiffre dans le commit.
+- [ ] **Step 2 : voir le rouge** : copier le gabarit sur `examples/file-drop/src/modules/storage/tests.rs`, puis `cd examples/file-drop && cargo test modules::storage::tests`. Attendu : erreur de compilation sur `.expect` (l'ancien `new` rend `Self`). Retirer provisoirement les `.expect` pour observer les trois échecs et **compter** les lectures fautives du test de remplacement sur l'ancien `put` ; consigner le chiffre dans le commit.
 
 ### Task 2 : le dépôt par temporaire, la racine à la construction, la sonde sans écriture
 
@@ -255,10 +255,10 @@ impl Storage for FileStorage {
 }
 ```
 
-- [ ] **Step 2 : `mod.rs.jinja`** — `/// Racine du backend \`fs\`, créée au démarrage.` et `"fs" => Ok(Arc::new(files::FileStorage::new(config.root)?)),`.
-- [ ] **Step 3 : reporter** — copier `files.rs.jinja` sur `examples/file-drop/src/modules/storage/files.rs`, appliquer les deux lignes de `mod.rs` à la main.
-- [ ] **Step 4 : voir le vert** — `cd examples/file-drop && cargo test modules::storage::tests` (7 passés, 2 ignorés), puis `cargo clippy --all-targets -- -D warnings` et `cargo fmt --check` dans l'exemple.
-- [ ] **Step 5 : non-dérive** — `cargo test -p rbs-cli --test integration_examples` (19 passés).
+- [ ] **Step 2 : `mod.rs.jinja`** : `/// Racine du backend \`fs\`, créée au démarrage.` et `"fs" => Ok(Arc::new(files::FileStorage::new(config.root)?)),`.
+- [ ] **Step 3 : reporter** : copier `files.rs.jinja` sur `examples/file-drop/src/modules/storage/files.rs`, appliquer les deux lignes de `mod.rs` à la main.
+- [ ] **Step 4 : voir le vert** : `cd examples/file-drop && cargo test modules::storage::tests` (7 passés, 2 ignorés), puis `cargo clippy --all-targets -- -D warnings` et `cargo fmt --check` dans l'exemple.
+- [ ] **Step 5 : non-dérive** : `cargo test -p rbs-cli --test integration_examples` (19 passés).
 
 ### Task 3 : documentation et changelog
 
@@ -267,9 +267,9 @@ impl Storage for FileStorage {
 - Modify: `docs/i18n/fr/docusaurus-plugin-content-docs/current/guides/storage.md` (mêmes endroits)
 - Modify: `CHANGELOG.md`, `CHANGELOG.fr.md` (`## [1.5.0]`, *Fixed* / *Corrigé*)
 
-- [ ] **Step 1 : guide** — après le bloc `file=…/files.rs`, un paragraphe : le dépôt écrit un temporaire à côté de la cible et le renomme, un lecteur voit l'ancien objet ou le nouveau, la racine est créée au démarrage, et la sonde constate sans écrire. Dans « Testing », nommer les trois tests ajoutés.
-- [ ] **Step 2 : changelog** — un item par langue.
-- [ ] **Step 3 : vérifier** — `cargo test -p rbs-cli --test integration_docs -- --include-ignored` (14 passés), `cd docs && npm test` (16) et `npm run typecheck`.
+- [ ] **Step 1 : guide** : après le bloc `file=…/files.rs`, un paragraphe : le dépôt écrit un temporaire à côté de la cible et le renomme, un lecteur voit l'ancien objet ou le nouveau, la racine est créée au démarrage, et la sonde constate sans écrire. Dans « Testing », nommer les trois tests ajoutés.
+- [ ] **Step 2 : changelog** : un item par langue.
+- [ ] **Step 3 : vérifier** : `cargo test -p rbs-cli --test integration_docs -- --include-ignored` (14 passés), `cd docs && npm test` (16) et `npm run typecheck`.
 
 ### Task 4 : passe Docker et finitions
 

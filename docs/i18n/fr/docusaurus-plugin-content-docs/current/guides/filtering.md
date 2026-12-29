@@ -5,8 +5,8 @@ title: Filtrage
 
 # Filtrage et tri
 
-Une liste engendrée répond à `GET /articles?page=2`, et rien de plus. La restreindre — les
-publiés, ceux qui dépassent dix vues, ceux dont le titre contient « rust » — supposait
+Une liste engendrée répond à `GET /articles?page=2`, et rien de plus. La restreindre (les
+publiés, ceux qui dépassent dix vues, ceux dont le titre contient « rust ») supposait
 d'écrire la requête à la main, dans le seul fichier que le générateur venait d'écrire pour
 vous.
 
@@ -31,7 +31,7 @@ POST /articles/filter
 
 Toutes les conditions se composent en **ET**. Il n'y a ni `or`, ni groupe imbriqué : ce
 serait un moteur de requêtes à engendrer, à tester et à borner contre les requêtes
-pathologiques, et l'échappatoire existe déjà — `repository.rs` vous appartient.
+pathologiques, et l'échappatoire existe déjà : `repository.rs` vous appartient.
 
 Une valeur nue vaut une égalité : `"published": true` et `"published": { "eq": true }`
 disent la même chose, et la forme courte est celle que l'on écrit le plus souvent.
@@ -50,7 +50,7 @@ collation du moteur : PostgreSQL distingue la casse, MySQL l'ignore avec sa coll
 défaut. `ILIKE` trancherait, mais sea-orm ne l'expose que par `PgExpr`, et rbs engendre
 aussi pour MySQL et SQLite.
 
-`in` est ce qui relit un ensemble connu de lignes en une seule requête — les identifiants
+`in` est ce qui relit un ensemble connu de lignes en une seule requête : les identifiants
 d'une page, par exemple, ce que fait précisément un écran d'administration engendré pour
 montrer un libellé là où une référence porte un UUID :
 
@@ -61,21 +61,21 @@ montrer un libellé là où une référence porte un UUID :
 Il arrive avec rbs-core 1.10.0. Avant lui, `in` n'existait que sur les énumérations, et une
 colonne comparable l'ignorait comme tout opérateur qu'elle ne connaissait pas : ce corps
 aurait reçu la table entière plutôt que deux lignes. Un `filter.rs` engendré aujourd'hui
-applique `in`, et ne compile pas contre un noyau antérieur — c'est pourquoi
+applique `in`, et ne compile pas contre un noyau antérieur : c'est pourquoi
 `generate crud` refuse un projet dont le `rbs-core` précède 1.10.0, et nomme `rbs upgrade`.
 
 ## Swagger dit les deux formes
 
 Aucune colonne n'est exigée : un corps qui ne nomme qu'une condition est un corps valide,
 et celui qui n'en nomme aucune rend la liste entière. Chaque colonne est décrite par un
-`oneOf` — la valeur nue d'abord, typée par la colonne, puis l'objet qui nomme ses
-opérateurs — si bien que `/docs` vous propose `{ "published": true }`, et non un objet de
+`oneOf` (la valeur nue d'abord, typée par la colonne, puis l'objet qui nomme ses
+opérateurs) si bien que `/docs` vous propose `{ "published": true }`, et non un objet de
 `"string"` sur chaque colonne.
 
 ## Le tri
 
 `sort` est une liste de noms de colonnes, `-` préfixant les décroissantes. Sans elle,
-l'ordre reste l'`id` décroissant — un UUIDv7, ce qui rend la pagination stable.
+l'ordre reste l'`id` décroissant : un UUIDv7, ce qui rend la pagination stable.
 
 ## La pagination reste dans la chaîne de requête
 
@@ -90,7 +90,7 @@ La porter aussi dans le corps donnerait deux sources à une même valeur.
 ## Pagination par curseur, pour les listes qui débordent un offset
 
 `Pagination` fait parcourir au moteur les lignes qu'il va jeter, et une insertion survenue
-entre deux requêtes décale la fenêtre — la page 2 réaffiche une ligne que la page 1 avait
+entre deux requêtes décale la fenêtre : la page 2 réaffiche une ligne que la page 1 avait
 déjà rendue. Au-delà de quelques milliers de lignes, `Cursor` la remplace :
 
 {/* rbs:libre raison="requête HTTP citée, non la sortie d'une commande" */}
@@ -116,7 +116,7 @@ demanderait est précisément le coût que le curseur existe pour éviter.
 
 [`rbs generate crud --cursor`](../cli/generate.md#rbs-generate-crud) écrit cette route pour
 vous : `GET /<ressource>` prend `Cursor` et rend `CursorPage`, et son repository avance sur
-`id < after`, en décroissant, `per_page` lignes à la fois — `deleted_at IS NULL` s'applique
+`id < after`, en décroissant, `per_page` lignes à la fois : `deleted_at IS NULL` s'applique
 toujours sous `--soft-delete`. Sans le drapeau, le CRUD engendré garde `Pagination` :
 basculer une liste existante retirerait `total` de toutes les réponses que vos clients
 lisent déjà. Sur une route que vous écrivez vous-même, la même marche s'écrit :
@@ -136,7 +136,7 @@ Ok(Json(CursorPage::new(
 )))
 ```
 
-Le curseur n'avance que sur l'`id` décroissant — l'ordre que `list` applique déjà, et celui
+Le curseur n'avance que sur l'`id` décroissant : l'ordre que `list` applique déjà, et celui
 que l'UUIDv7 rend total. Il ne suit pas un `sort` que vous auriez choisi : sur une colonne
 où deux lignes partagent une valeur, la frontière serait ambiguë et la page suivante
 sauterait des lignes ou en répéterait. C'est pourquoi la route de filtre d'un CRUD
@@ -162,7 +162,7 @@ du SQL : il n'y a rien à échapper, et rien à injecter.
 ## La requête se construit en un seul endroit
 
 `apply` est la seule fonction qui touche une requête, et `repository.rs` en est le seul
-appelant — la règle selon laquelle seul le repository construit une requête ne bouge pas :
+appelant : la règle selon laquelle seul le repository construit une requête ne bouge pas :
 
 ```rust file=examples/hello-crud/src/articles/filter.rs region=conditions
 ```
@@ -173,7 +173,7 @@ appelant — la règle selon laquelle seul le repository construit une requête 
 ## Toute colonne est filtrable, et cela a un coût
 
 Y compris celles qui ne portent aucun index. `published:bool` est précisément le champ sur
-lequel on veut filtrer, et l'indexer en vaut rarement la peine — mais un filtre sur une
+lequel on veut filtrer, et l'indexer en vaut rarement la peine, mais un filtre sur une
 colonne sans index parcourt la table. Quand l'une d'elles grandit, ajoutez `index` au champ
 et régénérez la migration :
 
@@ -184,7 +184,7 @@ rbs g crud articles --fields "title:string:index, published:bool"
 ## Ce qu'il ne fait pas
 
 - ni `or`, ni groupes imbriqués, ni `in` sur une colonne textuelle ;
-- aucune recherche plein texte — `contains` est un `LIKE`, et une vraie recherche demande un
+- aucune recherche plein texte : `contains` est un `LIKE`, et une vraie recherche demande un
   index que rbs ne crée pas ;
 - aucun filtre à travers une relation : `author_id` est filtrable, le nom de l'auteur ne
   l'est pas.

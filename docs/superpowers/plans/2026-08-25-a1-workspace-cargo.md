@@ -1,4 +1,4 @@
-# Plan — A1 · Workspace Cargo
+# Plan · A1 · Workspace Cargo
 
 Tâche : `TODO.md` → lot A, A1. Spec de référence : §3.1 (structure) et §8 (dépendances).
 

@@ -1,4 +1,4 @@
-# Worker de jobs : concurrence bornée et délai de reprise doublé — plan d'implémentation
+# Worker de jobs : concurrence bornée et délai de reprise doublé · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -100,7 +100,7 @@ async fn jobs_run_side_by_side_up_to_the_configured_concurrency() {
 }
 ```
 `registry()` inscrit `Meet` ; l'ajouter à `TESTS` d'`integration_jobs.rs`.
-- [ ] **Step 2: Rouge** : le projet jetable contre un PostgreSQL local n'est pas monté ici ; le rouge se constate par la passe Docker sur `worker.rs.jinja` d'avant (`git stash` du seul fichier) — ou, à défaut, par la lecture : la boucle séquentielle bloque le premier `Meet` sur la barrière. Consigner ce qui a été fait.
+- [ ] **Step 2: Rouge** : le projet jetable contre un PostgreSQL local n'est pas monté ici ; le rouge se constate par la passe Docker sur `worker.rs.jinja` d'avant (`git stash` du seul fichier), ou, à défaut, par la lecture : la boucle séquentielle bloque le premier `Meet` sur la barrière. Consigner ce qui a été fait.
 - [ ] **Step 3: La boucle** selon le spec, `dire_si_panique(fini: Result<(), JoinError>)` qui `error!` sur `Err`.
 - [ ] **Step 4:** projet jetable : check, clippy, fmt, `cargo test --lib`.
 - [ ] **Step 5: Commit** `feat(jobs): exécute jusqu'à [jobs] concurrency jobs de front`.

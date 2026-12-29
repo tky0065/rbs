@@ -9,7 +9,7 @@ title: Authentication
 its files under `src/auth/`, three mail templates, one seed, one migration, and the routes
 [below](#what-gets-installed), mounted on the router. The `mail` and `rate-limit` features
 it requires come with it when the project lacks them. What it lays down is ordinary
-code in your source tree — an entity, a service, a controller, a guard — and it is meant to
+code in your source tree (an entity, a service, a controller, a guard) and it is meant to
 be read and changed.
 
 Every snippet on this page is taken from
@@ -101,13 +101,13 @@ plan pour …/blog
   rbs seed writes the admin account into the users table: ADMIN_EMAIL (admin@blog.test) and ADMIN_PASSWORD, drawn into your .env, are the credentials the sign-in screen asks for
 ```
 
-Sixteen routes come with it, on fourteen paths — `/auth/sessions` carries both the listing
+Sixteen routes come with it, on fourteen paths: `/auth/sessions` carries both the listing
 and the global revocation, `/auth/me` both the profile and the one write it accepts. Six
 open the core cycle:
 
 | Route | What it does |
 |---|---|
-| `POST /auth/register` | Creates an account. Always 202, without a body — a taken address included. |
+| `POST /auth/register` | Creates an account. Always 202, without a body: a taken address included. |
 | `POST /auth/login` | Exchanges credentials for an access/refresh pair. |
 | `POST /auth/refresh` | Rotates the pair. The token presented is marked replaced. |
 | `POST /auth/logout` | Revokes one session. 204. |
@@ -115,7 +115,7 @@ open the core cycle:
 | `PATCH /auth/me` | Changes the caller's address, and nothing else. Always 202, without a body. |
 
 `register` answers the same 202 whether the address is new or already carries an account,
-and hashes the password in both cases — a 409, a profile returned to the new address
+and hashes the password in both cases: a 409, a profile returned to the new address
 alone, or an answer that skipped Argon2 would each tell whoever tries several addresses
 which ones are registered. A new address has its account written before the answer, and its verification link
 leaves in a detached task; a taken one is left untouched, and its holder receives an
@@ -123,19 +123,19 @@ email, `templates/mail/inscription.html`, saying someone tried to sign up with i
 pointing to `forgot-password`.
 
 Nor does a login with the password just submitted tell the two apart. An account logs in
-only once its address is verified — `login_requires_verification`, `true` by default in
-`[auth]` — and is otherwise refused with the 401 of a wrong password, after the same
+only once its address is verified (`login_requires_verification`, `true` by default in
+`[auth]`) and is otherwise refused with the 401 of a wrong password, after the same
 Argon2: the new address is not verified yet, the taken one does not carry that password,
 and both answer alike. Setting the key to `false` lets an account log in right after
-signing up, and reopens that gap — `register` followed by `login` then tells the two
+signing up, and reopens that gap: `register` followed by `login` then tells the two
 apart, in two requests, at the pace the rate limit allows (`/auth/register` takes 10 an
 hour per client). A project that makes that choice puts the routes that must not serve an
 unproven address behind `VerifiedIdentity`.
 
-A seventh, `GET /auth/registration`, says whether `POST /auth/register` is open — the
+A seventh, `GET /auth/registration`, says whether `POST /auth/register` is open: the
 section below explains why a screen has to ask. An eighth,
 `POST /auth/change-password`, lets a caller already holding a token do the same without an
-email link — covered right below. Seven more act on a forgotten password, an
+email link: covered right below. Seven more act on a forgotten password, an
 unconfirmed address, or the caller's own sessions, each in its own section further down
 this page. The last one, `POST /users/filter`, lists accounts to an administrator: it is
 what lets an admin screen show an author by their email, and
@@ -144,7 +144,7 @@ what lets an admin screen show an author by their email, and
 `PATCH /auth/me` takes an address and nothing else: the body is the same `EmailRequest`
 that `forgot-password` and `resend-verification` read, so a field added to it would be
 visible in three places at once. It writes the new address, drops `email_verified_at` back
-to `NULL` — the proof was about the old address — and sends a fresh verification link, in
+to `NULL` (the proof was about the old address) and sends a fresh verification link, in
 the same detached task as a signup. The answer is the same 202 whether the address was free
 or already carried an account, and in the second case nothing is written and its holder
 gets the same warning email a signup would have sent: otherwise one account would be enough
@@ -157,8 +157,8 @@ constraint on the email address and a nullable `email_verified_at` on `users`.
 ### Closing registration
 
 `registration_enabled`, in `[auth]`, is `true` by default. Set it to `false` and
-`POST /auth/register` refuses before it reads the address — a 403 whose problem document
-carries the stable code `registration_closed` — rather than merely hiding a button: the
+`POST /auth/register` refuses before it reads the address (a 403 whose problem document
+carries the stable code `registration_closed`) rather than merely hiding a button: the
 route is open to whatever posts to it, and a switch that only reached browsers would have
 closed nothing. `GET /auth/registration` answers `{"enabled": false}`, which is how an
 application served as static files learns about a setting the server reads at startup; the
@@ -169,7 +169,7 @@ admin shell's signup screen asks it and shows the closed message instead of the 
 `add auth` draws `RBS_AUTH__SECRET` at install time and writes it into your `.env`, which
 is gitignored: every project signs its tokens with a value no one else holds, and there is
 nothing to copy before the first run. What lands in `.env.example`, versioned, is a
-placeholder — the file documents the variable without shipping a usable key:
+placeholder: the file documents the variable without shipping a usable key:
 
 ```bash file=examples/blog-auth/.env.example
 ```
@@ -184,7 +184,7 @@ If you are not sure what your `.env` holds, ask:
 rbs doctor
 ```
 
-It reports the secret absent, too short, or still holding the published example value —
+It reports the secret absent, too short, or still holding the published example value:
 that last case is what a `.env` copied by hand from `.env.example` looks like, and a
 project that signs its tokens with a value committed to Git is worse off than one that
 does not start. See [`rbs doctor`](../cli/doctor.md).
@@ -199,8 +199,8 @@ code:
 is appended by `rbs add auth`; everything above it was already there.
 
 Two of its keys are doubled in `config/development.toml`, which the `development` profile
-lays over the defaults. `app_url` is `http://localhost:8080` by default — the port the
-binary serves the built client on — and `http://localhost:5173` on a workstation, which is
+lays over the defaults. `app_url` is `http://localhost:8080` by default (the port the
+binary serves the built client on) and `http://localhost:5173` on a workstation, which is
 Vite's. `login_requires_verification` is `true` by default and `false` on a workstation:
 an account signed up through the API is not verified, the link that proves it goes to the
 client rather than to this server, and the gap that `false` reopens is one a workstation can carry while
@@ -213,8 +213,7 @@ can then prove its address on a workstation as in production.
 Two tokens, with two different jobs.
 
 The **access token** is a signed JWT (HS256). It carries the account id and its role and
-is not stored anywhere. Its signature is verified first; then the account row is read —
-one query per authenticated request — and the token is refused if the account is gone,
+is not stored anywhere. Its signature is verified first; then the account row is read (one query per authenticated request) and the token is refused if the account is gone,
 if every session was closed after it was issued (`users.sessions_revoked_at`), or if the
 role it carries is no longer the account's. Closing a *single* session does not reach
 its access token: nothing links the two, and the token lives until `exp`. That is why
@@ -222,21 +221,21 @@ it stays short-lived.
 
 The **refresh token** is 256 random bits, opaque, with no structure to read. It is stored
 in `refresh_tokens` as a SHA-256 fingerprint, never in clear: a dump of that table hands
-an attacker nothing usable. It is deliberately not hashed with Argon2 — a random token has
+an attacker nothing usable. It is deliberately not hashed with Argon2: a random token has
 nothing to brute-force, and a slow KDF on every refresh would buy nothing.
 
 Refreshing **rotates** the pair: the token presented is marked replaced (`replaced_at`)
 in the same conditional `UPDATE` that reads it, so two concurrent refreshes cannot both
-win. A replaced token presented again has been used twice — one of its two holders is not
-the account owner — and every session of the account is closed. Logging out, revoking a
+win. A replaced token presented again has been used twice (one of its two holders is not
+the account owner) and every session of the account is closed. Logging out, revoking a
 session, resetting or changing the password close a token instead, in a separate column
 (`revoked_at`): a closed token presented again gets a 401 and nothing else, because a
 client retrying a logout is not a stolen token circulating. Resetting or changing the
 password and `DELETE /auth/sessions` also stamp `users.sessions_revoked_at`: every access
 token issued before that second dies with the sessions.
 
-A client that resubmits the same refresh token — a retry after a timeout, a doubled
-request — looks exactly like a replay and pays the same price, every session closed. That
+A client that resubmits the same refresh token (a retry after a timeout, a doubled
+request) looks exactly like a replay and pays the same price, every session closed. That
 is the cost of detecting reuse: only retry a refresh you never got a response for.
 
 Passwords are hashed with Argon2id, salted per call. Neither the hash nor the password
@@ -248,7 +247,7 @@ shows the lowercased form. The DTO still validates what the client sent.
 
 Login answers **the same 401** whether the address is unknown or the password wrong, and
 it hashes a comparison value even for an unknown address. Skipping that comparison would
-answer unknown addresses in two milliseconds and known ones in two hundred and forty —
+answer unknown addresses in two milliseconds and known ones in two hundred and forty:
 an enumeration oracle measurable from outside.
 
 ## Changing your own password
@@ -258,18 +257,18 @@ new one without an email round trip:
 
 | Route | What it does |
 |---|---|
-| `POST /auth/change-password` | Verifies the current password, sets the new one, and revokes every session of the account — the caller's own included. 200 with a fresh pair. |
+| `POST /auth/change-password` | Verifies the current password, sets the new one, and revokes every session of the account: the caller's own included. 200 with a fresh pair. |
 
 Revoking is unconditional because nothing on the request ties the access token presented
 back to the session row that issued it: sparing "this" session would need an identifier
 the route does not have, so all of them fall, and the response hands back a pair to sign
-back in with immediately. The service re-checks the password before writing anything — a
+back in with immediately. The service re-checks the password before writing anything: a
 wrong `current_password` answers **403, not 401**: the caller *is* identified, their
 Bearer *is* good, and a 401 would send a client toward a refresh that fixes nothing.
 
 ## Viewing and closing sessions
 
-Three more routes, this time protected — they act on the caller's own account, never
+Three more routes, this time protected: they act on the caller's own account, never
 another one:
 
 | Route | What it does |
@@ -278,7 +277,7 @@ another one:
 | `DELETE /auth/sessions/{id}` | Closes one named session. 204, or 404 if the id names no session of the caller's. |
 | `DELETE /auth/sessions` | Closes every session of the account, including the caller's own. 204. |
 
-`GET /auth/sessions` answers with `SessionResponse`, which never carries `token_hash` —
+`GET /auth/sessions` answers with `SessionResponse`, which never carries `token_hash`:
 the same rule that keeps the password hash out of `UserResponse`: a session's view has no
 reason to carry what it takes to present it.
 
@@ -288,10 +287,10 @@ caller's:
 ```rust file=examples/blog-auth/src/auth/controller/session.rs region=revoke_session
 ```
 
-An id that is not yours names, on your side, no session at all — a 403 would confirm it
+An id that is not yours names, on your side, no session at all: a 403 would confirm it
 exists on someone else's. The close puts the owner inside the repository's `UPDATE`
 condition rather than in a read that precedes it: reading the row and comparing afterwards
-would leave someone else's session open to a race — the same pattern refresh-token
+would leave someone else's session open to a race: the same pattern refresh-token
 rotation already follows.
 
 `DELETE /auth/sessions` closes everything, including the session carrying the token
@@ -300,7 +299,7 @@ presented with the request: nothing sets it apart from the others, the same as
 
 ## Forgetting and resetting a password
 
-Two more routes close the loop that login opens, both public — no bearer token:
+Two more routes close the loop that login opens, both public: no bearer token:
 
 | Route | What it does |
 |---|---|
@@ -308,7 +307,7 @@ Two more routes close the loop that login opens, both public — no bearer token
 | `POST /auth/reset-password` | Spends the token from that link and sets a new password. 204, every session of the account revoked, and the address marked verified. |
 
 `forgot-password` answers 202 whether or not the address carries an account, and the body
-never differs either — the same enumeration risk that login's decoy hash closes on the
+never differs either: the same enumeration risk that login's decoy hash closes on the
 other route:
 
 ```rust file=examples/blog-auth/src/auth/controller/password.rs region=forgot_password
@@ -316,7 +315,7 @@ other route:
 
 The handler hands the address to `service::password::send_reset_link`, which reads the
 account and nothing more: opening the token and rendering the email go to a detached task,
-whose email passes through `notify` — the one place in the feature that sends one:
+whose email passes through `notify`: the one place in the feature that sends one:
 
 ```rust file=examples/blog-auth/src/auth/service/mod.rs region=notify
 ```
@@ -324,15 +323,15 @@ whose email passes through `notify` — the one place in the feature that sends 
 Only the lookup is awaited. Closing the previous token, writing the new one, rendering and
 sending take time an unknown address never spends: awaited, they would let the response
 time say what the status code refuses to. The same task first purges the expired tokens of
-every account — emitting is when `one_time_tokens` grows, and purging there keeps it
-bounded without a scheduled job. Whatever fails in it — the database, a missing template,
-an address `lettre` cannot parse — is logged with the account id and never reaches the
+every account: emitting is when `one_time_tokens` grows, and purging there keeps it
+bounded without a scheduled job. Whatever fails in it: the database, a missing template,
+an address `lettre` cannot parse: is logged with the account id and never reaches the
 response, which has already left.
 
 A second request closes the first: only one reset token stays live per account, so a link
 sent to an inbox no longer controlled stops working the moment a fresh one is requested.
 `reset-password` answers the same 401 for an unknown token, an expired one, and one already
-spent — distinguishing the three would describe the state of an in-flight request to
+spent: distinguishing the three would describe the state of an in-flight request to
 whoever holds none of them:
 
 ```rust file=examples/blog-auth/src/auth/controller/password.rs region=reset_password
@@ -344,14 +343,14 @@ that, an account that never clicked its verification link would get the 401 of a
 password under `login_requires_verification`, go through `forgot-password` as anyone would,
 and get the same 401 with its new password. An address already verified keeps its date.
 
-`auth` pulls in `mail` for this — both this route and the one that verifies an address need
+`auth` pulls in `mail` for this: both this route and the one that verifies an address need
 somewhere to send a link, so the dependency is declared rather than left optional. Its
 timing and destination come from the `[auth]` section shown above: `reset_ttl_secs` sets how
 long the reset link stays valid, `verification_ttl_secs` does the same for the other flow,
-and `app_url` is the root `FlowConfig::link` prefixes onto the path — your client's
+and `app_url` is the root `FlowConfig::link` prefixes onto the path: your client's
 address, not this server's. The token rides in the link's fragment,
 `…/reset-password#token=…`: a browser never sends a fragment to a server, so the token
-stays out of access logs and `Referer` headers — your client reads it from
+stays out of access logs and `Referer` headers: your client reads it from
 `location.hash` before posting it.
 
 Both routes are rate-limited to three requests per hour per client, alongside
@@ -360,10 +359,10 @@ makes the project a harassment relay whose cost falls on whoever holds the addre
 
 ## Confirming an email address
 
-`register` opens a verification token for every account it creates — in a detached task,
+`register` opens a verification token for every account it creates: in a detached task,
 once the account exists, so a failure at that instant cannot undo the signup; the caller
 still has an account, only `resend-verification` to catch up on the email. Two routes
-close that loop, both public — no bearer token:
+close that loop, both public: no bearer token:
 
 | Route | What it does |
 |---|---|
@@ -371,7 +370,7 @@ close that loop, both public — no bearer token:
 | `POST /auth/verify-email` | Spends the token from that link and dates `email_verified_at`. 204. |
 
 `resend-verification` answers the same 202 whether or not the address carries an account,
-and an address already verified receives nothing — a second proof would only make its date
+and an address already verified receives nothing: a second proof would only make its date
 younger, and that date is what a later re-check of the oldest addresses reads. The handler
 awaits the account lookup and nothing else: the token write and the email go to the same
 kind of detached task as `forgot-password`'s, since waiting on either would leak through
@@ -381,9 +380,9 @@ response time what the status code refuses to say:
 ```
 
 `verify-email` answers the same 401 for four different causes: an unknown token, an
-expired one, one already spent, or — this fourth case is what turns the shared token table
-into a saving rather than a hole — one issued for the other flow. The lookup filters on
-purpose as much as on fingerprint, so a password-reset link is never spent here — only
+expired one, one already spent, or (this fourth case is what turns the shared token table
+into a saving rather than a hole) one issued for the other flow. The lookup filters on
+purpose as much as on fingerprint, so a password-reset link is never spent here: only
 `reset-password` spends it, and verifies the address along with the new password:
 
 ```rust file=examples/blog-auth/src/auth/controller/verification.rs region=verify_email
@@ -399,8 +398,8 @@ becomes of the email, the account stands:
 ```
 
 **`login` requires a verified address, unless you turn the key off.** Under the default
-`login_requires_verification = true`, an account that never clicks its link — nor resets
-its password — gets the 401 of a wrong password; a client that has just called `register`
+`login_requires_verification = true`, an account that never clicks its link (nor resets
+its password) gets the 401 of a wrong password; a client that has just called `register`
 should say "check your inbox", since that 401 will not. With the key at `false` the account
 signs in right away, and which of your routes refuse an unverified caller is up to a guard,
 covered [below](#requiring-a-verified-address).
@@ -416,14 +415,14 @@ the extractor that turns a bearer token into a caller:
 A trait rather than a layer, because `from_fn_with_state` takes no extra parameter: a
 per-role layer would freeze the `Role` enum that the migration was designed to leave open.
 
-Calling it is one line at the top of a handler — here `blog-auth`'s `create`, generated
+Calling it is one line at the top of a handler: here `blog-auth`'s `create`, generated
 with `--role admin`, which is why it names `Role::Admin` and not the default `Role::User`:
 
 ```rust file=examples/blog-auth/src/posts/controller.rs region=create
 ```
 
 Two things are worth noticing. `Identity` runs **before** the handler body, so a request
-with no token at all gets 401 without `require_role` ever being reached — the caller is
+with no token at all gets 401 without `require_role` ever being reached: the caller is
 told to identify, not that they lack rights. And the `security(("bearer" = []))` line is
 what puts the padlock on this operation in `/api-docs/openapi.json`; a route left
 unprotected must not carry it.
@@ -433,16 +432,15 @@ unprotected must not carry it.
 A second extractor, `VerifiedIdentity`, wraps `Identity` rather than sitting beside it: a
 handler that takes it instead gets the same 401 for a missing or invalid token, then a 403
 on top when `email_verified_at` is empty. The date it checks comes from the account
-`Identity` has just read to accept the token: `accept_in` leaves that date in the request —
-the date alone, not the row and its password hash — so the guard does not read the same
+`Identity` has just read to accept the token: `accept_in` leaves that date in the request (the date alone, not the row and its password hash) so the guard does not read the same
 row a second time.
 
 The state comes from the database and not from the token, on purpose: the access token
 carries `sub` and `role` for its whole fifteen minutes, and reading verification off it
 would keep answering false for whatever is left of that window after `verify-email` clears
-it. No route in the fragment takes `VerifiedIdentity` — under the default
+it. No route in the fragment takes `VerifiedIdentity` (under the default
 `login_requires_verification = true` only a verified account logs in, and the guard serves
-the project that turned the key off — so it starts out as dead code behind
+the project that turned the key off) so it starts out as dead code behind
 `#[allow(dead_code)]` in `src/auth/guard.rs`, the same way `require_role` would if no
 generated route called it.
 Taking `VerifiedIdentity` instead of `Identity` on a handler's signature is what puts a
@@ -457,11 +455,11 @@ every route it mounts. No flag asks for it:
 rbs generate crud articles --fields title:string
 ```
 
-The six routes of the CRUD — `list`, `filter`, `create`, `find`, `update`, `delete` — each
+The six routes of the CRUD (`list`, `filter`, `create`, `find`, `update`, `delete`) each
 take an `identite: Identity`, open their body with `identite.require_role(Role::User)?`,
 carry `security(("bearer" = []))`, and declare both refusals in their `#[utoipa::path]`:
 the 401 the extractor answers, the 403 `require_role` answers. Under `--with-upload` the
-content route's `PUT`, `GET` and `HEAD` join them — nine routes, all closed. See
+content route's `PUT`, `GET` and `HEAD` join them: nine routes, all closed. See
 [the storage guide](./storage.md#generated-content-routes).
 
 `--role admin` closes nothing further. It **raises the threshold on the writes**:
@@ -470,11 +468,11 @@ content route's `PUT`, `GET` and `HEAD` join them — nine routes, all closed. S
 rbs generate crud articles --fields title:string --role admin
 ```
 
-`create`, `update` and `delete` — and the content route's `PUT` under `--with-upload` —
+`create`, `update` and `delete` (and the content route's `PUT` under `--with-upload`)
 then require `Role::Admin`, while `list`, `filter`, `find` and the content route's `GET`
 and `HEAD` keep the default `Role::User`. Two tiers of caller, not an open half and a
-closed one. The flag refuses, before writing anything, on a project without `auth` — the
-controller would import a module that does not exist — and on a role `src/auth/model.rs`
+closed one. The flag refuses, before writing anything, on a project without `auth` (the
+controller would import a module that does not exist) and on a role `src/auth/model.rs`
 does not declare.
 
 **Opening a route to the public is an edit of the generated file**, and its header says so:
@@ -483,21 +481,21 @@ on the handler to open, remove the `identite` parameter, the `require_role` call
 file of your own tree. Nothing in the CLI performs them for you, and nothing puts them
 back.
 
-The generated `tests/` follows. It signs the token it presents with `rbs_core::jwt::sign`
-— `Identity` verifies a signature and nothing else, so there is no account to create — and
+The generated `tests/` follows. It signs the token it presents with `rbs_core::jwt::sign`:
+`Identity` verifies a signature and nothing else, so there is no account to create, and
 exercises the full write cycle with it. Two of its tests present no token at all, one write
 and one read, and pin the 401 that answers both.
 
 A CRUD generated *before* `auth` was installed stays open, because the CLI rewrites no file
 it has already written. `rbs add auth` therefore names those features in its closing output,
-once the feature is installed — a `--dry-run` writes nothing and prints nothing of it — and
+once the feature is installed (a `--dry-run` writes nothing and prints nothing of it) and
 closing one is the same four elements added back by hand.
 
 [`rbs doctor`](../cli/doctor.md) still reports in orange, on a project carrying `auth`, any
-feature whose `create`, `update` or `delete` calls no guard — but on a project generated
+feature whose `create`, `update` or `delete` calls no guard, but on a project generated
 from 1.3.0 on it has nothing left to say, since what `generate crud` writes already calls
 it. What it finds now is a CRUD generated before `auth` arrived, one generated by an
-earlier version, or one whose writes were reopened by hand — the guard is looked for inside
+earlier version, or one whose writes were reopened by hand: the guard is looked for inside
 each write handler, not anywhere in the file, so the header that names `require_role` does
 not answer for it. A warning and not a failure: a public catalogue is a legitimate design,
 and the command still exits 0.
@@ -514,21 +512,21 @@ and the command still exits 0.
 as the caller's role is greater than or equal to the one required, so an `Admin` satisfies
 a `require_role(Role::User)`. Without that, a generated CRUD naming `Role::User` on its
 reads would lock its own administrators out of them. **The hierarchy is the order in which
-the enum declares its variants** — `User`, then `Admin`, with `Ord` derived — so a role
+the enum declares its variants** (`User`, then `Admin`, with `Ord` derived) so a role
 inserted between two others moves the threshold of every guard in the project at once. A
 role wider than the last one is added at the end.
 
 A project generated before 1.3.0 carries the earlier guard, which compared an equality, and
 keeps it: `rbs` rewrites no file it has already written, so which of the two semantics your
-project holds depends on the version that generated it. The 1.3.0 note — printed by
-[`rbs upgrade`](../cli/upgrade.md), and versioned as `crates/rbs-cli/notes/1.3.0.md` —
+project holds depends on the version that generated it. The 1.3.0 note (printed by
+[`rbs upgrade`](../cli/upgrade.md), and versioned as `crates/rbs-cli/notes/1.3.0.md`)
 carries the exact lines to replace in `src/auth/guard.rs` and `src/auth/model.rs` to move
 an existing project over.
 
 **No route grants a role.** Registration always produces a `user`, by table default, and
 promotion goes through the database. That is deliberate: an HTTP route that hands out
 `admin` is a route someone will eventually reach. The generated `src/auth/tests/roles.rs`
-promotes an account exactly this way, and only then logs in — a token minted before the
+promotes an account exactly this way, and only then logs in: a token minted before the
 promotion would carry the old role:
 
 ```rust file=examples/blog-auth/src/auth/tests/roles.rs region=jeton_admin
@@ -536,21 +534,21 @@ promotion would carry the old role:
 
 **The first administrator comes from a seed.** `auth` lays down `src/seeds/admin.rs` and
 declares it in the project's seed binary, so `rbs seed` writes one account carrying
-`Role::Admin` with its address already marked verified — without that date,
+`Role::Admin` with its address already marked verified: without that date,
 `login_requires_verification` would refuse it. Its credentials are `ADMIN_EMAIL` and
 `ADMIN_PASSWORD`: `rbs add auth` puts both into your gitignored `.env`, the address derived
 from the project's name, the password drawn at install time, and leaves placeholders in the
 versioned `.env.example`. The seed writes nothing when the account already exists, nothing
-when either variable is missing or blank, and nothing at all under `RBS_ENV=production` —
+when either variable is missing or blank, and nothing at all under `RBS_ENV=production`:
 that last refusal lives in the seed rather than in the command, because `cargo run --bin
 seed` never passes through the guard [`rbs seed`](../cli/seed.md) carries.
 
 ## Listing accounts
 
 `POST /users/filter` is the one route of the feature that does not live under `/auth`: it
-lists accounts, and only to an administrator. It exists for the admin screens — a reference
+lists accounts, and only to an administrator. It exists for the admin screens (a reference
 to `users` is chosen in a picker and shown by its email, and the picker needs something to
-search — so it reads the same body as the filter route `generate crud` writes for a table,
+search) so it reads the same body as the filter route `generate crud` writes for a table,
 on two columns: `id`, which takes `in`, and `email`, which takes `contains`, with `sort` on
 `id`, `email` or `created_at`. `page` and `per_page` stay in the query string, and
 `per_page` is capped at 100 as everywhere. `contains` searches the address as it was
@@ -558,7 +556,7 @@ stored, trimmed and lowercased, and the route lowercases what it is given for `c
 and `eq` alike: `ALICE` finds `alice@example.test`, although PostgreSQL's `LIKE` and `=`
 tell the case apart.
 
-The answer is a page of `UserSummary`, which carries `id` and `email` and nothing else —
+The answer is a page of `UserSummary`, which carries `id` and `email` and nothing else,
 not the `UserResponse` of `/auth/me`: a list meant to pick an account has no use for a role
 or a date. The threshold is `Role::Admin`, because every address the service knows is
 personal data, and the admin space itself is open to any session: a lower one would hand
@@ -596,7 +594,7 @@ the account row, so a token signed for an invented `sub` is refused: the generat
 ```
 
 Three tests then pin the refusals, and they must not be allowed to collapse into one
-another. Two are generated — a write and a read, both anonymous, both answered 401 by the
+another. Two are generated: a write and a read, both anonymous, both answered 401 by the
 extractor before the handler runs. The third is the example's own: a caller who *is*
 identified but whose role falls short, refused 403 by the guard inside the handler.
 
@@ -604,10 +602,10 @@ identified but whose role falls short, refused 403 by the guard inside the handl
 ```
 
 The feature's own routes are covered the same way, split by concern under
-`src/auth/tests/` — `registration.rs`, `login.rs`, `refresh.rs`, `replay.rs`, `logout.rs`,
+`src/auth/tests/` (`registration.rs`, `login.rs`, `refresh.rs`, `replay.rs`, `logout.rs`,
 `sessions.rs`, `roles.rs`, `tokens.rs`, `change.rs`, `account.rs`, `reset.rs`,
 `verification.rs`, `guard.rs`, `users.rs` and `openapi.rs`, around the shared harness of `mod.rs` and
-the request helpers of `http.rs` — registration and its switch, the identical 401s,
+the request helpers of `http.rs`) registration and its switch, the identical 401s,
 rotation, replay, revocation, the address change, the password and verification journeys
 above, the verified-address guard, the account list and the OpenAPI document.
 All of these go through HTTP against a real database, so all of them are marked
@@ -621,12 +619,12 @@ and needs nothing running. See the [testing guide](./testing.md).
 
 Everything specific to your domain:
 
-- **who may do what** — the guard weighs one role threshold against one route; anything
+- **who may do what**: the guard weighs one role threshold against one route; anything
   finer, such as an owner editing their own resource, is yours to write in the service;
-- **password policy** — the DTO validates a length between 12 and 128 characters, nothing
+- **password policy**: the DTO validates a length between 12 and 128 characters, nothing
   more;
-- **third-party providers** — not in this feature;
-- **rotating the secret** — changing `RBS_AUTH__SECRET` invalidates every access token in
+- **third-party providers**, not in this feature;
+- **rotating the secret**: changing `RBS_AUTH__SECRET` invalidates every access token in
   circulation, which is a feature the day you need it, and an outage the day you do not
   expect it.
 

@@ -5,7 +5,7 @@
 - `templates/features/mail/tests.rs.jinja` : un test `#[ignore]` qui **envoie** par
   `Mailer::depuis_config()` puis `envoyer_gabarit("bienvenue.html", …)`.
 - `crates/rbs-cli/tests/integration_mail.rs` : Mailpit en `GenericImage`, ses deux ports
-  publiés, et la **relecture par l'API HTTP** — c'est là que vit l'assertion.
+  publiés, et la **relecture par l'API HTTP** : c'est là que vit l'assertion.
 
 ## Décisions
 
@@ -14,8 +14,8 @@
   serveur. Ici l'inverse : un projet n'a aucune raison d'hériter d'un test qui interroge
   l'API d'un serveur de développement. Le fragment livre le parcours d'envoi, le dépôt
   vérifie ce qui est arrivé.
-- **Un transport en mémoire ne prouverait rien.** Ce que le critère demande — le corps
-  *rendu par le gabarit*, relu à l'autre bout — n'existe qu'après la sérialisation MIME,
+- **Un transport en mémoire ne prouverait rien.** Ce que le critère demande : le corps
+  *rendu par le gabarit*, relu à l'autre bout : n'existe qu'après la sérialisation MIME,
   l'échange SMTP et le décodage par le serveur.
 - **Le client HTTP est écrit à la main sur `TcpStream`, en HTTP/1.0.** Aucune dépendance
   de développement ajoutée, aucun binaire externe appelé. L'HTTP/1.0 est le point : il
@@ -29,7 +29,7 @@
 1. `cargo test -- --ignored` sort en 0 **sans avoir filtré aucun test** : le nom du test
    d'envoi est cherché dans le journal, comme en `L3`.
 2. Une boîte relue trop tôt, ou un reliquat, passerait une assertion de simple présence :
-   le test exige **exactement un** message, et assert le corps rendu — « Bonjour Ada, » et
+   le test exige **exactement un** message, et assert le corps rendu : « Bonjour Ada, » et
    le lien, chaînes que seul le gabarit produit.
 
 ## Ordre

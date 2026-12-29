@@ -1,10 +1,10 @@
-# Formateur de logs `pretty` — plan d'implémentation
+# Formateur de logs `pretty` · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** doter `rbs-core` d'un `FormatEvent` maison qui rend une ligne de log lisible en développement, à la place du formateur `pretty` de `tracing-subscriber`, jugé trop verbeux.
 
-**Architecture:** un module `logs` accueillant `pretty.rs` — `PrettyFormat` implémente `FormatEvent` et écrit `HH:MM:SS  NIVEAU  cible  message  champs` sur une seule ligne. Les champs portés par les spans parents sont repris après ceux de l'événement, sans quoi le `request_id` attaché au span par le futur middleware `request_id` n'apparaîtrait jamais. La couleur est décidée à la construction (`stdout().is_terminal()`) et forçable, ce qui la rend testable. Le module est un répertoire dès maintenant : le formateur `json` et la bascule `RBS_LOG_FORMAT` viendront s'y ajouter.
+**Architecture:** un module `logs` accueillant `pretty.rs` : `PrettyFormat` implémente `FormatEvent` et écrit `HH:MM:SS  NIVEAU  cible  message  champs` sur une seule ligne. Les champs portés par les spans parents sont repris après ceux de l'événement, sans quoi le `request_id` attaché au span par le futur middleware `request_id` n'apparaîtrait jamais. La couleur est décidée à la construction (`stdout().is_terminal()`) et forçable, ce qui la rend testable. Le module est un répertoire dès maintenant : le formateur `json` et la bascule `RBS_LOG_FORMAT` viendront s'y ajouter.
 
 **Tech Stack:** `tracing`, `tracing-subscriber` (features `fmt`, `ansi`, `chrono`), `nu-ansi-term` (déjà transitif via `ansi`), `std::io::IsTerminal`.
 
@@ -144,7 +144,7 @@ mod tests {
 }
 ```
 
-Note : les trois premiers niveaux sont filtrés par défaut si aucun filtre n'est posé — `tracing_subscriber::fmt()` sans `EnvFilter` laisse passer tout ce que le `max_level` autorise ; si `trace!`/`debug!` n'apparaissent pas, ajouter `.with_max_level(tracing::Level::TRACE)` au constructeur de `capture`.
+Note : les trois premiers niveaux sont filtrés par défaut si aucun filtre n'est posé : `tracing_subscriber::fmt()` sans `EnvFilter` laisse passer tout ce que le `max_level` autorise ; si `trace!`/`debug!` n'apparaissent pas, ajouter `.with_max_level(tracing::Level::TRACE)` au constructeur de `capture`.
 
 - [ ] **Step 3 : lancer les tests, les voir échouer**
 
@@ -163,12 +163,12 @@ mod pretty;
 pub use pretty::PrettyFormat;
 ```
 
-`crates/rbs-core/src/logs/pretty.rs` — points structurants :
+`crates/rbs-core/src/logs/pretty.rs` : points structurants :
 
 - `pub struct PrettyFormat { ansi: bool, horodatage: ChronoLocal }`, `ChronoLocal::new("%H:%M:%S".to_owned())`.
 - `new()` délègue à `with_ansi(std::io::stdout().is_terminal())`.
 - Un visiteur `ChampsEvenement { message: String, champs: String }` implémentant `tracing::field::Visit` : `record_str` écrit `clé=valeur` sans guillemets, `record_debug` route le champ `message` vers `message` et le reste vers `champs`.
-- `format_event` écrit, dans l'ordre : horodatage, deux espaces, niveau padé à 5 **puis** coloré (padder avant de colorer, les séquences ANSI comptant dans la largeur de `{:<5}`), deux espaces, cible padée à 18 puis grisée, deux espaces, message, puis — s'il y en a — deux espaces et le bloc de champs grisé.
+- `format_event` écrit, dans l'ordre : horodatage, deux espaces, niveau padé à 5 **puis** coloré (padder avant de colorer, les séquences ANSI comptant dans la largeur de `{:<5}`), deux espaces, cible padée à 18 puis grisée, deux espaces, message, puis (s'il y en a) deux espaces et le bloc de champs grisé.
 - Les champs des spans parents sont lus via `ctx.event_scope()` et `span.extensions().get::<FormattedFields<N>>()`, parcourus de la feuille vers la racine, et concaténés **après** ceux de l'événement.
 - Couleurs : `TRACE` `DarkGray`, `DEBUG` `Blue`, `INFO` `Green`, `WARN` `Yellow`, `ERROR` `Red` ; cible et champs `dimmed`. Quand `ansi` est faux, aucun style n'est appliqué.
 
@@ -186,7 +186,7 @@ Expected: 5 passed.
 
 - [ ] **Step 6 : écrire l'exemple d'inspection visuelle**
 
-`crates/rbs-core/examples/logs_pretty.rs` : un `main` qui installe un subscriber `PrettyFormat::new()` avec `max_level = TRACE`, puis émet un événement par niveau — dont un avec des champs et un depuis un span portant un `request_id` — pour montrer les cinq couleurs et l'alignement.
+`crates/rbs-core/examples/logs_pretty.rs` : un `main` qui installe un subscriber `PrettyFormat::new()` avec `max_level = TRACE`, puis émet un événement par niveau (dont un avec des champs et un depuis un span portant un `request_id`) pour montrer les cinq couleurs et l'alignement.
 
 - [ ] **Step 7 : vérifier l'ensemble**
 

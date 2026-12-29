@@ -1,9 +1,9 @@
-# T2 — Pages de documentation FR et EN
+# T2 · Pages de documentation FR et EN
 
 **Conception.** Les trois critères ne nomment que `jobs` et `mail`, mais le jalon a livré
 quatre choses : les seeds, `rbs dev`, les jobs, et le choix du moteur. `rbs dev` et
 `--database` n'apparaissent nulle part dans les dix-huit pages du site, `rbs seed` une
-seule fois dans `getting-started.md`. Le périmètre retenu est le jalon entier — sortir
+seule fois dans `getting-started.md`. Le périmètre retenu est le jalon entier : sortir
 « Confort » avec sa commande de développement absente de la documentation serait un trou
 qu'aucun critère de `T4` ne mesure.
 
@@ -27,13 +27,13 @@ structure, à la ligne près, et citent les mêmes régions du même fichier.
 | `guides/seeds.md` | 12 | le seed d'une entité, l'ancre et son binaire |
 | `guides/mail.md` | 9, migrée | `send_detached` et le job qui le remplace |
 | `cli/seed.md` | 6 | le refus sous `production` |
-| `cli/dev.md` | 7 | — |
+| `cli/dev.md` | 7 | - |
 | `cli/new.md` | 1, complétée | la section `--database` |
 
 ## Étapes
 
 1. Poser dans `examples/newsletter-queue` les régions que les pages citeront et qui
-   n'existent pas encore — les marqueurs sortent de la comparaison de dérive, mais les
+   n'existent pas encore : les marqueurs sortent de la comparaison de dérive, mais les
    fichiers déjà édités à la main en portent seuls la trace.
 2. Écrire l'anglais, puis le français à structure identique, page par page.
 3. Preuves : `node scripts/parite.mjs` ; un `grep` établissant qu'aucun bloc `file=` ne

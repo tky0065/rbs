@@ -20,7 +20,7 @@ existante expose donc d'abord un objet vide à quiconque lit pendant l'écriture
 `available()` (`:71`) fait `create_dir_all(&self.root)` à chaque `GET /health`. Le
 commentaire prétend qu'un volume démonté ou un droit retiré « échouent tous ici » : c'est
 faux, `create_dir_all` sur un répertoire existant réussit sans rien vérifier, et une racine
-disparue est recréée en silence — la sonde masque précisément la panne qu'elle devait
+disparue est recréée en silence : la sonde masque précisément la panne qu'elle devait
 montrer.
 
 ## Le dépôt
@@ -51,8 +51,8 @@ renomme sur elle :
 ### Rejeté
 
 - **Un répertoire `.partiels/` sous la racine.** Un seul endroit à balayer après un crash,
-  mais un nom que `normalize` laisse passer comme clé — un objet `.partiels/x` entrerait en
-  collision avec l'espace des temporaires — et un `rename` entre deux répertoires, qui
+  mais un nom que `normalize` laisse passer comme clé (un objet `.partiels/x` entrerait en
+  collision avec l'espace des temporaires) et un `rename` entre deux répertoires, qui
   reste atomique mais impose que la racine ne chevauche aucun point de montage.
 - **Un nom fixe `<nom>.partiel`.** C'est la lettre du backlog, mais deux `put` concurrents
   sur la même clé se partageraient le fichier : le second tronquerait ce que le premier
@@ -63,7 +63,7 @@ renomme sur elle :
 ## La racine et la sonde
 
 `FileStorage::new` crée la racine (`create_dir_all`) et rend `Result<Self, StorageError>` :
-une racine qui ne se crée pas — droit absent, chemin sous un fichier — est une erreur de
+une racine qui ne se crée pas (droit absent, chemin sous un fichier) est une erreur de
 **démarrage**, nommant le chemin, et non un 500 au premier dépôt. `build` la propage par
 `?`, et `AppState::new` échoue là où il échoue déjà pour une base injoignable.
 
@@ -72,7 +72,7 @@ répertoire. Elle n'écrit rien.
 
 Ce que la sonde voit : une racine supprimée, un volume dont le point de montage a disparu,
 un chemin devenu un fichier. Ce qu'elle ne voit pas, et que son commentaire dit : un droit
-d'écriture retiré, un volume remonté en lecture seule — ces pannes se voient au premier
+d'écriture retiré, un volume remonté en lecture seule : ces pannes se voient au premier
 `put`, en 500 dans le journal.
 
 ### Rejeté
@@ -92,14 +92,14 @@ d'écriture retiré, un volume remonté en lecture seule — ces pannes se voien
 
 Trois tests sans base ni service, sur le backend fichiers :
 
-1. `a_put_leaves_no_temporary_file_behind` — après un dépôt sous une clé à
+1. `a_put_leaves_no_temporary_file_behind` : après un dépôt sous une clé à
    sous-répertoires, la racine ne contient que l'objet, aucun `.partiel`.
-2. `a_put_on_an_existing_key_never_exposes_an_empty_object` — un lecteur relit la clé en
+2. `a_put_on_an_existing_key_never_exposes_an_empty_object` : un lecteur relit la clé en
    boucle pendant qu'un écrivain la remplace en alternant deux contenus d'un mébioctet :
    chaque lecture rend l'un des deux, entier. Sur le code d'avant, `fs::write` tronque
-   avant d'écrire et le lecteur attrape un corps vide ou partiel — le rouge est observé
+   avant d'écrire et le lecteur attrape un corps vide ou partiel : le rouge est observé
    avant le vert, et sa fréquence est consignée dans le plan.
-3. `the_probe_reports_a_root_that_vanished` — la racine existe dès la construction, la
+3. `the_probe_reports_a_root_that_vanished` : la racine existe dès la construction, la
    sonde répond vrai ; la racine retirée sous le stockage vivant, la sonde répond faux et
    ne la recrée pas.
 

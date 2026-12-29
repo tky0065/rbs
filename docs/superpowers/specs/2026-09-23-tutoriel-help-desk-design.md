@@ -1,4 +1,4 @@
-# Tutoriel « gestionnaire de tickets » — conception
+# Tutoriel « gestionnaire de tickets » · conception
 
 **Date** : 2026-09-23
 **Portée** : un tutoriel de bout en bout, de `rbs new` à une application de tickets servie
@@ -13,7 +13,7 @@ d'écran.
 
 Neuf tutoriels existent, tous sur le même projet `demo`, et aucun ne touche au frontend : la
 seule page qui en parle est le guide `guides/frontend.md`. Aucune page ne montre non plus
-comment les pièces s'assemblent — `auth`, les relations, `frontend-admin`, le client typé —
+comment les pièces s'assemblent (`auth`, les relations, `frontend-admin`, le client typé)
 ni où le code engendré se modifie. Ce tutoriel est le « capstone » qui manque : un projet
 neuf, un vrai besoin, une retouche à la main justifiée par une faille réelle.
 
@@ -29,7 +29,7 @@ neuf, un vrai besoin, une retouche à la main justifiée par une faille réelle.
 
 ## Le modèle de données
 
-Sur un projet portant `frontend-admin` — qui tire `frontend`, `auth`, `mail` et
+Sur un projet portant `frontend-admin`, qui tire `frontend`, `auth`, `mail` et
 `rate-limit` :
 
 ```bash
@@ -56,9 +56,9 @@ rbs generate crud commentaires \
 le corps : tout appelant connecté ouvre un ticket au nom de qui il veut, et l'écran
 demande un UUID collé à la main.
 
-**Côté Rust, sur `tickets`** — la chaîne `controller → service → repository` respectée :
+**Côté Rust, sur `tickets`** : la chaîne `controller → service → repository` respectée :
 
-- `dto.rs` : `auteur_id` sort de `CreateTicket` et d'`UpdateTicket` — un auteur ne se
+- `dto.rs` : `auteur_id` sort de `CreateTicket` et d'`UpdateTicket` : un auteur ne se
   réécrit pas. `TicketResponse` le garde.
 - `controller.rs` : `create` lit `identite.user_uuid()?` (`crates/rbs-core/src/extract.rs:50`)
   et le passe au service. Seul le contrôleur connaît le jeton.
@@ -71,7 +71,7 @@ reste dans le corps : choisir le ticket commenté est légitime.
 **Côté Vue.** `rbs generate client --lang ts --out frontend/src/api` régénère le client.
 Rien n'échoue alors, et la page le dit franchement : `corps()` n'a pas de type de retour
 déclaré (`Incidents.vue:148` dans `admin-console`), si bien que TypeScript ne contrôle pas
-ses propriétés en trop, et le serveur ignore un champ inconnu — aucun DTO ne porte
+ses propriétés en trop, et le serveur ignore un champ inconnu : aucun DTO ne porte
 `deny_unknown_fields`. L'écran continuerait donc d'afficher un champ « auteur » que le
 serveur jette. La page retire `auteur_id` du type `Formulaire`, de `corps()` et du
 formulaire, dans `Tickets.vue` et `Commentaires.vue` ; la colonne reste affichée dans la
@@ -97,8 +97,8 @@ un gestionnaire de tickets »), `sidebar_position: 10`, dans le même commit. La
 
 | Section | Contenu | Blocs |
 |---|---|---|
-| Intro | Ce qu'on construit ; un projet neuf, pas `demo` | — |
-| What you need | Rust, Node, PostgreSQL 14+ — renvoi à *Setting up* | — |
+| Intro | Ce qu'on construit ; un projet neuf, pas `demo` | - |
+| What you need | Rust, Node, PostgreSQL 14+ : renvoi à *Setting up* | - |
 | 1. Create the project | `rbs new help-desk`, commit, `rbs add frontend-admin` | `rbs:transcript`, `extrait="oui"` |
 | 2. Model the tickets | `generate crud tickets` | `rbs:transcript` |
 | 3. Hang comments on them | Le refus si `tickets` manque, puis la vraie commande | deux `rbs:transcript`, dont l'erreur |
@@ -107,7 +107,7 @@ un gestionnaire de tickets »), `sidebar_position: 10`, dans le même commit. La
 | 6. Run it | `rbs migrate up`, `rbs dev` | `rbs:libre` motivé |
 | Verify | Compte, ticket ouvert depuis l'écran, auteur constaté ; le test `auteur` | extrait du test |
 | What was installed | Les fichiers clés de l'exemple | extraits |
-| Going further | `relations`, `frontend`, `auth` ; la limite du sélecteur | — |
+| Going further | `relations`, `frontend`, `auth` ; la limite du sélecteur | - |
 
 Toute sortie du CLI est un `rbs:transcript` rejoué par `integration_docs.rs` ; tout code
 cité vient d'`examples/help-desk` par région ; les réponses HTTP d'un serveur vivant sont
@@ -143,11 +143,11 @@ Toutes exécutées, résultats consignés sous `Vérifications :` dans les commi
 
 1. Dans `examples/help-desk` : `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`.
 2. Les tests de l'exemple, dont `auteur`, sur un PostgreSQL monté à la main, `--include-ignored`.
-3. Dans `examples/help-desk/frontend` : `npm install && npm run build` (`vue-tsc` compris) — `npm ci` exige un lockfile que l'exemple ne versionne pas —, puis
+3. Dans `examples/help-desk/frontend` : `npm install && npm run build` (`vue-tsc` compris) (`npm ci` exige un lockfile que l'exemple ne versionne pas), puis
    nettoyage du lockfile, de `node_modules/` et de `dist/`.
-4. `cargo test -p rbs-cli --test integration_examples` — les sept exemples.
+4. `cargo test -p rbs-cli --test integration_examples` : les sept exemples.
 5. `cargo test -p rbs-cli --test integration_docs --no-fail-fast`.
-6. `npm run build` sous `docs/` — régions citées et liens, fr et en.
+6. `npm run build` sous `docs/` : régions citées et liens, fr et en.
 7. Workspace : `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
    `cargo test -p rbs-cli --lib`.
 
@@ -155,6 +155,6 @@ Toutes exécutées, résultats consignés sous `Vérifications :` dans les commi
 
 Branche `docs/tutoriel-help-desk`. Commits conventionnels, dans cet ordre : le harnais
 seul (`test(examples): …`, les six exemples inchangés), puis l'exemple en autant de commits
-`docs(examples): …` que d'étapes vérifiables — engendré, retouché côté Rust, retouché côté
-Vue, recette du README —, enfin la page fr+en et la correction de `typescript-client.md`
+`docs(examples): …` que d'étapes vérifiables (engendré, retouché côté Rust, retouché côté
+Vue, recette du README), enfin la page fr+en et la correction de `typescript-client.md`
 (`docs(tutorials): …`).

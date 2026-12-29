@@ -1,6 +1,6 @@
-# Lot G — Primitives d'auth dans le noyau : plan d'implémentation
+# Lot G · Primitives d'auth dans le noyau : plan d'implémentation
 
-> **Pour un agent exécutant :** SOUS-SKILL REQUIS — `superpowers:test-driven-development`
+> **Pour un agent exécutant :** SOUS-SKILL REQUIS : `superpowers:test-driven-development`
 > pour chaque tâche. Les étapes sont cochables (`- [ ]`).
 
 **But :** doter `rbs-core`, sous le flag `auth`, des cinq primitives sans logique
@@ -12,7 +12,7 @@ applicative dont la feature auth générée (lot I) aura besoin.
 tout cela est généré dans le projet par le lot I.
 
 **Pile :** `argon2 0.5.3`, `jsonwebtoken 10.3.0`, `rand 0.10.2`, `sha2 0.11.0`,
-`base64 0.23.1` — toutes **optionnelles**, tirées par le flag `auth`.
+`base64 0.23.1` : toutes **optionnelles**, tirées par le flag `auth`.
 
 **Spec :** `docs/superpowers/specs/2026-08-27-v0.2-auth-design.md` (§2.1, §2.2, §2.5, §3).
 **Backlog :** `TODO.md`, tâches `G1` à `G5`. Les lignes `✓` y sont la liste des tests.
@@ -21,7 +21,7 @@ tout cela est généré dans le projet par le lot I.
 
 - **Ce lot ne touche que `crates/rbs-core/` et `Cargo.toml` racine.** Le lot H travaille
   en parallèle dans `crates/rbs-cli/`. Ne modifier aucun fichier de `rbs-cli`,
-  d'`examples/`, de `docs/` — ni **`TODO.md`**, qui est coché par l'orchestrateur.
+  d'`examples/`, de `docs/` : ni **`TODO.md`**, qui est coché par l'orchestrateur.
 - Rust edition 2024, `rust-version = 1.85`, cargo 1.96.
 - `#![warn(missing_docs)]` est armé sur la crate : tout item public porte un `///` d'une
   à trois lignes. C'est la seule exception à « un commentaire dit le pourquoi ».
@@ -32,7 +32,7 @@ tout cela est généré dans le projet par le lot I.
   Suivre la disposition déjà en place, ne pas la réordonner.
 - **Ne jamais deviner l'API d'une crate.** `rand 0.10`, `sha2 0.11` et `base64 0.23` sont
   des majeures récentes dont les API ont changé. Écrire l'appel, compiler, lire l'erreur
-  du compilateur — ou lire la source dans `~/.cargo/registry/src/`. Pas de code écrit de
+  du compilateur, ou lire la source dans `~/.cargo/registry/src/`. Pas de code écrit de
   mémoire sur ces trois-là.
 - Commits Conventional Commits, sujet français à l'impératif. **Aucun identifiant de
   tâche (`G1`…), aucun renvoi à `TODO.md` ou à ce plan, aucune ligne `Co-Authored-By`.**
@@ -44,15 +44,15 @@ tout cela est généré dans le projet par le lot I.
 
 | Fichier | Responsabilité |
 |---|---|
-| `crates/rbs-core/src/hash.rs` | **créé** — Argon2 : `hacher`, `verifier` |
-| `crates/rbs-core/src/jwt.rs` | **créé** — `Claims`, `signer`, `verifier`, `ErreurJwt` |
-| `crates/rbs-core/src/token.rs` | **créé** — `aleatoire`, `empreinte` |
-| `crates/rbs-core/src/config.rs` | **modifié** — `AuthConfig`, champ `auth`, validation |
-| `crates/rbs-core/src/extract.rs` | **modifié** — extracteur `Identity` |
-| `crates/rbs-core/src/state.rs` | **modifié** — trait `HasAuth` |
-| `crates/rbs-core/src/lib.rs` | **modifié** — déclaration et ré-export des modules |
-| `crates/rbs-core/Cargo.toml` | **modifié** — cinq deps optionnelles sous le flag |
-| `Cargo.toml` (racine) | **modifié** — cinq entrées `[workspace.dependencies]` |
+| `crates/rbs-core/src/hash.rs` | **créé** : Argon2 : `hacher`, `verifier` |
+| `crates/rbs-core/src/jwt.rs` | **créé** : `Claims`, `signer`, `verifier`, `ErreurJwt` |
+| `crates/rbs-core/src/token.rs` | **créé** : `aleatoire`, `empreinte` |
+| `crates/rbs-core/src/config.rs` | **modifié** : `AuthConfig`, champ `auth`, validation |
+| `crates/rbs-core/src/extract.rs` | **modifié** : extracteur `Identity` |
+| `crates/rbs-core/src/state.rs` | **modifié** : trait `HasAuth` |
+| `crates/rbs-core/src/lib.rs` | **modifié** : déclaration et ré-export des modules |
+| `crates/rbs-core/Cargo.toml` | **modifié** : cinq deps optionnelles sous le flag |
+| `Cargo.toml` (racine) | **modifié** : cinq entrées `[workspace.dependencies]` |
 
 Les tests vivent dans un `#[cfg(test)] mod tests` en fin de fichier, comme partout dans
 la crate. Aucun fichier de `tests/` n'est créé.
@@ -63,7 +63,7 @@ continuer à compiler et à passer sans auth. C'est la moitié de l'intérêt du
 
 ---
 
-### Tâche G1 — Hachage Argon2
+### Tâche G1 · Hachage Argon2
 
 **Fichiers :** créer `crates/rbs-core/src/hash.rs` ; modifier `lib.rs`,
 `crates/rbs-core/Cargo.toml`, `Cargo.toml` racine.
@@ -79,14 +79,14 @@ pub fn verifier(mot_de_passe: &str, hash: &str) -> crate::Result<bool>;
 
 L'échec passe par `Error::Internal(anyhow::Error)` : un hash illisible vient de la base
 ou d'un bug, jamais du client. **`verifier` ne renvoie pas `Err` sur mot de passe
-faux** — c'est `Ok(false)`. Confondre les deux ferait répondre 500 à une faute de frappe.
+faux** : c'est `Ok(false)`. Confondre les deux ferait répondre 500 à une faute de frappe.
 
-- [ ] **Étape 1 — Ajouter la dépendance.** `cargo add --package rbs-core argon2@0.5.3
+- [ ] **Étape 1 : Ajouter la dépendance.** `cargo add --package rbs-core argon2@0.5.3
       --optional`, puis basculer l'entrée sur `[workspace.dependencies]` à la manière des
       autres. Ajouter `argon2` à la liste du flag : `auth = ["dep:argon2"]`.
       Vérifier : `cargo build -p rbs-core` **et** `cargo build -p rbs-core --features auth`.
 
-- [ ] **Étape 2 — Écrire les trois tests d'abord**, dans `hash.rs` :
+- [ ] **Étape 2 : Écrire les trois tests d'abord**, dans `hash.rs` :
 
 ```rust
 #[cfg(test)]
@@ -114,29 +114,29 @@ mod tests {
 }
 ```
 
-- [ ] **Étape 3 — Les voir échouer.** `cargo test -p rbs-core --features auth hash::`
+- [ ] **Étape 3 : Les voir échouer.** `cargo test -p rbs-core --features auth hash::`
       Attendu : échec de compilation, `hacher` n'existe pas.
 
-- [ ] **Étape 4 — Implémenter.** `Argon2::default()` (Argon2id, paramètres par défaut de
+- [ ] **Étape 4 : Implémenter.** `Argon2::default()` (Argon2id, paramètres par défaut de
       la crate), `SaltString::generate(&mut OsRng)` pour le sel, `PasswordHash::new` puis
       `verify_password` pour la vérification. Mapper les erreurs vers `Error::Internal`
       via `anyhow::anyhow!`. `PasswordVerifyError::Password` (mot de passe faux) doit
-      devenir `Ok(false)`, pas une erreur — c'est le piège de cette tâche.
+      devenir `Ok(false)`, pas une erreur : c'est le piège de cette tâche.
 
-- [ ] **Étape 5 — Les voir passer.** `cargo test -p rbs-core --features auth hash::`
+- [ ] **Étape 5 : Les voir passer.** `cargo test -p rbs-core --features auth hash::`
       Attendu : 3 passed. Puis `cargo test -p rbs-core` → la crate compile sans le flag.
 
-- [ ] **Étape 6 — Éprouver que les tests mordent.** Retirer le sel aléatoire (sel
+- [ ] **Étape 6 : Éprouver que les tests mordent.** Retirer le sel aléatoire (sel
       constant) → `deux_hachages_du_meme_mot_de_passe_different` doit **échouer**.
       Remettre. Consigner ce résultat, il fait partie de la preuve.
 
-- [ ] **Étape 7 — Qualité et commit.** `cargo fmt --all` puis
+- [ ] **Étape 7 : Qualité et commit.** `cargo fmt --all` puis
       `cargo clippy -p rbs-core --all-targets --features auth -- -D warnings`.
       `git commit -m "feat(core): hache et vérifie les mots de passe avec Argon2"`
 
 ---
 
-### Tâche G2 — Jetons JWT
+### Tâche G2 · Jetons JWT
 
 **Fichiers :** créer `crates/rbs-core/src/jwt.rs` ; modifier `lib.rs` et les manifestes.
 
@@ -171,15 +171,15 @@ pub fn verifier(jeton: &str, secret: &str) -> Result<Claims, ErreurJwt>;
 Plus `impl From<ErreurJwt> for Error` rendant `Error::Unauthorized` : le lot I et G4 en
 dépendent pour répondre 401 sans réécrire la traduction.
 
-**Pourquoi une erreur typée ici et pas dans G1 :** le `✓` de la tâche l'exige — un jeton
+**Pourquoi une erreur typée ici et pas dans G1 :** le `✓` de la tâche l'exige : un jeton
 expiré doit se distinguer d'une signature invalide. Le distinguo sert au client (« ton
 jeton a expiré, rafraîchis-le ») et non au serveur, qui répond 401 dans les deux cas.
 
-- [ ] **Étape 1 — Dépendance.** `jsonwebtoken@10.3.0`, optionnelle, ajoutée au flag.
+- [ ] **Étape 1 : Dépendance.** `jsonwebtoken@10.3.0`, optionnelle, ajoutée au flag.
       Vérifier la version résolue : `cargo add --dry-run jsonwebtoken -p rbs-core` doit
-      annoncer `v10.3.0`. **L'API de la 10 diffère de la 9** — la lire, ne pas la deviner.
+      annoncer `v10.3.0`. **L'API de la 10 diffère de la 9** : la lire, ne pas la deviner.
 
-- [ ] **Étape 2 — Écrire les quatre tests d'abord :**
+- [ ] **Étape 2 : Écrire les quatre tests d'abord :**
 
 ```rust
 #[cfg(test)]
@@ -218,25 +218,25 @@ comportement : un vérificateur qui fait confiance à l'en-tête du jeton accept
 qui. `jsonwebtoken` s'en protège via `Validation::new(Algorithm::HS256)` ; le test prouve
 que la protection est bien armée dans **notre** appel, pas seulement disponible.
 
-- [ ] **Étape 3 — Les voir échouer.** `cargo test -p rbs-core --features auth jwt::`
+- [ ] **Étape 3 : Les voir échouer.** `cargo test -p rbs-core --features auth jwt::`
 
-- [ ] **Étape 4 — Implémenter.** `encode` avec `Header::new(Algorithm::HS256)` ;
+- [ ] **Étape 4 : Implémenter.** `encode` avec `Header::new(Algorithm::HS256)` ;
       `decode::<Claims>` avec `Validation::new(Algorithm::HS256)`. Traduire
       `ErrorKind::ExpiredSignature` → `Expire`, `ErrorKind::InvalidSignature` →
       `Signature`, le reste → `Malforme`.
 
-- [ ] **Étape 5 — Les voir passer.** `cargo test -p rbs-core --features auth jwt::`
+- [ ] **Étape 5 : Les voir passer.** `cargo test -p rbs-core --features auth jwt::`
       Attendu : 4 passed.
 
-- [ ] **Étape 6 — Éprouver.** Remplacer `Validation::new(Algorithm::HS256)` par une
+- [ ] **Étape 6 : Éprouver.** Remplacer `Validation::new(Algorithm::HS256)` par une
       validation acceptant `none` → le test `alg: none` doit **échouer**. Remettre.
 
-- [ ] **Étape 7 — fmt, clippy, commit.**
+- [ ] **Étape 7 : fmt, clippy, commit.**
       `git commit -m "feat(core): signe et vérifie les jetons d'accès en HS256"`
 
 ---
 
-### Tâche G3 — `AuthConfig` branchée sur figment
+### Tâche G3 · `AuthConfig` branchée sur figment
 
 **Fichiers :** modifier `crates/rbs-core/src/config.rs`.
 
@@ -272,7 +272,7 @@ SecretTropCourt(usize),
 `Config::load()` extrait puis valide. Un secret court n'est pas rattrapable au runtime :
 il se refuse au boot, où le développeur le lit, et non à la première requête.
 
-- [ ] **Étape 1 — Écrire les trois tests d'abord**, dans le `mod tests` existant, en
+- [ ] **Étape 1 : Écrire les trois tests d'abord**, dans le `mod tests` existant, en
       suivant le motif `Jail::expect_with` déjà utilisé par les seize tests du fichier
       (`jail.clear_env()`, `jail.create_dir("config")`, `jail.create_file(...)`) :
 
@@ -290,33 +290,33 @@ fn un_secret_de_moins_de_32_octets_est_refuse_au_chargement() {
 }
 ```
 
-Le troisième `✓` — « `cargo build -p rbs-core` sans le flag ne compile pas le champ » —
+Le troisième `✓` (« `cargo build -p rbs-core` sans le flag ne compile pas le champ »)
 n'est pas un test unitaire mais une commande : `cargo build -p rbs-core` doit réussir
 alors qu'aucune configuration ne porte de section `auth`. Le prouver en le lançant.
 
-- [ ] **Étape 2 — Les voir échouer.** `cargo test -p rbs-core --features auth config::`
+- [ ] **Étape 2 : Les voir échouer.** `cargo test -p rbs-core --features auth config::`
 
-- [ ] **Étape 3 — Implémenter** la struct, le champ, les défauts et la validation.
+- [ ] **Étape 3 : Implémenter** la struct, le champ, les défauts et la validation.
 
-- [ ] **Étape 4 — Réparer les constructions littérales de `Config`.** Ajouter le champ
-      casse tout site qui construit `Config { .. }` à la main sous le flag — au moins
+- [ ] **Étape 4 : Réparer les constructions littérales de `Config`.** Ajouter le champ
+      casse tout site qui construit `Config { .. }` à la main sous le flag : au moins
       `state.rs`. Les corriger avec un champ sous `#[cfg(feature = "auth")]`.
       **Chercher exhaustivement :** `grep -rn "Config {" crates/rbs-core/src/`.
 
-- [ ] **Étape 5 — Les voir passer.** Les trois commandes, dans cet ordre :
+- [ ] **Étape 5 : Les voir passer.** Les trois commandes, dans cet ordre :
       `cargo test -p rbs-core --features auth` (tout vert, pas seulement `config::`),
       `cargo test -p rbs-core` (sans flag, tout vert),
       `cargo build -p rbs-core` (compile sans le champ).
 
-- [ ] **Étape 6 — Éprouver.** Abaisser le seuil de 32 à 0 → le test du secret court doit
+- [ ] **Étape 6 : Éprouver.** Abaisser le seuil de 32 à 0 → le test du secret court doit
       **échouer**. Remettre.
 
-- [ ] **Étape 7 — fmt, clippy, commit.**
+- [ ] **Étape 7 : fmt, clippy, commit.**
       `git commit -m "feat(core): charge le secret et les durées de vie des jetons"`
 
 ---
 
-### Tâche G4 — Extracteur `Identity` et trait `HasAuth`
+### Tâche G4 · Extracteur `Identity` et trait `HasAuth`
 
 **Fichiers :** modifier `crates/rbs-core/src/extract.rs` et `crates/rbs-core/src/state.rs`.
 
@@ -339,7 +339,7 @@ impl HasAuth for CoreState {}
 
 Méthode par défaut, et **pas** d'implémentation générale (`impl<T: HasCoreState> HasAuth
 for T`) : une implémentation générale interdirait à un projet de tirer son secret
-d'ailleurs — d'un gestionnaire de secrets, par exemple. Le projet généré écrit
+d'ailleurs : d'un gestionnaire de secrets, par exemple. Le projet généré écrit
 `impl HasAuth for AppState {}`, une ligne.
 
 ```rust
@@ -360,7 +360,7 @@ impl<S: HasAuth> FromRequestParts<S> for Identity { type Rejection = Error; /* .
 `FromRequestParts` et non `FromRequest` : l'identité se lit dans les en-têtes, et un
 extracteur qui consommerait le corps interdirait à `ValidatedJson` de le lire ensuite.
 
-- [ ] **Étape 1 — Écrire les trois tests d'abord.** Reprendre le motif du `mod tests` de
+- [ ] **Étape 1 : Écrire les trois tests d'abord.** Reprendre le motif du `mod tests` de
       `state.rs` : un `AppState` de test qui implémente `HasCoreState` **et** `HasAuth`,
       un routeur monté par `Router::new().route(...).with_state(...)`, joué par
       `tower::ServiceExt::oneshot`.
@@ -375,24 +375,24 @@ extracteur qui consommerait le corps interdirait à `ValidatedJson` de le lire e
 }
 ```
 
-- [ ] **Étape 2 — Les voir échouer.** `cargo test -p rbs-core --features auth extract::`
+- [ ] **Étape 2 : Les voir échouer.** `cargo test -p rbs-core --features auth extract::`
 
-- [ ] **Étape 3 — Implémenter.** Lire `Authorization`, exiger le préfixe `Bearer `
+- [ ] **Étape 3 : Implémenter.** Lire `Authorization`, exiger le préfixe `Bearer `
       (insensible à la casse du schéma), appeler `jwt::verifier` avec
       `state.auth().secret`, peupler depuis `sub` et `role`. Tout échec →
       `Error::Unauthorized`, dont `IntoResponse` rend déjà le `problem+json`.
 
-- [ ] **Étape 4 — Les voir passer.** `cargo test -p rbs-core --features auth` → tout vert.
+- [ ] **Étape 4 : Les voir passer.** `cargo test -p rbs-core --features auth` → tout vert.
 
-- [ ] **Étape 5 — Éprouver.** Faire accepter un en-tête sans préfixe `Bearer` → le
+- [ ] **Étape 5 : Éprouver.** Faire accepter un en-tête sans préfixe `Bearer` → le
       premier test doit **échouer**. Remettre.
 
-- [ ] **Étape 6 — fmt, clippy, commit.**
+- [ ] **Étape 6 : fmt, clippy, commit.**
       `git commit -m "feat(core): extrait l'identité authentifiée d'une requête"`
 
 ---
 
-### Tâche G5 — Jetons opaques
+### Tâche G5 · Jetons opaques
 
 **Fichiers :** créer `crates/rbs-core/src/token.rs` ; modifier `lib.rs` et les manifestes.
 
@@ -409,14 +409,14 @@ pub fn empreinte(jeton: &str) -> String;
 hasard n'est pas atteignable par force brute, et un KDF lent se paierait à chaque
 rafraîchissement sans rien acheter.
 
-- [ ] **Étape 1 — Dépendances.** `rand@0.10.2`, `sha2@0.11.0`, `base64@0.23.1`,
+- [ ] **Étape 1 : Dépendances.** `rand@0.10.2`, `sha2@0.11.0`, `base64@0.23.1`,
       optionnelles, ajoutées au flag. **Ces trois majeures ont des API récentes :**
       compiler et lire les erreurs plutôt qu'écrire de mémoire. En particulier, le
-      tirage par `OsRng` peut renvoyer un `Result` selon la version — si c'est le cas,
+      tirage par `OsRng` peut renvoyer un `Result` selon la version, si c'est le cas,
       un échec du générateur du système est irrécupérable : `expect` avec un message
       explicite, plutôt que propager une erreur qu'aucun appelant ne saura traiter.
 
-- [ ] **Étape 2 — Écrire les trois tests d'abord :**
+- [ ] **Étape 2 : Écrire les trois tests d'abord :**
 
 ```rust
 #[test] fn deux_tirages_successifs_different() { assert_ne!(aleatoire(), aleatoire()); }
@@ -434,18 +434,18 @@ rafraîchissement sans rien acheter.
 }
 ```
 
-- [ ] **Étape 3 — Les voir échouer.** `cargo test -p rbs-core --features auth token::`
+- [ ] **Étape 3 : Les voir échouer.** `cargo test -p rbs-core --features auth token::`
 
-- [ ] **Étape 4 — Implémenter.** `OsRng` → 32 octets, `URL_SAFE_NO_PAD` pour l'encodage,
+- [ ] **Étape 4 : Implémenter.** `OsRng` → 32 octets, `URL_SAFE_NO_PAD` pour l'encodage,
       `Sha256::digest` puis rendu hexadécimal.
 
-- [ ] **Étape 5 — Les voir passer.** `cargo test -p rbs-core --features auth token::`
+- [ ] **Étape 5 : Les voir passer.** `cargo test -p rbs-core --features auth token::`
       Attendu : 3 passed.
 
-- [ ] **Étape 6 — Éprouver.** Remplacer le tirage par une constante → le premier test
+- [ ] **Étape 6 : Éprouver.** Remplacer le tirage par une constante → le premier test
       doit **échouer**. Remettre.
 
-- [ ] **Étape 7 — fmt, clippy, commit.**
+- [ ] **Étape 7 : fmt, clippy, commit.**
       `git commit -m "feat(core): tire et empreinte les jetons de rafraîchissement"`
 
 ---
@@ -471,6 +471,6 @@ Vérifier enfin qu'un projet sans auth **ne compile pas** les cinq crates :
 
 Pour **chaque** tâche `G1`…`G5`, et séparément : la commande exacte, son résultat réel
 (nombre de tests passés), et le résultat de l'étape « éprouver » (quelle mutation, quel
-test est tombé). Signaler toute tâche dont un `✓` n'a **pas** pu être prouvé — elle
+test est tombé). Signaler toute tâche dont un `✓` n'a **pas** pu être prouvé : elle
 restera `- [ ]` avec une annotation `PARTIEL`, ce qui est un résultat acceptable ;
 un `✓` déclaré sans preuve ne l'est pas.

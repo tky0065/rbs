@@ -34,7 +34,7 @@ signature, or changes meaning.
 
 The freeze is measured rather than declared. `cargo-semver-checks` runs in CI on every
 commit, comparing the working tree against the last version published on crates.io, with
-every feature enabled — a removed variant or a renamed function fails the build and names
+every feature enabled: a removed variant or a renamed function fails the build and names
 the item it lost. A page can be wrong about a freeze; a build cannot.
 
 Two consequences are worth knowing before you write code against the crate:
@@ -42,7 +42,7 @@ Two consequences are worth knowing before you write code against the crate:
 - **Public enums and structs are `#[non_exhaustive]`.** Matching on `Error` needs a `_ =>`
   arm, and these types are built through their constructors rather than as literals. That
   is what lets a minor version add a variant without breaking anyone, and it is why the
-  attribute was placed before 1.0 rather than after — after, it would have cost a major.
+  attribute was placed before 1.0 rather than after: after, it would have cost a major.
 - **Adding is allowed, removing is not.** A minor version may bring new items, new
   variants, new fields. Code written to assume a list is complete will meet one that is
   longer.
@@ -56,36 +56,35 @@ modifier. Their shape is frozen more tightly than the rest, not less.
 This is the scope one forgets, and the one whose loss hurts most.
 
 Alongside your code, a generated project carries two things you never call: {/* rbs:chiffre ancres */}twenty-two
-comment anchors — in Rust, `// <rbs:features>`, `// <rbs:modules>` for whatever
+comment anchors: in Rust, `// <rbs:features>`, `// <rbs:modules>` for whatever
 project has installed a fragment, `// <rbs:routes>`, `// <rbs:layers>`,
 `// <rbs:openapi>`, `// <rbs:migration_modules>`, `// <rbs:migrations>`,
 `// <rbs:state_champs>`, `// <rbs:state_init>`, `// <rbs:startup>`, `// <rbs:seeds>`,
 `// <rbs:health_probes>`, `// <rbs:jobs>` and `// <rbs:job_modules>` for whatever project
 carries the queue, `// <rbs:schedules>` for whatever project carries the calendar, `// <rbs:auth_impl>`
 inside the `impl HasAuth` block for whatever project carries sign-in, three in TypeScript,
-which comments the way Rust does — `// <rbs:vite_proxy>` in `frontend/vite.config.ts`, the
+which comments the way Rust does: `// <rbs:vite_proxy>` in `frontend/vite.config.ts`, the
 list of prefixes the dev server relays to the binary, for whatever project carries the
 [client](./guides/frontend.md), and `// <rbs:admin_routes>` in
 `frontend/src/admin/montage.ts` and `// <rbs:admin_rail>` in `frontend/src/admin/rail.ts`,
-for whatever project carries the admin shell — plus three outside both,
+for whatever project carries the admin shell: plus three outside both,
 with Git's `#` comment marker: `# <rbs:services>` in `docker-compose.yml` for whatever
 project has one, `# <rbs:ignore>` in `.gitignore`, where a fragment excludes what it
 drops, and `# <rbs:make>` in the `Makefile`, where a fragment adds a shortcut of its
-own — and a `[package.metadata.rbs]` section in `Cargo.toml` recording
+own, and a `[package.metadata.rbs]` section in `Cargo.toml` recording
 the rbs version that generated the project, the features installed in it, and the database
 it targets. Neither is a Rust API. A compatibility promise written for Rust APIs alone
 would step straight over both.
 
 `// <rbs:features>` is where the promise shows what it is for. It moved to `src/lib.rs`
-once projects gained a library — the file two separate binaries, the app and its seeds,
-both reach into — but a project generated before that library existed has none, and on it
+once projects gained a library (the file two separate binaries, the app and its seeds,
+both reach into) but a project generated before that library existed has none, and on it
 the anchor stays exactly where it always lived, in `src/main.rs`. `rbs generate` and `rbs
 doctor` resolve to whichever file the project actually has, so the move breaks nothing
 generated under an earlier version: it is the promise holding, not an exception to it.
 
-A model can also carry two anchors of its own once it has a relation —
-`// <rbs:relations:table>`, inside its `Relation` enum, and `// <rbs:related:table>`
-beside it — the table's name standing in for the fixed name the anchors above have, since a
+A model can also carry two anchors of its own once it has a relation (`// <rbs:relations:table>`, inside its `Relation` enum, and `// <rbs:related:table>`
+beside it) the table's name standing in for the fixed name the anchors above have, since a
 file can hold more than one entity. They sit outside that count because which file
 carries them depends on the project's own features, not on the skeleton every project
 shares; their comment syntax and their naming convention are frozen exactly the same way.
@@ -98,7 +97,7 @@ migration goes; `rbs upgrade` rewrites the version recorded there. Rename an anc
 the section, change what a key means, and every project generated before that change stops
 being a project the tools understand. The failure is silent in the worst way: nothing
 crashes, the command simply finds nowhere to insert and prints a block for you to paste by
-hand — on every command, forever.
+hand: on every command, forever.
 
 So the format is covered exactly as the Rust API is. Inside 1.x:
 
@@ -108,7 +107,7 @@ So the format is covered exactly as the Rust API is. Inside 1.x:
   added; an absent key reads as a default, never as an error.
 
 What this does not promise is that a project generated in 0.4.0 already carries every
-anchor a later feature wants. It does not, and it never will — new features bring new
+anchor a later feature wants. It does not, and it never will: new features bring new
 anchors. That case is designed for rather than broken by: the command reports the anchor it
 could not find and prints the block, and [`rbs doctor`](./cli/doctor.md) checks them
 all before anything goes wrong.
@@ -120,7 +119,7 @@ it. Nothing in it is marked "generated, do not edit", because [the whole
 design](./architecture.md) is that you read and change it. rbs cannot promise the shape of
 a file you have since rewritten, and it does not need to: no rbs release will ever rewrite
 it either. [`rbs upgrade`](./cli/upgrade.md) edits `Cargo.toml`, the two reserved zones of
-`AGENTS.md`, and files your project does not have — never one it does. If a later version
+`AGENTS.md`, and files your project does not have: never one it does. If a later version
 generates a different service layer, that is a difference between two new projects, not a
 change to yours.
 
@@ -130,10 +129,10 @@ offered as an API. Depend on it and a patch release may break you.
 
 ## Reading a version number
 
-- **Patch** — 1.0.0 to 1.0.1: fixes. Nothing in a covered scope changes.
-- **Minor** — 1.0 to 1.1: additions. New commands, new generated features, new items in the
+- **Patch**: 1.0.0 to 1.0.1: fixes. Nothing in a covered scope changes.
+- **Minor**: 1.0 to 1.1: additions. New commands, new generated features, new items in the
   core, possibly new anchors in newly generated projects. Existing projects keep working.
-- **Major** — 1 to 2: a covered scope may break. It comes with migration notes, which
+- **Major**: 1 to 2: a covered scope may break. It comes with migration notes, which
   `rbs upgrade` prints for the jump it performs.
 
 Pin what matches your appetite: `rbs-core = "1"` to take minor releases as they come,

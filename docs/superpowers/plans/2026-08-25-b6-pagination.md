@@ -1,10 +1,10 @@
-# Pagination — plan d'implémentation
+# Pagination · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** des paramètres `page` / `per_page` bornés qu'un client ne peut pas détourner, et une enveloppe de réponse identique d'une feature à l'autre.
 
-**Architecture:** `Pagination` est un `FromRequestParts` sans état — donc montable sur n'importe quel routeur, y compris sans `AppState` — dont les bornes sont des constantes publiques du noyau. Le plafonnement est silencieux, la faute de frappe ne l'est pas : `per_page=5000` est ramené au maximum, mais `per_page=abc` donne un 400, parce qu'ignorer en silence un paramètre que le client croit avoir passé lui fait débugger une pagination qui « ne marche pas ». `offset()` est exposé pour que les repositories générés ne recalculent pas `(page - 1) * per_page` chacun de leur côté.
+**Architecture:** `Pagination` est un `FromRequestParts` sans état (donc montable sur n'importe quel routeur, y compris sans `AppState`) dont les bornes sont des constantes publiques du noyau. Le plafonnement est silencieux, la faute de frappe ne l'est pas : `per_page=5000` est ramené au maximum, mais `per_page=abc` donne un 400, parce qu'ignorer en silence un paramètre que le client croit avoir passé lui fait débugger une pagination qui « ne marche pas ». `offset()` est exposé pour que les repositories générés ne recalculent pas `(page - 1) * per_page` chacun de leur côté.
 
 **Tech Stack:** `axum` (`FromRequestParts`, `Query`), `serde`.
 

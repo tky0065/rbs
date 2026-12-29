@@ -1,4 +1,4 @@
-# Moteur d'ancres — plan d'implémentation
+# Moteur d'ancres · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:test-driven-development pour chaque tâche. Les étapes se suivent en cochant les `- [ ]`.
 
@@ -31,9 +31,9 @@ relevés à la revue de ce module ».
 
 ## File Structure
 
-- Modify: `crates/rbs-cli/src/ancres.rs` — `bloc()` y monte, `pub(crate)`
-- Modify: `crates/rbs-cli/src/doctor/ancres.rs` — devient appelant, perd son `bloc()` privé
-- Modify: `crates/rbs-cli/src/plan/mod.rs` — variante `FichierAbsent`, `inserer` la produit
+- Modify: `crates/rbs-cli/src/ancres.rs` : `bloc()` y monte, `pub(crate)`
+- Modify: `crates/rbs-cli/src/doctor/ancres.rs` : devient appelant, perd son `bloc()` privé
+- Modify: `crates/rbs-cli/src/plan/mod.rs` : variante `FichierAbsent`, `inserer` la produit
 
 ---
 
@@ -47,7 +47,7 @@ planification doit dire la même chose ; deux copies divergeraient.
 - Modify: `crates/rbs-cli/src/doctor/ancres.rs:34,51-54`
 
 **Interfaces:**
-- Produces: `pub(crate) fn bloc(ancre: &Ancre) -> String` dans `crate::ancres` — ou, mieux,
+- Produces: `pub(crate) fn bloc(ancre: &Ancre) -> String` dans `crate::ancres`, ou, mieux,
   une méthode `Ancre::bloc(&self) -> String`, cohérente avec `ouverture()` et `fermeture()`
   qui sont déjà des méthodes. Choisir la méthode.
 
@@ -189,7 +189,7 @@ plutôt que d'inventer un appelant.
 
 - [ ] **Step 2: Faire passer**
 
-Aucune implémentation attendue si Task 2 est faite — si un test échoue, c'est un vrai
+Aucune implémentation attendue si Task 2 est faite, si un test échoue, c'est un vrai
 défaut du moteur, à corriger dans `ancres.rs` ou `plan/mod.rs`.
 
 Run: `cargo test -p rbs-cli --bins` puis `cargo test --workspace`

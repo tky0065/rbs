@@ -7,9 +7,9 @@ title: Préparer le terrain
 
 C'est le premier tutoriel, et celui que chaque page suivante suppose déjà
 lu : il mène d'un répertoire vide à un projet nommé `demo`, en cours d'exécution, avec
-un contrôle de santé qui répond sur `localhost:8080`. Chaque tutoriel qui suit — CRUD,
+un contrôle de santé qui répond sur `localhost:8080`. Chaque tutoriel qui suit (CRUD,
 authentification, stockage, mail, cache, tâches de fond, observabilité, client
-TypeScript généré — reprend le même `demo` exactement à ce point : le projet que vous
+TypeScript généré) reprend le même `demo` exactement à ce point : le projet que vous
 construisez ici est celui que vous garderez jusqu'à la fin de la série.
 
 Si le CLI n'est pas encore installé, [Démarrage rapide](../getting-started.md) couvre
@@ -19,7 +19,7 @@ Si le CLI n'est pas encore installé, [Démarrage rapide](../getting-started.md)
 ## Ce qu'il vous faut
 
 Les mêmes qu'au démarrage rapide : **Rust stable**, édition 2024, et **Docker avec
-Compose** — `rbs new` écrit le `docker-compose.yml` que cette page démarre quelques
+Compose** : `rbs new` écrit le `docker-compose.yml` que cette page démarre quelques
 étapes plus bas. **PostgreSQL 14 ou plus récent**, quelle que soit la façon de
 l'exécuter, et **curl** pour la dernière section.
 
@@ -39,7 +39,7 @@ $ rbs new demo --yes --database-url postgres://rbs:secret@localhost:5432/demo
   cargo run              # ou `rbs dev`, qui enchaîne les deux
 ```
 
-Cette ligne est un succès, pas une erreur — [Démarrage rapide](../getting-started.md)
+Cette ligne est un succès, pas une erreur : [Démarrage rapide](../getting-started.md)
 explique pourquoi le CLI répond en français quelle que soit votre locale. Vingt-trois
 fichiers, une seule commande : la preuve que le projet existe avec une fonctionnalité
 `health` déjà câblée, et rien d'autre, puisque `--yes` a pris tous les défauts.
@@ -76,7 +76,7 @@ rbs migrate up
 ✓ migrations appliquées
 ```
 
-Rien n'a encore changé de forme — la commande n'a créé que la table que SeaORM utilise
+Rien n'a encore changé de forme : la commande n'a créé que la table que SeaORM utilise
 pour suivre les migrations appliquées. Cette ligne est la preuve que l'URL dans `.env`
 est la bonne, avant que quoi que ce soit d'autre dans le projet n'en dépende.
 
@@ -92,10 +92,10 @@ INFO   demo                démarrage  adresse=127.0.0.1:8080
 ```
 
 Un démarrage propre ici prouve que tout l'arbre d'Axum, SeaORM et utoipa compile
-ensemble — si quoi que ce soit y était mal câblé, cette ligne ne se serait jamais
+ensemble, si quoi que ce soit y était mal câblé, cette ligne ne se serait jamais
 affichée. C'est aussi pour cela que c'est la commande la plus lente de cette page. Une
 fois cette ligne affichée, `demo` écoute, et le terminal qui l'a lancée est désormais
-celui du serveur — laissez-le tourner.
+celui du serveur : laissez-le tourner.
 
 ## Vérifier
 
@@ -123,7 +123,7 @@ exactement à cet état.
   générant une fonctionnalité CRUD et en lisant son document OpenAPI.
 - [Architecture](../architecture.md) place chaque fichier que `rbs new` vient d'écrire
   dans la couche à laquelle il appartient.
-- [`rbs new`](../cli/new.md) couvre les options que cette page n'a pas utilisées — une
+- [`rbs new`](../cli/new.md) couvre les options que cette page n'a pas utilisées : une
   base de données existante, ou un projet sans serveur à démarrer.
 - [`rbs migrate`](../cli/migrate.md) couvre `down` et `status`, les deux commandes que
   cette page n'a pas encore eu besoin d'employer.

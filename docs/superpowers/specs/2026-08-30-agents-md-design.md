@@ -8,11 +8,11 @@ Statut : validé, prêt pour le plan d'implémentation
 Un agent lâché dans un projet rbs ne sait pas que le projet est un projet rbs. Il voit
 des fichiers Rust, il écrit des fichiers Rust : il recrée à la main les six fichiers d'une
 feature, oublie la migration, ignore les ancres, casse la dépendance unidirectionnelle.
-Le CLI existe, il ne s'en sert pas — il ne sait pas qu'il existe.
+Le CLI existe, il ne s'en sert pas : il ne sait pas qu'il existe.
 
 `rbs new` pose donc à la racine du projet un **`AGENTS.md`** : le mode d'emploi de rbs
-écrit pour un agent, et non pour un humain. Il énonce la règle — *toute fonctionnalité que
-rbs couvre passe par le CLI* — donne les commandes, dit quoi faire pour ce que rbs ne
+écrit pour un agent, et non pour un humain. Il énonce la règle (*toute fonctionnalité que
+rbs couvre passe par le CLI*) donne les commandes, dit quoi faire pour ce que rbs ne
 couvre pas, et nomme l'état réel du projet. `rbs doctor` rend cette règle vérifiable au
 lieu de la laisser déclarative.
 
@@ -64,7 +64,7 @@ elle, `add` et `upgrade` ne sauraient pas dans quelle langue réécrire un proje
 
 ### 3.1 La zone `rbs:guide`
 
-Propriété de rbs. Le marqueur d'ouverture porte la version du CLI qui l'a écrite — c'est
+Propriété de rbs. Le marqueur d'ouverture porte la version du CLI qui l'a écrite : c'est
 ce numéro que `upgrade` compare et que `doctor` lit.
 
 **Le CLI d'abord.** La règle en une phrase, et sa raison : le CLI pose la migration, câble
@@ -84,9 +84,9 @@ l'authentification (`rbs add auth`), une migration à écrire soi-même (`rbs mi
 Un service ne touche jamais `DatabaseConnection` ; un controller ne construit jamais de
 requête SeaORM. Une feature au-delà de ~200 lignes se scinde.
 
-**Les ancres.** Les dix ancres du registre `anchors::ANCRES` — `features`, `routes`,
+**Les ancres.** Les dix ancres du registre `anchors::ANCRES` (`features`, `routes`,
 `openapi`, `migration_modules`, `migrations`, `state_champs`, `state_init`, `startup`,
-`seeds`, `services` — plus les deux ancres d'entité `relations:<table>` et
+`seeds`, `services`) plus les deux ancres d'entité `relations:<table>` et
 `related:<table>`, qui vivent hors du registre parce que leur fichier dépend de l'entité.
 Ce que le CLI alimente et qu'on ne réordonne pas à la main. La liste est tirée du registre,
 non recopiée à la main : un test la contrôle (§8).
@@ -94,7 +94,7 @@ non recopiée à la main : un test la contrôle (§8).
 **Ce que rbs ne couvre pas.** La partie qui évite le pire. Pour un endpoint qui n'est pas
 un CRUD, un client HTTP externe, une règle métier : où poser le code (dans la feature
 existante, jamais dans un module parallèle), quelles couches respecter, quelle ancre
-alimenter à la main, et le fait que ce code est légitime — `rbs doctor` le signalera comme
+alimenter à la main, et le fait que ce code est légitime : `rbs doctor` le signalera comme
 écrit à la main, ce qui est un constat et non une erreur.
 
 **Vérifier avant de conclure.** `cargo fmt --all --check`, `cargo clippy --workspace
@@ -129,7 +129,7 @@ aussi rendu par `add`, `generate` et `upgrade`.
 
 La langue vient de `rbs new --lang fr|en`, dont le défaut se déduit de `LANG` / `LC_ALL`
 (`fr*` → français, tout le reste → anglais) et s'inscrit dans `[package.metadata.rbs]`.
-Un projet antérieur, sans la clé, est traité comme français — la langue du dépôt.
+Un projet antérieur, sans la clé, est traité comme français : la langue du dépôt.
 
 Toute écriture passe par le `plan` existant : lire → planifier → vérifier → afficher →
 appliquer, avec restauration en cas d'échec partiel.
@@ -153,7 +153,7 @@ mission est d'aligner le projet sur la version du CLI, il recrée donc le fichie
 
 **Idempotence.** Deux exécutions successives d'une même commande laissent un fichier
 identique. Elle est acquise par construction : la zone est régénérée, jamais complétée.
-C'est la raison d'être de A3 — l'insertion incrémentale a coûté au dépôt une série de
+C'est la raison d'être de A3 : l'insertion incrémentale a coûté au dépôt une série de
 correctifs sur le dédoublonnage et les insertions concurrentes, que ce mécanisme n'a pas
 lieu de rejouer.
 
@@ -177,7 +177,7 @@ indépendants, tous exécutés, chacun assorti de son remède.
 | Feature inscrite dans `metadata.features` sans répertoire `src/<nom>/` | échec | `rbs add <feature>`, ou retirer la ligne des métadonnées |
 
 La dernière ligne est le contrôle CLI-first proprement dit : elle nomme le code qui n'est
-pas passé par le CLI. Elle ne peut pas être un échec — le guide autorise explicitement
+pas passé par le CLI. Elle ne peut pas être un échec : le guide autorise explicitement
 d'écrire à la main ce que rbs ne couvre pas, et faire échouer `doctor` là-dessus rendrait
 le contrôle inutilisable en CI.
 
@@ -187,7 +187,7 @@ troisième état, l'avertissement, s'y ajoute : affiché dans le rapport, sans e
 visuelle.
 
 La dernière ligne du tableau est le cas symétrique, et il est bien un échec : aucun
-contrôle existant ne le couvre — `doctor/anchors.rs` ne regarde que les ancres, et les
+contrôle existant ne le couvre : `doctor/anchors.rs` ne regarde que les ancres, et les
 contrôles par feature (`auth`, `redis`, `mail`, `storage`, `jobs`) ne vérifient que leur
 configuration, jamais la présence de leurs fichiers. Un projet qui déclare `auth` sans
 porter `src/auth/` ne compile pas, et `doctor` reste vert aujourd'hui.
@@ -213,7 +213,7 @@ porter `src/auth/` ne compile pas, et `doctor` reste vert aujourd'hui.
 
 **Le guide ne ment pas.** Le test qui compte le plus : un guide périmé n'induit pas un
 développeur en erreur, il induit tous les agents en erreur. Un test croise
-`Cli::command().get_subcommands()` avec le contenu des deux templates — chaque sous-commande
+`Cli::command().get_subcommands()` avec le contenu des deux templates : chaque sous-commande
 y est nommée. Le précédent existe déjà dans `cli.rs`, où
 `the_add_help_names_every_installable_feature` a été écrit parce qu'« `auth` a été livrée
 sans que cette phrase la mentionne ». Un deuxième test croise de la même façon la liste
@@ -251,7 +251,7 @@ Bilingue dans le même commit, selon la règle du dépôt :
 ## 10. Suivi
 
 Un lot de tâches est ajouté à `TODO.md`, avec ses critères de validation, exécutable par le
-skill `rbs-task`. `ROADMAP.md` reçoit un jalon **v1.2 — Agents**, dont le critère de sortie
+skill `rbs-task`. `ROADMAP.md` reçoit un jalon **v1.2 : Agents**, dont le critère de sortie
 est qu'un agent partant d'un projet fraîchement engendré produise une feature complète en
 passant par le CLI, `rbs doctor` restant vert.
 

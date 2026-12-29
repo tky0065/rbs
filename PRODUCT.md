@@ -39,15 +39,15 @@ Le succès : le développeur ouvre la page, ne la vide pas, et l'étend.
 
 Le mécanisme qu'aucun voisin ne peut copier honnêtement : le frontend est déposé par un
 binaire Rust sans réseau et sans Node, et son contenu par défaut est **vrai au premier
-`cargo run`** — nom du projet, état réel de `/health`, routes réelles, lien vers la
+`cargo run`** : nom du projet, état réel de `/health`, routes réelles, lien vers la
 documentation OpenAPI réellement servie. Aucun texte de remplissage mensonger.
 
 ## Operating Context
 
 - Le projet engendré expose déjà : `/health` (sondes), `/docs` et `/api-docs/openapi.json`
   (documentation OpenAPI), et les routes des fragments installés.
-- Le fragment `auth` (requis par `admin`) rend un `TokenPair` JSON — jeton d'accès JWT
-  HS256 de 15 min, jeton de rafraîchissement opaque de 30 jours — transporté en
+- Le fragment `auth` (requis par `admin`) rend un `TokenPair` JSON (jeton d'accès JWT
+  HS256 de 15 min, jeton de rafraîchissement opaque de 30 jours) transporté en
   `Authorization: Bearer`. Aucun cookie, aucune session serveur.
 - Routes d'authentification réelles : `POST /auth/register`, `/auth/login`, `/auth/refresh`,
   `/auth/logout`, `GET /auth/me`, `/auth/change-password`, `/auth/forgot-password`,
@@ -73,7 +73,7 @@ Contraintes dures du mécanisme qui livre ces fichiers :
   à ce que le CLI reproduit, donc chaque fichier livré est figé.
 - Deux fragments distincts : `frontend` (socle + accueil, sans dépendance) et `admin`
   (`requires = ["frontend", "auth"]`).
-- Jeton d'accès conservé en mémoire (Pinia), jeton de rafraîchissement en `localStorage` —
+- Jeton d'accès conservé en mémoire (Pinia), jeton de rafraîchissement en `localStorage` :
   compromis assumé et à documenter, faute de flux cookie `HttpOnly` côté serveur.
 
 Hors périmètre, décidé : **aucune interface d'administration engendrée par entité**.
@@ -90,7 +90,7 @@ Le nom se met en bas de casse : `rbs`. Documentation et interface bilingues fran
 anglais (`--lang fr|en`).
 
 **Aucun emoji dans le frontend engendré.** Contrainte posée par le mainteneur, sans
-extension : l'iconographie passe exclusivement par de vraies icônes vectorielles — jeu
+extension : l'iconographie passe exclusivement par de vraies icônes vectorielles : jeu
 `@lucide/vue` dans l'application Vue, SVG inline partout où npm n'est pas disponible
 (la page d'amorçage servie par Rust). Un emoji n'est jamais un substitut d'icône.
 
@@ -101,4 +101,4 @@ extension : l'iconographie passe exclusivement par de vraies icônes vectorielle
 - Captures et sorties réelles du CLI dans `docs/static/img/logs-pretty.png`.
 - **À ne pas fabriquer** : aucun client, aucun témoignage, aucun chiffre d'adoption,
   aucune mesure de performance, aucun tarif. Le projet est une crate open source publiée
-  sur crates.io (`rbs-core`, `rbs-cli`) — rien d'autre n'est établi.
+  sur crates.io (`rbs-core`, `rbs-cli`) : rien d'autre n'est établi.

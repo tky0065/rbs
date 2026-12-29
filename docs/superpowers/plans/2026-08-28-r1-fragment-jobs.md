@@ -1,6 +1,6 @@
-# R1 — Manifeste du fragment `jobs`, table et section `[jobs]`
+# R1 · Manifeste du fragment `jobs`, table et section `[jobs]`
 
-**Conception.** `jobs` est un fragment ordinaire — `rbs add jobs` — donc un répertoire
+**Conception.** `jobs` est un fragment ordinaire (`rbs add jobs`) donc un répertoire
 sous `templates/features/` et un `feature.toml` qui ne déclare rien de neuf : des
 `[[files]]`, une `[migration]`, des `[[dependencies]]`, un `[cargo.sea-orm]` pour
 `with-json`, une `[[config]]` `[jobs]`. La table naît avec `status`, `attempts`,

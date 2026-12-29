@@ -56,10 +56,10 @@ un projet existant :
 Quatre étapes au plus, dans cet ordre :
 
 1. **`docker compose up -d`**, si et seulement si le projet porte un `docker-compose.yml`
-   — écrit par [`rbs new`](./new.md) pour la plupart des projets, que `docker` soit
+   : écrit par [`rbs new`](./new.md) pour la plupart des projets, que `docker` soit
    installée ou non. Un projet sans l'un ni l'autre ne fait chercher aucun compose ;
 2. **l'attente de la base**, jusqu'à ce qu'elle accepte une connexion. Sautée pour SQLite,
-   qui n'a pas de serveur à attendre — son URL n'a ni hôte ni port ;
+   qui n'a pas de serveur à attendre : son URL n'a ni hôte ni port ;
 3. **[`rbs migrate up`](./migrate.md)**, pour qu'un changement de schéma récupéré d'un
    collègue s'applique sans seconde commande ;
 4. **le serveur**, `cargo run`, relancé à chaque changement sous `src/`.
@@ -77,7 +77,7 @@ $ rbs dev --no-compose --no-migrate -- --verbose
   serveur     cargo run -- --verbose, relancé à chaque changement
 ```
 
-Un projet avec un compose — le cas par défaut, pour la plupart — montre l'étape en plus,
+Un projet avec un compose (le cas par défaut, pour la plupart) montre l'étape en plus,
 en tête :
 
 {/* rbs:libre raison="rbs dev lance alors docker compose up -d, que le rejeu ne peut pas exiger" */}
@@ -88,12 +88,12 @@ en tête :
   serveur     cargo run, relancé à chaque changement
 ```
 
-`docker compose up -d` est appelée sans `--profile` — la même commande que nomme l'indice
+`docker compose up -d` est appelée sans `--profile` : la même commande que nomme l'indice
 de [`rbs new`](./new.md). Cela remonte `db` et ce qu'y ont ajouté [`redis`](../guides/cache.md)
 ou [`mail`](../guides/mail.md), tous hors de tout profil, mais jamais `api` ni `migrate` :
 [`rbs add docker`](./add.md) a placé les deux sous le profil `app`, précisément pour que
-`rbs dev` — qui fait tourner le serveur lui-même, depuis les sources, à chaque
-sauvegarde — n'ait jamais d'image à construire. `docker compose --profile app up --build`
+`rbs dev` (qui fait tourner le serveur lui-même, depuis les sources, à chaque
+sauvegarde) n'ait jamais d'image à construire. `docker compose --profile app up --build`
 est l'autre chemin, celui qui fait tourner le projet comme son propre conteneur au lieu
 d'un `cargo run`.
 
@@ -104,7 +104,7 @@ La base reçoit 30 secondes quand `rbs dev` vient de remonter le compose, et 3 q
 
 L'asymétrie est le propos. Un conteneur qui vient de démarrer met légitimement des dizaines
 de secondes à accepter des connexions. Une base qui devait tourner et ne tourne pas ne
-montera jamais d'elle-même — et trente secondes de silence pour apprendre qu'on a oublié de
+montera jamais d'elle-même, et trente secondes de silence pour apprendre qu'on a oublié de
 démarrer PostgreSQL sont trente secondes perdues.
 
 {/* rbs:transcript cmd="rbs dev --no-compose" setup="rbs new demo --yes --lang fr --database-url postgres://rbs:secret@127.0.0.1:1/demo" dans="demo" extrait="oui" */}
@@ -119,7 +119,7 @@ panique : une base non démarrée est un mardi ordinaire, non un bug de rbs.
 
 ## Le watch
 
-Un changement sous `src/` relance le serveur. Un changement sous `target/` non — et
+Un changement sous `src/` relance le serveur. Un changement sous `target/` non, et
 celui-là n'est pas un filtre sur les événements mais un refus de descendre dans le
 répertoire. Un build script qui écrit dans `target/debug/build/…/out/` pendant que le
 serveur redémarre est exactement la boucle que cela évite.
@@ -127,7 +127,7 @@ serveur redémarre est exactement la boucle que cela évite.
 Le point dur n'est ni le debounce ni le filtrage. C'est la coupure du serveur : un
 `cargo run` tué sans son enfant laisse le port occupé, et le geste diffère sur Linux, macOS
 et Windows. L'enfant est démarré dans son propre groupe de processus et c'est le groupe
-entier qui est signalé, ce qui rend le port libre au redémarrage suivant — affirmé par un
+entier qui est signalé, ce qui rend le port libre au redémarrage suivant : affirmé par un
 test qui tourne sur les trois plateformes de la CI.
 
 ## Échecs
@@ -135,7 +135,7 @@ test qui tourne sur les trois plateformes de la CI.
 | Situation | Ce qui se passe |
 |---|---|
 | Pas de `.env`, ou pas d'URL de base dedans | Refus nommant le fichier et la variable |
-| URL sans hôte | Refus nommant l'URL — une URL que rbs ne peut pas composer est une URL à corriger |
+| URL sans hôte | Refus nommant l'URL : une URL que rbs ne peut pas composer est une URL à corriger |
 | Rien n'écoute | Le message ci-dessus, après la patience applicable |
 | Une migration échoue | L'erreur propre au binaire de migration, et `rbs dev` s'arrête là |
 | Hors d'un projet | Refus nommant ce qu'elle a cherché, comme toute autre commande |

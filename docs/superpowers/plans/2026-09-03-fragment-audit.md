@@ -1,14 +1,14 @@
-# Fragment `audit` — plan d'implémentation
+# Fragment `audit` · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** `rbs add audit` installe un journal des écritures — table, entrée, fonction — dont la trace est committée avec le changement qu'elle décrit.
+**Goal:** `rbs add audit` installe un journal des écritures (table, entrée, fonction) dont la trace est committée avec le changement qu'elle décrit.
 
 **Architecture:** Un onzième fragment de `crates/rbs-cli/templates/features/`, moulé sur `jobs`. Il dépose six fichiers sous `src/audit/` du projet engendré, une migration, et une seule ancre (`features`). L'API tient en `record(&impl ConnectionTrait, Entry)`, sur le contrat exact d'`enqueue`. Aucune dépendance à `auth`, aucune route, aucune configuration.
 
 **Tech Stack:** Rust, minijinja (**délimiteurs alternatifs** : `{@ … @}` pour les expressions, `{% … %}` pour les blocs), SeaORM, `include_dir`, `assert_cmd` + `testcontainers` pour l'intégration.
 
-**Spec:** `docs/superpowers/specs/2026-09-03-fragment-audit-design.md` — à lire en entier avant la tâche 1.
+**Spec:** `docs/superpowers/specs/2026-09-03-fragment-audit-design.md` : à lire en entier avant la tâche 1.
 
 ## Global Constraints
 
@@ -23,7 +23,7 @@
 
 ---
 
-### Task 1 : le fragment nu — table, entrée, écriture
+### Task 1 : le fragment nu · table, entrée, écriture
 
 **Files:**
 - Create: `crates/rbs-cli/templates/features/audit/feature.toml`
@@ -35,7 +35,7 @@
 
 **Interfaces:**
 - Consumes: rien.
-- Produces: le module `audit` du projet engendré, dont les tâches 2 et 4 dépendent —
+- Produces: le module `audit` du projet engendré, dont les tâches 2 et 4 dépendent :
   - `pub const CREATE: &str = "create";`, `UPDATE = "update"`, `DELETE = "delete"`
   - `pub struct Entry { action: String, entity: String, entity_id: String, actor_id: Option<String>, changes: serde_json::Value }`
   - `impl Entry { pub fn new(action: impl Into<String>, entity: impl Into<String>, entity_id: impl Into<String>) -> Self; pub fn actor(self, actor_id: impl Into<String>) -> Self; pub fn changes(self, changes: serde_json::Value) -> Self }`
@@ -84,7 +84,7 @@ Adapter les noms de champs (`manifest.migration`, `manifest.anchors`) à ce que 
 - [ ] **Step 3 : voir le test échouer**
 
 Run: `cargo test -p rbs-cli --lib the_audit_fragment`
-Expected: FAIL — le fichier `audit/feature.toml` n'existe pas encore.
+Expected: FAIL : le fichier `audit/feature.toml` n'existe pas encore.
 
 - [ ] **Step 4 : écrire `feature.toml`**
 
@@ -139,7 +139,7 @@ Sur le modèle exact de `jobs/migration.rs.jinja`, table `audit_log`, avec ces c
 
 Puis deux index, `if_not_exists`, nommés `idx_audit_log_entity` sur `(Entity, EntityId)` et `idx_audit_log_created_at` sur `(CreatedAt)`. Le `down` fait un `drop_table`.
 
-Attention : `Entity` est un nom de variante du `#[derive(DeriveIden)] enum AuditLog`, il n'entre pas en conflit avec `model::Entity` — les deux vivent dans des fichiers différents.
+Attention : `Entity` est un nom de variante du `#[derive(DeriveIden)] enum AuditLog`, il n'entre pas en conflit avec `model::Entity` : les deux vivent dans des fichiers différents.
 
 Un commentaire, un seul, sur les index : sans le premier, le coût d'une lecture croît avec le journal entier, et un journal est fait pour grossir.
 
@@ -191,7 +191,7 @@ impl ActiveModelBehavior for ActiveModel {
 }
 ```
 
-Vérifier dans `jobs/model.rs.jinja` la forme exacte des ancres `relations:`/`related:` et le nom qu'elles portent (`jobs` y est le nom du module, pas de la table) — **reprendre la convention observée**, pas celle écrite ci-dessus si elle diverge.
+Vérifier dans `jobs/model.rs.jinja` la forme exacte des ancres `relations:`/`related:` et le nom qu'elles portent (`jobs` y est le nom du module, pas de la table) : **reprendre la convention observée**, pas celle écrite ci-dessus si elle diverge.
 
 - [ ] **Step 7 : écrire `repository.rs.jinja`**
 
@@ -324,7 +324,7 @@ Sujet : `feat(audit): pose la table du journal et l'écriture qui la remplit`.
 
 **Interfaces:**
 - Consumes: `Entry`, `record`, `model::Entity` de la tâche 1.
-- Produces: quatre noms de tests que la tâche 4 exigera **nommément** —
+- Produces: quatre noms de tests que la tâche 4 exigera **nommément** :
   `an_entry_written_in_a_rolled_back_transaction_does_not_exist`,
   `an_entry_reads_back_with_every_field_it_was_given`,
   `an_entry_without_an_actor_stores_null_rather_than_an_empty_string`,
@@ -475,7 +475,7 @@ async fn the_entries_of_one_row_read_back_in_order() {
 
 Le second tri, sur `Id`, n'est pas décoratif : `created_at` est tronqué à la seconde par MySQL, et trois entrées écrites dans la même seconde n'auraient sinon aucun ordre défini. L'UUIDv7 est monotone, il tranche.
 
-- [ ] **Step 3 : vérifier que le rendu compile — sans Docker**
+- [ ] **Step 3 : vérifier que le rendu compile, sans Docker**
 
 Un test `#[ignore]` doit quand même compiler. Le prouver **avant** la passe lente, sur un projet jetable :
 
@@ -512,7 +512,7 @@ Sujet : `test(audit): livre au projet les quatre tests du journal`.
 
 Run: `rg -n 'rate-limit' crates/rbs-cli/src crates/rbs-cli/tests`
 
-Chaque occurrence énumérant les features installables doit gagner `audit`, à sa place alphabétique — `audit` vient **avant** `auth`. Une liste manquée fait échouer un test ailleurs ; c'est voulu.
+Chaque occurrence énumérant les features installables doit gagner `audit`, à sa place alphabétique : `audit` vient **avant** `auth`. Une liste manquée fait échouer un test ailleurs ; c'est voulu.
 
 - [ ] **Step 2 : écrire le test du conseil qui échoue**
 
@@ -535,7 +535,7 @@ Remplacer `conseil` par le nom réel de la fonction lue à `lib.rs:451`.
 - [ ] **Step 3 : voir le test échouer**
 
 Run: `cargo test -p rbs-cli --lib the_audit_fragment_advises`
-Expected: FAIL — `conseil("audit")` rend `None`.
+Expected: FAIL : `conseil("audit")` rend `None`.
 
 - [ ] **Step 4 : ajouter le bras du `match`**
 
@@ -559,7 +559,7 @@ Expected: FAIL — `conseil("audit")` rend `None`.
 - [ ] **Step 6 : jouer toute la suite unitaire**
 
 Run: `cargo test -p rbs-cli --lib`
-Expected: PASS. Un test qui fige le message d'erreur des features installables **doit** échouer ici s'il n'a pas été mis à jour — le corriger, ne pas le contourner.
+Expected: PASS. Un test qui fige le message d'erreur des features installables **doit** échouer ici s'il n'a pas été mis à jour : le corriger, ne pas le contourner.
 
 - [ ] **Step 7 : commit**
 
@@ -666,7 +666,7 @@ Sujet : `test(audit): joue les tests du fragment contre un PostgreSQL en contene
 
 - [ ] **Step 2 : écrire le guide anglais**
 
-Il doit couvrir, dans cet ordre : à quoi sert le journal et ce qu'il n'est pas (il ne remplace pas `trace.rs`) ; l'appel dans un service, avec la transaction ; l'acteur sous `auth` (`identity.user_id`) et sans ; la forme libre de `changes` ; **ce que le fragment ne fait pas** — il ne câble aucune route du CRUD engendré, c'est au service d'appeler, et c'est un choix, pas un manque.
+Il doit couvrir, dans cet ordre : à quoi sert le journal et ce qu'il n'est pas (il ne remplace pas `trace.rs`) ; l'appel dans un service, avec la transaction ; l'acteur sous `auth` (`identity.user_id`) et sans ; la forme libre de `changes` ; **ce que le fragment ne fait pas** : il ne câble aucune route du CRUD engendré, c'est au service d'appeler, et c'est un choix, pas un manque.
 
 - [ ] **Step 3 : écrire la version française**
 
@@ -699,7 +699,7 @@ Sujet : `docs(audit): documente le journal des écritures dans les deux langues`
 ```bash
 cargo test --workspace 2>&1 | tee /tmp/audit-workspace.log | tail -30
 ```
-Expected: 0 échec. Relever le nombre de tests passés — il ira dans la ligne d'`IMPROVE.md`.
+Expected: 0 échec. Relever le nombre de tests passés : il ira dans la ligne d'`IMPROVE.md`.
 
 - [ ] **Step 2 : la suite lente, Docker**
 
@@ -713,7 +713,7 @@ Expected: sortie 0. **`--no-fail-fast` n'est pas optionnel** : sans lui la suite
 ```bash
 cargo test -p rbs-cli --test integration_examples -- --include-ignored 2>&1 | tail -20
 ```
-Expected: PASS, aucune dérive. Aucune template existante n'ayant été touchée, les exemples ne devraient pas bouger — si l'un bouge, c'est un effet de bord à comprendre, pas à normaliser.
+Expected: PASS, aucune dérive. Aucune template existante n'ayant été touchée, les exemples ne devraient pas bouger, si l'un bouge, c'est un effet de bord à comprendre, pas à normaliser.
 
 - [ ] **Step 4 : lint et format**
 
@@ -724,4 +724,4 @@ Expected: aucune sortie.
 
 - [ ] **Step 5 : rapport**
 
-Ne rien cocher dans `IMPROVE.md` — c'est la session principale qui le fait, sur les preuves rendues. Rapporter : les commandes lancées, leurs chiffres réels, et **tout défaut trouvé en chemin et corrigé**, en disant ce qu'il était.
+Ne rien cocher dans `IMPROVE.md` : c'est la session principale qui le fait, sur les preuves rendues. Rapporter : les commandes lancées, leurs chiffres réels, et **tout défaut trouvé en chemin et corrigé**, en disant ce qu'il était.

@@ -7,12 +7,12 @@
 *Enregistré avec rbs 1.10.0 par
 [`docs/scripts/enregistrement/regenere.sh`](docs/scripts/enregistrement/regenere.sh), qui
 rejoue les deux parts et échoue dès qu'une commande échoue. Ce qui tourne entre les
-commandes — la base, les migrations et le seed, `npm install`, le client typé, la
-compilation, la connexion qui remplit `$TOKEN` — est coupé au montage, pas omis.*
+commandes (la base, les migrations et le seed, `npm install`, le client typé, la
+compilation, la connexion qui remplit `$TOKEN`) est coupé au montage, pas omis.*
 
 Un cadre de travail Rust pour les API web, bâti sur Axum et SeaORM. Il donne à un projet ce
-qui n'a aucune raison de varier d'une API à l'autre — erreurs, logs, configuration, accès à
-la base, OpenAPI — et génère le reste dans vos propres sources, où vous pouvez le lire et le
+qui n'a aucune raison de varier d'une API à l'autre (erreurs, logs, configuration, accès à
+la base, OpenAPI) et génère le reste dans vos propres sources, où vous pouvez le lire et le
 modifier.
 
 *[English version](README.md).*
@@ -27,7 +27,7 @@ figée : à l'intérieur de la 1.x, rien n'est retiré, renommé ni doté d'un a
 `cargo-semver-checks` fait échouer la construction plutôt que de laisser passer. Le format
 des ancres en commentaires et de `[package.metadata.rbs]` est couvert lui aussi : un projet
 engendré par une version du CLI reste lisible par la suivante. Le code engendré dans vos
-propres sources ne l'est pas — il vous appartient dès qu'il est écrit, et aucune version de
+propres sources ne l'est pas : il vous appartient dès qu'il est écrit, et aucune version de
 rbs ne le réécrit. La [page de compatibilité](https://tky0065.github.io/rbs/fr/compatibility)
 dit ce que couvre la promesse, et ce qu'elle laisse dehors.
 
@@ -58,12 +58,12 @@ l'esquisse ci-dessous, qui laisse les deux de côté.
 
 > L'écosystème Ruby publie un outil sans rapport, lui aussi nommé `rbs`. Si
 > `rbs --version` affiche quelque chose comme `rbs 3.10.0`, c'est celui-là qui l'emporte
-> sur votre `PATH` — utilisez `rbs-cli`, que la même installation a déposé sous un nom que
+> sur votre `PATH` : utilisez `rbs-cli`, que la même installation a déposé sous un nom que
 > personne d'autre ne revendique.
 
 ## Aperçu
 
-Ce que fait rbs, en quatre commandes — d'un répertoire vide à une API CRUD, avec son
+Ce que fait rbs, en quatre commandes : d'un répertoire vide à une API CRUD, avec son
 entité, sa migration, son document OpenAPI et ses tests d'intégration :
 
 ```bash
@@ -75,7 +75,7 @@ rbs migrate up
 
 C'est la silhouette de la chose, pas une transcription à coller : il y faut une base de
 données qui répond, et `rbs new` vous posera deux questions que les commandes ci-dessus ne
-portent pas — trois si vous omettez aussi le nom. Le
+portent pas : trois si vous omettez aussi le nom. Le
 [guide de démarrage](https://tky0065.github.io/rbs/fr/getting-started) en donne la version
 exécutable, avec la sortie de chaque commande.
 
@@ -86,8 +86,8 @@ formateur de logs qui reste lisible en développement et devient du JSON en prod
 configuration validée au démarrage, la pagination, l'état de l'application. Il porte ce qui
 n'a aucune raison de varier d'un projet à l'autre.
 
-La commande `rbs` écrit tout le reste dans votre propre projet — model, DTO, repository,
-service, controller, migration, tests — en Rust clair, sans macro à déplier.
+La commande `rbs` écrit tout le reste dans votre propre projet (model, DTO, repository,
+service, controller, migration, tests) en Rust clair, sans macro à déplier.
 
 Ce code généré est fait pour être modifié. Rien n'y porte de bandeau « généré, ne pas
 modifier », parce que rien ne vient réécrire vos changements.
@@ -118,7 +118,7 @@ pub async fn create(
 }
 ```
 
-Le controller passe la requête au service et traduit le résultat en code de statut — le
+Le controller passe la requête au service et traduit le résultat en code de statut : le
 service, lui, ne voit jamais de `DatabaseConnection`.
 
 ## Documentation

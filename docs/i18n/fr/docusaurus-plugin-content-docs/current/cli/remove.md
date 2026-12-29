@@ -6,8 +6,8 @@ title: rbs remove
 # `rbs remove`
 
 Retire une feature qu'[`rbs add`](./add.md) avait installée : ses fichiers, les lignes
-qu'elle avait insérées dans chaque ancre, sa migration et — quand plus aucune autre feature
-installée ne les réclame — ses dépendances. La commande défait le manifeste du fragment
+qu'elle avait insérées dans chaque ancre, sa migration et (quand plus aucune autre feature
+installée ne les réclame) ses dépendances. La commande défait le manifeste du fragment
 section par section, dans l'ordre inverse de celui qui l'avait posé, et suit les deux mêmes
 règles qu'`add` : aucun AST n'est jamais réécrit, et rien ne s'écrit tant que le plan
 entier n'est pas connu de réussir.
@@ -43,8 +43,8 @@ Options :
 |---|---|
 | `--force` | Retire même si un fichier a divergé d'un rendu neuf du fragment, ou si le working tree Git est sale. |
 | `--dry-run` | Affiche le plan et s'arrête. Rien n'est écrit. |
-| `--json` | Rend le plan — ou l'erreur — en un seul document JSON sur la sortie standard, au lieu du texte coloré. [Le guide des agents](../guides/agents.md#lire-un-plan-en-json) porte le document et les codes d'erreur. |
-| `--template-dir <CHEMIN>` | Lit le manifeste du fragment dans un répertoire portant un sous-répertoire par feature, au lieu de ceux embarqués dans le binaire — le même répertoire qu'`add` aurait utilisé pour l'installer. |
+| `--json` | Rend le plan (ou l'erreur) en un seul document JSON sur la sortie standard, au lieu du texte coloré. [Le guide des agents](../guides/agents.md#lire-un-plan-en-json) porte le document et les codes d'erreur. |
+| `--template-dir <CHEMIN>` | Lit le manifeste du fragment dans un répertoire portant un sous-répertoire par feature, au lieu de ceux embarqués dans le binaire : le même répertoire qu'`add` aurait utilisé pour l'installer. |
 
 Sans `--template-dir`, seuls les noms qu'`add` installe sont acceptés par `remove`.
 Un CRUD engendré par `rbs generate crud` n'en fait pas partie, même si son nom voisine les
@@ -84,7 +84,7 @@ côté, et de ne retirer que la première : `src/modules/mod.rs` perd ici son
 `pub mod cors;` mais garde tout ce qu'un fragment posé plus tard y a monté.
 
 `tower-http` est nommée plutôt que retirée parce qu'elle appartient au squelette
-lui-même — chaque projet en dépend avant même qu'une feature soit installée — l'une des
+lui-même (chaque projet en dépend avant même qu'une feature soit installée) l'une des
 choses [jamais retirées](#ce-qui-nest-jamais-retiré) plus bas.
 
 ## Le schéma garde ses tables
@@ -108,15 +108,15 @@ $ rbs remove jobs
 
 `remove` n'ouvre jamais de connexion : elle édite les fichiers du projet, rien dans sa
 base. Défaire les tables qu'une migration a créées est le travail de `rbs migrate down`, et
-il doit s'exécuter **avant** le retrait — une fois le fichier de migration disparu,
+il doit s'exécuter **avant** le retrait : une fois le fichier de migration disparu,
 `sea-orm-cli` n'a plus rien à lire pour écrire le `DOWN`. Un schéma laissé ainsi reste
 invisible à [`rbs doctor`](./doctor.md) : aucun de ses contrôles n'interroge jamais la
-base pour savoir quelles migrations y ont réellement été appliquées — `base` se borne à
+base pour savoir quelles migrations y ont réellement été appliquées : `base` se borne à
 vérifier que le pilote compilé dans le projet correspond au schéma de l'URL, qu'une
 connexion répond dans les trois secondes, puis la version du serveur.
 
-Une deuxième migration portant le même suffixe — un renommage, une copie faite à la
-main — est refusée plutôt que devinée : `remove` ne tranchera pas entre deux candidates à
+Une deuxième migration portant le même suffixe (un renommage, une copie faite à la
+main) est refusée plutôt que devinée : `remove` ne tranchera pas entre deux candidates à
 la place du développeur.
 
 ## Des fragments qui l'exigent encore
@@ -127,7 +127,7 @@ $ rbs remove mail
 erreur : `mail` est encore exigée par auth, webhooks : retirez-les d'abord, dans l'ordre de votre choix
 ```
 
-`webhooks` n'exige pas `mail` elle-même — elle exige `auth`, qui exige `mail`. Les
+`webhooks` n'exige pas `mail` elle-même : elle exige `auth`, qui exige `mail`. Les
 dépendants sont nommés par fermeture transitive, jusqu'au point fixe et non au premier
 saut : ne nommer que `auth` ici aurait fait retirer cette dernière au développeur, pour
 qu'il se heurte aussitôt à un second refus identique contre `webhooks`, que cette commande
@@ -168,11 +168,11 @@ plan pour …/demo
   `docker-compose.yml` et `config/production.toml` : `add` ne les écrit que sur un projet
   qui n'en avait aucun, si bien qu'un projet qui en portait déjà un le garde tel qu'il l'a
   trouvé. Un fragment posé de cette façon ne revendique jamais la paternité du fichier, et
-  le retrait ne peut pas savoir si cette installation l'a écrit ou seulement trouvé —
+  le retrait ne peut pas savoir si cette installation l'a écrit ou seulement trouvé :
   `mail` et `redis` insèrent tous deux leur propre service dans ce même compose, et le
   supprimer ici emporterait leur travail aussi.
-- **Les variables d'environnement.** `.env` est gitignoré — la seule écriture d'un retrait
-  qu'aucun `git checkout` ne défera jamais — la décision de retirer une ligne y appartient
+- **Les variables d'environnement.** `.env` est gitignoré (la seule écriture d'un retrait
+  qu'aucun `git checkout` ne défera jamais) la décision de retirer une ligne y appartient
   donc au développeur, jamais prise à sa place. `.env.example`, versionné, n'est pas touché
   non plus : il continue de documenter la variable pour qui lira le projet ensuite.
 - **Les dépendances qu'un autre fragment installé déclare encore.** Chaque autre
@@ -196,11 +196,11 @@ erreur : `graphql` n'est pas un fragment : api-keys, audit, auth, ci, cors, dock
 
 Vérifié avant même que le manifeste du projet ne soit lu : un nom qui n'a jamais été un
 fragment ne devient pas « déjà absent » pour avoir été tapé sur un projet qui ne l'a jamais
-installé — il reste refusé.
+installé : il reste refusé.
 
 ## Idempotence
 
-Retirer ce qui n'est pas installé n'est pas un échec — la même règle
+Retirer ce qui n'est pas installé n'est pas un échec : la même règle
 qu'[`add`](./add.md#lidempotence) suit, en miroir :
 
 {/* rbs:transcript cmd="rbs remove docker" setup="rbs new demo --yes --database-url postgres://rbs:secret@localhost:5432/demo && git add -A && git -c user.email=rbs@example.com -c user.name=rbs commit -q -m init" dans="demo" */}
@@ -215,7 +215,7 @@ qui se trouvent sur le disque.
 
 ## Un working tree sale
 
-`remove` édite `Cargo.toml`, donc — comme `add` — elle refuse de s'exécuter sur des
+`remove` édite `Cargo.toml`, donc (comme `add`) elle refuse de s'exécuter sur des
 modifications non commitées :
 
 {/* rbs:transcript cmd="rbs remove cors" setup="rbs new demo --yes --lang fr --database-url postgres://rbs:secret@localhost:5432/demo && git add -A && git -c user.email=rbs@example.com -c user.name=rbs commit -q -m init && rbs add cors && git add -A && git -c user.email=rbs@example.com -c user.name=rbs commit -q -m cors && rbs add ci" dans="demo" */}
@@ -256,9 +256,9 @@ erreur : src/modules/cors/config.rs — relancer avec --force pour les écraser
 
 C'est ce qui protège un fichier retouché à la main de disparaître sans trace : `remove`
 recalcule ce qu'`add` aurait écrit aujourd'hui et le compare à ce qui est réellement sur
-le disque, octet pour octet. Tout ce qui diverge — une ligne ajoutée, une valeur
-changée — marque ce seul fichier `!`, mais retient le plan tout entier : sans `--force`,
-rien n'est écrit du tout — ni `config.rs`, ni les deux suppressions, ni les cinq
+le disque, octet pour octet. Tout ce qui diverge (une ligne ajoutée, une valeur
+changée) marque ce seul fichier `!`, mais retient le plan tout entier : sans `--force`,
+rien n'est écrit du tout : ni `config.rs`, ni les deux suppressions, ni les cinq
 modifications autour. `--force` écrit le plan tout entier quand même, `config.rs`
 compris, le même plan affiché d'abord :
 
@@ -286,41 +286,41 @@ plan pour …/demo
 ```
 
 Les deux blocs ci-dessus sont capturés pour de vrai, sur un projet où `config.rs` a été
-retouché à la main après l'installation de `cors` — ce qui est commun avec le conflit
+retouché à la main après l'installation de `cors`, ce qui est commun avec le conflit
 propre à `add`, c'est l'absence de garde, pas le scénario dont il vient. Aucun ne porte de
 marqueur `{/* rbs:transcript */}` : ces deux blocs viennent d'un scénario que la capture
-automatique ne sait pas rejouer — une ligne ajoutée à un fichier que Git suit déjà.
+automatique ne sait pas rejouer : une ligne ajoutée à un fichier que Git suit déjà.
 
 Un conflit ne dit pas toujours qu'un fichier a été modifié. `remove` rend le fragment tel
 qu'il se rendrait *aujourd'hui*, et certains fragments ne se rendent pas de la même façon
 sur tous les projets : le compteur de `rate-limit` s'écrit contre Redis quand le projet
-porte `redis`, en mémoire sinon. Poser `rate-limit`, puis `redis` — rien n'oblige les deux
-à arriver ensemble, `rate-limit` n'exigeant aucune autre feature — fait diverger les
+porte `redis`, en mémoire sinon. Poser `rate-limit`, puis `redis` (rien n'oblige les deux
+à arriver ensemble, `rate-limit` n'exigeant aucune autre feature) fait diverger les
 fichiers de `rate-limit` d'un rendu neuf, et le retrait les marque `!` sans que personne y
 ait touché. `--force` est là aussi la réponse.
 
 ## Le compilateur est l'oracle
 
 `remove` ne cherche jamais dans le code du projet une référence à la feature qu'elle vient
-de retirer — un appel à `webhooks::emit`, un `mail::Service` encore porté par `AppState`,
+de retirer : un appel à `webhooks::emit`, un `mail::Service` encore porté par `AppState`,
 un `use` laissé pendant. Elle ne connaît que ce que le fragment lui-même déclarait : ses
 fichiers, ses lignes d'ancre, sa migration, ses dépendances. Tout ce que le développeur a
 écrit *contre* la feature lui est invisible, et c'est exactement à cela que sert
-`cargo build` — la ligne que tout retrait réussi affiche :
+`cargo build` : la ligne que tout retrait réussi affiche :
 
 {/* rbs:transcript cmd="rbs remove cors" setup="rbs new demo --yes --lang fr --database-url postgres://rbs:secret@localhost:5432/demo && git add -A && git -c user.email=rbs@example.com -c user.name=rbs commit -q -m init && rbs add cors && git add -A && git -c user.email=rbs@example.com -c user.name=rbs commit -q -m cors" dans="demo" extrait="oui" */}
 ```text
   lancez `cargo build` : le compilateur nomme ce qui référençait encore la feature
 ```
 
-Le compilateur nomme chaque référence restante, une erreur à la fois, avec exactitude —
+Le compilateur nomme chaque référence restante, une erreur à la fois, avec exactitude :
 `remove` ne porte aucune analyse statique qui n'en ferait qu'une partie.
 
 ## Lire un plan en JSON
 
 `remove` fait partie des commandes que [`--json` lit](../guides/agents.md#lire-un-plan-en-json)
 en un seul document plutôt qu'en texte coloré. `fichiers` porte un troisième compteur à
-côté des deux d'`add` — `supprimes`, pour ce qu'un retrait fait le plus souvent :
+côté des deux d'`add` : `supprimes`, pour ce qu'un retrait fait le plus souvent :
 
 {/* rbs:transcript cmd="rbs remove cors --dry-run --json" setup="rbs new demo --yes --database-url postgres://rbs:secret@localhost:5432/demo && git add -A && git -c user.email=rbs@example.com -c user.name=rbs commit -q -m init && rbs add cors && git add -A && git -c user.email=rbs@example.com -c user.name=rbs commit -q -m cors" dans="demo" extrait="oui" */}
 ```text
@@ -332,8 +332,8 @@ $ rbs remove cors --dry-run --json
   }
 ```
 
-Ce qu'un humain aurait encore besoin de voir — l'avertissement de migration, ce qui a été
-laissé en place — part sur la sortie d'erreur, exactement comme un avertissement qu'`add`
+Ce qu'un humain aurait encore besoin de voir (l'avertissement de migration, ce qui a été
+laissé en place) part sur la sortie d'erreur, exactement comme un avertissement qu'`add`
 imprime : le document JSON de la sortie standard ne porte que le plan.
 
 ## Échecs
@@ -346,10 +346,10 @@ $ rbs remove cors
 erreur : aucun projet rbs ici : `rbs remove` s'exécute dans un projet créé par `rbs new`
 ```
 
-Statut de sortie 2 : c'est l'appel qui a besoin d'être corrigé — voir
+Statut de sortie 2 : c'est l'appel qui a besoin d'être corrigé : voir
 [les codes de sortie](./doctor.md#codes-de-sortie).
 
 Un projet qui vient de subir un retrait se diagnostique sain :
 [`rbs doctor`](./doctor.md) lit le même manifeste que cette commande écrit, et l'inventaire
-d'`AGENTS.md` est rafraîchi dans le même plan — un retrait ne laisse jamais les deux se
+d'`AGENTS.md` est rafraîchi dans le même plan : un retrait ne laisse jamais les deux se
 contredire sur ce que le projet porte encore.

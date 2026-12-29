@@ -1,9 +1,9 @@
-# Application atomique — plan d'implémentation
+# Application atomique · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:test-driven-development.
 
 **Goal:** Qu'un plan s'applique en entier ou pas du tout, et que `rbs generate` cesse
-d'écrire par lui-même pour passer par lui — ce qui lui donne son `--dry-run`.
+d'écrire par lui-même pour passer par lui, ce qui lui donne son `--dry-run`.
 
 **Architecture:** Un module `plan::application`. Il écrit les fichiers que le plan a
 calculés, en mémorisant ce qu'ils étaient ; sur le premier échec, il défait ce qu'il a
@@ -29,16 +29,16 @@ l'application fait. La commande devient : rendre, planifier, afficher, appliquer
 ## File Structure
 
 - Create: `crates/rbs-cli/src/plan/application.rs`
-- Modify: `crates/rbs-cli/src/plan/mod.rs` — `mod application;`, `allow(dead_code)` retiré
-- Modify: `crates/rbs-cli/src/generate/commande.rs` — `monter` et `ecrire` supprimés
-- Modify: `crates/rbs-cli/src/cli.rs`, `crates/rbs-cli/src/main.rs` — `--dry-run`
+- Modify: `crates/rbs-cli/src/plan/mod.rs` : `mod application;`, `allow(dead_code)` retiré
+- Modify: `crates/rbs-cli/src/generate/commande.rs` : `monter` et `ecrire` supprimés
+- Modify: `crates/rbs-cli/src/cli.rs`, `crates/rbs-cli/src/main.rs` : `--dry-run`
 
 ---
 
 ### Task 1: Appliquer, ou ne rien laisser
 
 **Interfaces:**
-- `pub(crate) fn appliquer(plan: &Plan, force: bool) -> Result<Vec<String>, Erreur>` — les
+- `pub(crate) fn appliquer(plan: &Plan, force: bool) -> Result<Vec<String>, Erreur>` : les
   chemins réellement écrits.
 - Un fichier `DejaFait` n'est pas réécrit : l'application ne touche pas à ce qu'elle n'a
   pas à changer.
@@ -88,7 +88,7 @@ Run: `cargo test -p rbs-cli --bins application::` → Expected: FAIL.
 
 - [ ] **Step 2: Implémenter, puis vérifier**
 
-- [ ] **Step 3: Commit** — `feat(cli): applique un plan en entier, ou pas du tout`
+- [ ] **Step 3: Commit** : `feat(cli): applique un plan en entier, ou pas du tout`
 
 ---
 
@@ -121,14 +121,14 @@ Run: `cargo test -p rbs-cli` → Expected: PASS, même compte ou plus.
 Run: `cargo clippy --workspace --all-targets -- -D warnings` → Expected: propre. S'il
 reste du code mort, c'est une pièce du plan que la migration n'utilise pas : le dire.
 
-- [ ] **Step 4: Commit** — `refactor(cli): fait passer la génération par le plan`
+- [ ] **Step 4: Commit** : `refactor(cli): fait passer la génération par le plan`
 
 ---
 
 ### Task 3: `--dry-run`, et le critère d'E5
 
 **Files:**
-- Modify: `crates/rbs-cli/src/cli.rs` — `--dry-run` sur `generate crud` et `generate feature`
+- Modify: `crates/rbs-cli/src/cli.rs` : `--dry-run` sur `generate crud` et `generate feature`
 - Modify: `crates/rbs-cli/src/main.rs`
 
 - [ ] **Step 1: Écrire les tests qui échouent**
@@ -163,7 +163,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
 
-- [ ] **Step 5: Commit** — `feat(cli): ajoute --dry-run à la génération`
+- [ ] **Step 5: Commit** : `feat(cli): ajoute --dry-run à la génération`
 
 ## Après le plan
 

@@ -9,8 +9,8 @@ Portée : jalon v1.2. Huit lots, `R0` à `R8`, ordonnés par dépendance réelle
 rbs ne sait pas déclarer qu'une entité en référence une autre. Le constat tient en
 quatre points, tous vérifiés dans le dépôt du 2026-08-29 :
 
-- `generate/fields.rs` connaît **sept types** — `string`, `int`, `float`, `bool`,
-  `uuid`, `datetime`, `text` — et trois modificateurs, `unique`, `optional`, `index`.
+- `generate/fields.rs` connaît **sept types** (`string`, `int`, `float`, `bool`,
+  `uuid`, `datetime`, `text`) et trois modificateurs, `unique`, `optional`, `index`.
   Aucun ne désigne une autre entité.
 - `templates/feature/model.rs.jinja` émet `pub enum Relation {}`, **vide, toujours**.
   Les cinq modèles d'`examples/` le confirment sans exception.
@@ -23,8 +23,8 @@ multi-tenancy, les WebSockets, gRPC, l'administration générée et les paiement
 relations n'y figurent pas, et ne figurent dans aucun jalon non plus : c'est un trou.
 
 Un générateur de CRUD qui ne sait pas produire une clé étrangère laisse son utilisateur
-écrire à la main la partie exacte que SeaORM rend la plus verbeuse — la variante de
-`Relation`, l'`impl Related`, la contrainte de migration et son index — c'est-à-dire
+écrire à la main la partie exacte que SeaORM rend la plus verbeuse (la variante de
+`Relation`, l'`impl Related`, la contrainte de migration et son index) c'est-à-dire
 qu'il l'abandonne là où il devait servir.
 
 ## 2. Ce que la conception fige
@@ -57,7 +57,7 @@ rbs g crud posts \
   --many-to-many tags
 ```
 
-Le nom déclaré est celui de la **relation** — `author` — et la colonne en est dérivée,
+Le nom déclaré est celui de la **relation** (`author`) et la colonne en est dérivée,
 `author_id`. Cette dérivation est ce qui permet à la variante SeaORM, à la clé étrangère
 et au champ du DTO de porter des noms cohérents sans que l'utilisateur les répète.
 
@@ -68,7 +68,7 @@ projet. Les segments suivants sont des modificateurs, mots nus comme aujourd'hui
 |---|---|
 | `optional` | colonne `NULL`, `Option<Uuid>` en Rust |
 | `cascade` | `ON DELETE CASCADE` |
-| `nullify` | `ON DELETE SET NULL` — exige `optional` |
+| `nullify` | `ON DELETE SET NULL` : exige `optional` |
 | `unique` | contrainte d'unicité, donc **un-à-un** |
 
 Le un-à-un ne coûte donc aucune grammaire supplémentaire : il est un `belongs_to` dont
@@ -80,7 +80,7 @@ la table cible parcourt la table portante en entier pour vérifier la contrainte
 
 ### 3.2 Les six refus
 
-Collectés en une passe, comme les fautes de champ le sont déjà — l'utilisateur corrige
+Collectés en une passe, comme les fautes de champ le sont déjà : l'utilisateur corrige
 sa ligne d'un coup.
 
 | Écrit | Refus |
@@ -102,12 +102,12 @@ qu'on la demande. Une relation déclarée deux fois, une fois par bout, serait u
 occasion de les faire diverger.
 
 `--has-many` subsiste pour le seul cas qu'il sert réellement : une entité enfant qui
-existe **déjà** avec sa clé, dont le parent n'a jamais reçu sa variante — un projet
+existe **déjà** avec sa clé, dont le parent n'a jamais reçu sa variante : un projet
 engendré avant ce jalon, ou un modèle écrit à la main. C'est un chemin de réparation.
 
 Il se valide comme le reste : le scan doit trouver dans l'entité nommée une colonne qui
 référence la nôtre. `--has-many comments` sur un `comments` sans `post_id` est refusé en
-le disant — sans quoi le CLI écrirait une variante que SeaORM rejetterait quarante
+le disant, sans quoi le CLI écrirait une variante que SeaORM rejetterait quarante
 secondes plus tard.
 
 ## 4. L'inventaire des entités
@@ -119,7 +119,7 @@ dépend, et il lui faut deux faits par entité : la **table**, pour la contraint
 
 Nouveau module `generate/entities.rs`. Il parcourt `<root>/src/*/model.rs` et retient,
 pour chaque `#[sea_orm(table_name = "…")]` rencontré, la table, le chemin de module et
-le fichier porteur — ce dernier parce que c'est là que s'écrira la variante inverse.
+le fichier porteur : ce dernier parce que c'est là que s'écrira la variante inverse.
 
 **Les modules imbriqués sont suivis, et ce n'est pas un cas d'école.** Dans un projet
 avec `auth`, la table `users` n'est pas dans `src/users/model.rs` : elle est dans
@@ -128,12 +128,12 @@ est la cible la plus probable de toutes. Un scan qui ne lirait que les répertoi
 déclarerait introuvable.
 
 L'entité en cours de génération rejoint l'inventaire **avant** validation :
-`parent:references:posts` sur `posts` — un arbre — doit passer.
+`parent:references:posts` sur `posts` (un arbre) doit passer.
 
 Le scan est textuel, non un parseur Rust. Un modèle lourdement réécrit le fera échouer
 en **refusant**, jamais en écrivant faux. C'est le sens du choix : la source de vérité
 est le code qui existe, non un inventaire tenu dans le manifeste qui serait aveugle à
-tout ce qui précède ce jalon — et qu'il aurait fallu amorcer par ce même scan.
+tout ce qui précède ce jalon, et qu'il aurait fallu amorcer par ce même scan.
 
 ## 5. Le niveau schéma
 
@@ -168,7 +168,7 @@ laisser deux relations homonymes dans une même énumération.
 
 Sur un projet **antérieur à ce jalon**, les ancres sont absentes du modèle cible. Le
 CLI applique la règle du dépôt sans la contourner : il n'écrit rien dans ce fichier,
-achève tout le reste, et affiche le bloc à coller. `rbs upgrade` ne posera pas l'ancre —
+achève tout le reste, et affiche le bloc à coller. `rbs upgrade` ne posera pas l'ancre :
 il n'écrit que dans `Cargo.toml`, délibérément.
 
 ### 5.2 La migration
@@ -191,15 +191,15 @@ pub async fn load_authors(db: &DatabaseConnection, posts: &[Model])
 ```
 
 Le nom est dérivé de la relation, non de la cible : `author` donne `load_author`,
-`tags` donne `load_tags`. Deux relations vers la même table — `author` et `reviewer`
-vers `users` — gardent ainsi deux fonctions distinctes.
+`tags` donne `load_tags`. Deux relations vers la même table (`author` et `reviewer`
+vers `users`) gardent ainsi deux fonctions distinctes.
 
 C'est la décision structurante de cette section. `find_also_related` ne porte qu'**une**
-relation par requête : générer les combinaisons — `list_with_author`,
-`list_with_tags`, `list_with_author_and_tags`… — explose en 2ⁿ avec le nombre de
+relation par requête : générer les combinaisons (`list_with_author`,
+`list_with_tags`, `list_with_author_and_tags`…) explose en 2ⁿ avec le nombre de
 relations. Le chargement par lots donne **une fonction par relation**, sans N+1, et
 traite le un-à-plusieurs, le plusieurs-à-un et le plusieurs-à-plusieurs de la même
-manière — là où la jointure ne sait pas faire le dernier.
+manière : là où la jointure ne sait pas faire le dernier.
 
 ### 6.2 La projection, et ce qu'elle n'expose pas
 
@@ -225,7 +225,7 @@ La projection est bâtie depuis les champs que le scan a lus sur le modèle cibl
 exposerait `password_hash` au premier essai.
 
 C'est une heuristique, et elle est traitée comme telle : elle est doublée par deux
-garde-fous — `include` n'est jamais implicite, et la struct est posée dans le fichier de
+garde-fous : `include` n'est jamais implicite, et la struct est posée dans le fichier de
 l'utilisateur, à trois lignes de son regard. La documentation le dit explicitement
 plutôt que de laisser croire à une garantie.
 
@@ -240,14 +240,14 @@ la réponse, de « demandé et vide », qui rend `[]`.
 
 `author_id: Uuid` entre dans `CreatePost` et `UpdatePost` comme n'importe quelle
 colonne. Une valeur qui ne référence rien fait échouer la contrainte, que le service
-traduit en `409` avec le nom de la relation en cause — la même traduction qui sert au
+traduit en `409` avec le nom de la relation en cause : la même traduction qui sert au
 `DELETE` restreint du parent.
 
 ## 7. Le plusieurs-à-plusieurs
 
 `--many-to-many tags` sur `posts` engendre trois choses.
 
-**Une migration de jonction**, séparée de celle de `posts` — elle doit pouvoir être
+**Une migration de jonction**, séparée de celle de `posts` : elle doit pouvoir être
 créée plus tard, quand `tags` existe. Table `posts_tags`, colonnes `post_id` et
 `tag_id`, clé primaire composite, les deux clés étrangères en `ON DELETE CASCADE`. La
 cascade est ici le bon défaut et ne contredit pas le §2 : supprimer un post efface ses
@@ -319,7 +319,7 @@ scénario portant les trois formes de relation d'un bout à l'autre.
 
 **L'exemple.** `examples/blog-auth` est étendu plutôt qu'un nouveau créé : c'est le seul
 dont le domaine soit réellement relationnel, il est déjà compilé en CI, et surtout il
-porte le cas difficile — `posts.author → users` doit se résoudre vers
+porte le cas difficile : `posts.author → users` doit se résoudre vers
 `crate::auth::model::user::Entity`, dans un module imbriqué. Il reçoit les trois formes :
 la clé vers `users`, un `comments` en un-à-plusieurs, un `tags` en
 plusieurs-à-plusieurs.
@@ -329,16 +329,16 @@ et un projet engendré ne compile aujourd'hui qu'avec `--core-path`.
 
 **La documentation**, anglais et français dans le même commit :
 
-- la page de `rbs generate crud` — le huitième type, les deux flags, les six refus ;
-- une page de concept **Relations** — les trois formes, `?include=`, la liste
+- la page de `rbs generate crud` : le huitième type, les deux flags, les six refus ;
+- une page de concept **Relations** : les trois formes, `?include=`, la liste
   d'exclusion et pourquoi elle n'est qu'une heuristique, les routes d'attachement ;
-- la page d'architecture — la règle de dépendance unidirectionnelle face à une relation
+- la page d'architecture : la règle de dépendance unidirectionnelle face à une relation
   croisée ;
 - la page de compatibilité et le `CHANGELOG`.
 
 Deux contraintes du site s'appliquent : les blocs de terminal sont **capturés**, jamais
 écrits à la main, et l'instrument de parité ne voit ni les tableaux ni les dernières
-lignes — les tableaux de refus devront être relus à l'œil, des deux côtés.
+lignes : les tableaux de refus devront être relus à l'œil, des deux côtés.
 
 ## 11. Hors périmètre
 
@@ -347,7 +347,7 @@ lignes — les tableaux de refus devront être relus à l'œil, des deux côtés
   patron d'ORM dynamique, non de SeaORM.
 - **La suppression en cascade applicative.** La cascade se déclare en base, où elle est
   atomique, jamais dans le service.
-- **Le tri et le filtre sur une relation** — `?sort=author.name`. C'est une grammaire de
+- **Le tri et le filtre sur une relation** : `?sort=author.name`. C'est une grammaire de
   requête, un sujet à part entière.
 - **La lecture d'une base existante** pour en déduire les relations. Le §3.5 de la spec
   d'origine renvoie déjà ce cas à un passe-plat vers `sea-orm-cli`.

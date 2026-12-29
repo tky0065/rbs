@@ -61,11 +61,11 @@ les commandes qui manquent et disparaît dès que le build existe.
 _Avoid_: page 404, fallback, page d'erreur, placeholder
 
 **Shell d'administration** :
-Ce que dépose le fragment `frontend-admin` : la coquille authentifiée — rail, garde de
-route, écrans de compte et de santé — dans laquelle viennent se monter les **écrans
+Ce que dépose le fragment `frontend-admin` : la coquille authentifiée (rail, garde de
+route, écrans de compte et de santé) dans laquelle viennent se monter les **écrans
 engendrés**. Le shell est posé une fois ; les écrans arrivent ensuite, entité par entité.
 Il porte aussi ses **pages publiques** : tout ce qu'un visiteur doit atteindre sans jeton
-pour obtenir le sien — connexion, inscription, réinitialisation, vérification. Une garde
+pour obtenir le sien : connexion, inscription, réinitialisation, vérification. Une garde
 sans page de connexion serait incomplète ; c'est le shell, et non le **socle**, qui répond
 de ce parcours.
 _Avoid_: back-office, dashboard, admin panel
@@ -73,18 +73,18 @@ _Avoid_: back-office, dashboard, admin panel
 **Écran engendré** :
 Ce que `rbs generate crud` émet pour une table quand `frontend-admin` est posé : liste
 filtrée, formulaire, détail, montés dans le rail et la table de routage par deux ancres.
-Il appartient à son auteur dès qu'il est écrit — c'est ce qui le distingue d'un moteur
+Il appartient à son auteur dès qu'il est écrit : c'est ce qui le distingue d'un moteur
 générique, toujours hors périmètre. Voir ADR-0003, qui abroge ADR-0001.
 _Avoid_: écran automatique, scaffold, interface générique
 
 **Écran patron** :
-La template unique dont sortent tous les écrans d'administration — celui que le fragment
+La template unique dont sortent tous les écrans d'administration : celui que le fragment
 pose pour son entité de démonstration comme ceux qu'engendre la commande. Une seule forme,
 deux producteurs : ce qu'on voit à l'installation est ce qu'on obtiendra ensuite.
 _Avoid_: écran d'exemple, template d'écran, page générique
 
 **Bandes de listing** :
-Le monde visuel du frontend engendré — papier en continu, marge perforée, encre de ruban
+Le monde visuel du frontend engendré : papier en continu, marge perforée, encre de ruban
 d'impact. Voir ADR-0002.
 _Avoid_: thème, skin, charte
 
@@ -97,14 +97,14 @@ _Avoid_: section, bloc, row, stripe
 
 **Contrat** :
 Le document OpenAPI qu'imprime le binaire `openapi` du projet. Il est la seule source du
-**client engendré** et de ce qu'affiche `rbs routes` — obtenu en compilant le projet, jamais
+**client engendré** et de ce qu'affiche `rbs routes` : obtenu en compilant le projet, jamais
 en relisant ses sources.
 _Avoid_: schéma, spec, swagger, document
 
 **Client engendré** :
 Le fichier TypeScript que `rbs generate client` rend depuis le **contrat** : une méthode
-par opération, un type par composant. Deux commandes le produisent — `generate client`
-directement, `generate crud` à sa suite — mais d'une seule source, faute de quoi les deux
+par opération, un type par composant. Deux commandes le produisent (`generate client`
+directement, `generate crud` à sa suite) mais d'une seule source, faute de quoi les deux
 **dérivent**. Voir ADR-0004.
 _Avoid_: SDK, wrapper, bindings, api client
 

@@ -7,7 +7,7 @@
 Les guides `webhooks`, `scheduler` et `audit` sont écrits à la main : aucun bloc
 `file=… region=…` (14/10/12 fences manuelles, contre 13 extraits pour `auth.md`). Aucun
 exemple ne porte ces trois fragments, ni `cors`, `docker`, `ci` : leur code n'est compilé
-par aucune CI du dépôt, et la documentation en cite des lignes que rien ne vérifie — ce que
+par aucune CI du dépôt, et la documentation en cite des lignes que rien ne vérifie, ce que
 `CLAUDE.md` interdit (« aucune ligne écrite à la main »).
 
 ## Décision (validée le 2026-09-13)

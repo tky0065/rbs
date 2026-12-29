@@ -1,10 +1,10 @@
-# Les références dans les écrans d'administration — plan d'implémentation
+# Les références dans les écrans d'administration · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal :** dans les écrans que `rbs generate crud` émet, une référence se choisit dans un sélecteur à recherche et se lit par un libellé, au lieu d'un UUID ; `auth` expose les comptes par `POST /users/filter`, réservé aux admins.
 
-**Architecture :** `rbs-core` gagne `in` sur `Comparison<T>`, que le `filter.rs` engendré applique — une page résout ses libellés en un appel. Le CLI calcule, au plan, une fiche par référence (méthode de filtre de la cible, colonne libellé devinée ou forcée par `label=`) et la passe à l'écran. Le patron rend un sélecteur (`ChoixReference.vue`) et une résolution (`libelles.ts`), deux fichiers génériques déposés par `frontend-admin`, et par `generate crud` s'ils manquent.
+**Architecture :** `rbs-core` gagne `in` sur `Comparison<T>`, que le `filter.rs` engendré applique : une page résout ses libellés en un appel. Le CLI calcule, au plan, une fiche par référence (méthode de filtre de la cible, colonne libellé devinée ou forcée par `label=`) et la passe à l'écran. Le patron rend un sélecteur (`ChoixReference.vue`) et une résolution (`libelles.ts`), deux fichiers génériques déposés par `frontend-admin`, et par `generate crud` s'ils manquent.
 
 **Tech Stack :** Rust (serde, utoipa, SeaORM, axum), minijinja, Vue 3 + TypeScript, `assert_cmd`, Docusaurus.
 
@@ -26,11 +26,11 @@
 
 ## Review Focus
 
-1. **Un filtre `in` sur un serveur qui ne le connaît pas** — un opérateur inconnu est ignoré en silence ; la résolution doit alors rendre des libellés *manquants* (identifiant raccourci), jamais un libellé faux. Épinglé en tâche 6 par le test `resoudre_ne_garde_que_les_identifiants_demandes` (le rendu du `libelles.ts` filtre les réponses sur les identifiants demandés).
-2. **Un compte `user` qui ouvre un écran portant une référence vers `users`** — 403 sur la résolution et sur la recherche ; la table s'affiche, le sélecteur dit « réservé aux administrateurs ». Épinglé en tâche 6 par le rendu testé du composant (branche `refuse`) et en tâche 7 par `a_user_listing_accounts_gets_403`.
-3. **Une référence facultative remise à vide** — le sélecteur doit pouvoir envoyer `null`. Épinglé en tâche 6 par `an_optional_reference_offers_to_clear_it` et, en compilation réelle, par la colonne `auteur:references:users:optional` de la tâche 8.
-4. **Une auto-référence** (`parent:references:categories` dans `categories`) — la cible n'est pas encore sur le disque ; la fiche doit se construire depuis les champs de la feature en cours. Épinglé en tâche 5 par `a_self_reference_takes_its_label_from_the_feature_being_generated`.
-5. **Un `label=` mal orthographié sur un projet sans frontend** — refusé quand même. Épinglé en tâche 5 par `an_unknown_label_is_refused_even_without_the_admin_shell`.
+1. **Un filtre `in` sur un serveur qui ne le connaît pas** : un opérateur inconnu est ignoré en silence ; la résolution doit alors rendre des libellés *manquants* (identifiant raccourci), jamais un libellé faux. Épinglé en tâche 6 par le test `resoudre_ne_garde_que_les_identifiants_demandes` (le rendu du `libelles.ts` filtre les réponses sur les identifiants demandés).
+2. **Un compte `user` qui ouvre un écran portant une référence vers `users`** : 403 sur la résolution et sur la recherche ; la table s'affiche, le sélecteur dit « réservé aux administrateurs ». Épinglé en tâche 6 par le rendu testé du composant (branche `refuse`) et en tâche 7 par `a_user_listing_accounts_gets_403`.
+3. **Une référence facultative remise à vide** : le sélecteur doit pouvoir envoyer `null`. Épinglé en tâche 6 par `an_optional_reference_offers_to_clear_it` et, en compilation réelle, par la colonne `auteur:references:users:optional` de la tâche 8.
+4. **Une auto-référence** (`parent:references:categories` dans `categories`) : la cible n'est pas encore sur le disque ; la fiche doit se construire depuis les champs de la feature en cours. Épinglé en tâche 5 par `a_self_reference_takes_its_label_from_the_feature_being_generated`.
+5. **Un `label=` mal orthographié sur un projet sans frontend** : refusé quand même. Épinglé en tâche 5 par `an_unknown_label_is_refused_even_without_the_admin_shell`.
 
 ---
 
@@ -62,7 +62,7 @@
 **Interfaces :**
 - Produces : `Comparison<T>::r#in: Option<Vec<T>>` ; JSON `{ "in": [...] }` accepté sur toute colonne comparable ; propriété `in` dans chaque `*ComparisonOperators`.
 
-- [ ] **Step 1 : tests rouges** — dans `mod.rs`, module `tests`, après `an_object_names_its_operators` :
+- [ ] **Step 1 : tests rouges** : dans `mod.rs`, module `tests`, après `an_object_names_its_operators` :
 
 ```rust
     /// `in` vaut sur une colonne comparable comme sur une énumération : c'est ce qui laisse
@@ -107,7 +107,7 @@ Dans `schema.rs`, test `the_second_form_names_the_operators` : ajouter `"in"` au
 ```
 
 Run : `cargo test -p rbs-core --all-features filter:: 2>&1 | tail -15`
-Expected : FAIL de compilation (`no field r#in on type Comparison<i32>`) — c'est le rouge.
+Expected : FAIL de compilation (`no field r#in on type Comparison<i32>`) : c'est le rouge.
 
 - [ ] **Step 2 : implémentation**
 
@@ -174,7 +174,7 @@ EOF
 - Consumes : `Comparison<T>::r#in` (tâche 1).
 - Produces : `POST /<table>/filter { "id": { "in": [...] } }` filtre réellement.
 
-- [ ] **Step 1 : test rouge** — repérer le test qui rend `filter.rs` (`grep -rn "filter.rs" crates/rbs-cli/src/generate/*.rs | grep -i test`) ; y ajouter :
+- [ ] **Step 1 : test rouge** : repérer le test qui rend `filter.rs` (`grep -rn "filter.rs" crates/rbs-cli/src/generate/*.rs | grep -i test`) ; y ajouter :
 
 ```rust
     /// `in` est lu par le noyau : un `compare()` qui l'ignorerait rendrait la table entière
@@ -195,7 +195,7 @@ EOF
 Run : `cargo test -p rbs-cli --lib the_generated_compare_applies_in`
 Expected : FAIL.
 
-- [ ] **Step 2 : implémentation** — dans `filter.rs.jinja`, fonction `compare`, après la ligne `lte` :
+- [ ] **Step 2 : implémentation** : dans `filter.rs.jinja`, fonction `compare`, après la ligne `lte` :
 
 ```
         .add_option(compare.r#in.clone().map(|valeurs| colonne.is_in(valeurs)))
@@ -203,7 +203,7 @@ Expected : FAIL.
 
 Run : le test → PASS ; `cargo test -p rbs-cli --lib generate:: 2>&1 | grep "test result"` → vert (le test de rustfmt sur les rendus y compris).
 
-- [ ] **Step 3 : les exemples suivent** — chaque `filter.rs` d'exemple est engendré sans retouche : y ajouter la même ligne au même endroit.
+- [ ] **Step 3 : les exemples suivent** : chaque `filter.rs` d'exemple est engendré sans retouche : y ajouter la même ligne au même endroit.
 
 ```bash
 for f in $(grep -rl "fn compare<T: Into<Value> + Clone>" examples --include=filter.rs); do
@@ -215,7 +215,7 @@ git diff --stat examples
 Run : `cargo test -p rbs-cli --test integration_examples --no-fail-fast > $SCRATCH/t2.log 2>&1; grep "test result\|FAILED" $SCRATCH/t2.log`
 Expected : vert (26/26). Puis, pour un exemple : `cd examples/help-desk && cargo check -q` → vert.
 
-- [ ] **Step 4 : commit** — `feat(generate): applique l'opérateur in dans le filtre engendré`, corps : pourquoi, et `Vérifications :` (test rouge→vert, `--lib`, `integration_examples`, `cargo check` d'un exemple).
+- [ ] **Step 4 : commit** : `feat(generate): applique l'opérateur in dans le filtre engendré`, corps : pourquoi, et `Vérifications :` (test rouge→vert, `--lib`, `integration_examples`, `cargo check` d'un exemple).
 
 ---
 
@@ -229,7 +229,7 @@ Expected : vert (26/26). Puis, pour un exemple : `cd examples/help-desk && cargo
 - Consumes : `crate::upgrade::nombres(&str) -> Option<[u64; 3]>` ; `metadonnees.version` (la version rbs du projet).
 - Produces : `Error::NoyauAnterieur { projet: String }`, code `noyau_anterieur`.
 
-- [ ] **Step 1 : tests rouges** — dans les tests de `command.rs` :
+- [ ] **Step 1 : tests rouges** : dans les tests de `command.rs` :
 
 ```rust
     /// Un `filter.rs` d'aujourd'hui lit `in`, que le noyau n'a qu'à partir de 1.10.0 : le
@@ -256,7 +256,7 @@ Expected : vert (26/26). Puis, pour un exemple : `cd examples/help-desk && cargo
 
 Run : `cargo test -p rbs-cli --lib noyau_anterieur` → FAIL (fonction absente).
 
-- [ ] **Step 2 : implémentation** — dans `command.rs` :
+- [ ] **Step 2 : implémentation** : dans `command.rs` :
 
 ```rust
 /// La version de `rbs-core` qui apporte `in` sur les colonnes comparables.
@@ -304,7 +304,7 @@ Dans `code()` : `Error::NoyauAnterieur { .. } => "noyau_anterieur",` ; dans `rem
 
 Run : les trois tests → PASS ; `cargo test -p rbs-cli --lib 2>&1 | grep "test result"` → vert (vérifier que `crate::upgrade::nombres` est bien `pub(crate)` : il l'est, `upgrade.rs:269`).
 
-- [ ] **Step 3 : la note** — `crates/rbs-cli/notes/1.10.0.md` :
+- [ ] **Step 3 : la note** : `crates/rbs-cli/notes/1.10.0.md` :
 
 ```markdown
 # rbs 1.10.0
@@ -325,7 +325,7 @@ Le filtre qu'il engendre lit `in`. Sur un projet antérieur, la commande refuse 
 renvoie à `rbs upgrade`, qui aligne la version de `rbs-core`.
 ```
 
-- [ ] **Step 4 : commit** — `feat(generate): refuse d'engendrer sur un noyau antérieur à l'opérateur in`, avec `Vérifications :`.
+- [ ] **Step 4 : commit** : `feat(generate): refuse d'engendrer sur un noyau antérieur à l'opérateur in`, avec `Vérifications :`.
 
 ---
 
@@ -338,7 +338,7 @@ renvoie à `rbs upgrade`, qui aligne la version de `rbs-core`.
 **Interfaces :**
 - Produces : `Reference { target, on_delete, label: Option<String> }` ; `ErrorKind::InvalidLabel` ; `label` refusé hors référence par `ErrorKind::UnknownModifier`.
 
-- [ ] **Step 1 : tests rouges** — dans les tests de `fields.rs` :
+- [ ] **Step 1 : tests rouges** : dans les tests de `fields.rs` :
 
 ```rust
     #[test]
@@ -390,7 +390,7 @@ Run : `cargo test -p rbs-cli --lib generate::fields` → FAIL (compilation : cha
     pub label: Option<String>,
 ```
 
-(Toute construction de `Reference { .. }` dans le crate reçoit `label: None` — `grep -rn "Reference {" crates/rbs-cli/src`.)
+(Toute construction de `Reference { .. }` dans le crate reçoit `label: None` : `grep -rn "Reference {" crates/rbs-cli/src`.)
 
 Dans la boucle des modificateurs, juste après le bloc `max=` :
 
@@ -421,7 +421,7 @@ Dans `error.rs` : variante `InvalidLabel,` ; message `Self::InvalidLabel => "« 
 
 Run : tests → PASS ; `cargo test -p rbs-cli --lib 2>&1 | grep "test result"` → vert (le test `an_unknown_modifier_lists_the_allowed_ones` suit la nouvelle liste).
 
-- [ ] **Step 3 : commit** — `feat(generate): accepte label=<colonne> sur une référence`.
+- [ ] **Step 3 : commit** : `feat(generate): accepte label=<colonne> sur une référence`.
 
 ---
 
@@ -458,7 +458,7 @@ pub(crate) fn verifier_les_labels(root: &Path, feature: &Feature, entities: &[En
 pub(crate) fn fiches(root: &Path, feature: &Feature, entities: &[Entity]) -> (Vec<Issue>, Vec<Repli>);
 ```
 
-- [ ] **Step 1 : tests rouges** — créer `reference.rs` avec son module de tests :
+- [ ] **Step 1 : tests rouges** : créer `reference.rs` avec son module de tests :
 
 ```rust
 #[cfg(test)]
@@ -631,11 +631,11 @@ impl fmt::Display for LabelInconnu {
 }
 ```
 
-`fiches` : pour chaque champ référence, dans l'ordre des champs —
+`fiches` : pour chaque champ référence, dans l'ordre des champs :
 - route : auto-référence → vraie ; sinon `a_une_route_de_filtre(root, cible)`. Fausse → `Issue::Texte`, et un `Repli { cause: Cause::SansRouteDeFiltre, .. }`.
 - libellé : `label` s'il est donné, sinon la première colonne textuelle. Aucune → la fiche reste un `Issue::Selecteur` avec `libelle: None` (le sélecteur montre des identifiants raccourcis), et un `Repli { cause: Cause::SansColonneTextuelle, .. }` l'annonce.
 - `methode` : `crate::client::ts::nom_de_methode(&format!("{cible}_filter"))`.
-- `entete` : `humanise(field.relation_name())` — rendre `humanise` de `ecran.rs` `pub(crate)`.
+- `entete` : `humanise(field.relation_name())` : rendre `humanise` de `ecran.rs` `pub(crate)`.
 
 - [ ] **Step 3 : le branchement dans `command.rs`**
 
@@ -649,7 +649,7 @@ Après `relations::ensure_migrations_exist(...)` :
 
 (`feature_provisoire` : si la `Feature` n'est pas encore construite à cet endroit, placer l'appel juste après la construction de `feature`, avant `render`.) Variante `Error::LabelInconnu(reference::LabelInconnu)` avec `#[error("{0}")]`, code `label_inconnu`.
 
-Là où `ecran` est construit : calculer `let (issues, replis) = reference::fiches(&root, &feature, &entities);` seulement si l'écran est émis, passer `issues` à l'écran (tâche 6), et poser dans `Planned` un champ `replis_de_reference: Vec<String>` — une phrase par repli :
+Là où `ecran` est construit : calculer `let (issues, replis) = reference::fiches(&root, &feature, &entities);` seulement si l'écran est émis, passer `issues` à l'écran (tâche 6), et poser dans `Planned` un champ `replis_de_reference: Vec<String>` : une phrase par repli :
 - `SansRouteDeFiltre` vers `users` → `la référence « auteur » reste une saisie d'identifiant : « users » n'expose pas POST /users/filter — voir « Lister les comptes » dans le guide auth`
 - `SansRouteDeFiltre` vers une autre cible → `la référence « … » reste une saisie d'identifiant : « {cible} » n'expose pas de route de filtre`
 - `SansColonneTextuelle` → `la référence « … » s'affichera par son identifiant raccourci : « {cible} » n'a pas de colonne textuelle — label=<colonne> en choisit une`
@@ -658,11 +658,11 @@ Dans `lib.rs`, après le bloc `required_reference` : `for repli in &planned.repl
 
 Run : `cargo test -p rbs-cli --lib 2>&1 | grep "test result"` → vert, les deux tests neufs de `command.rs` compris.
 
-- [ ] **Step 4 : commit** — `feat(generate): établit la fiche de chaque référence de l'écran`.
+- [ ] **Step 4 : commit** : `feat(generate): établit la fiche de chaque référence de l'écran`.
 
 ---
 
-### Task 6 : l'écran — sélecteur, libellés, fichiers génériques
+### Task 6 : l'écran · sélecteur, libellés, fichiers génériques
 
 **Files :**
 - Modify : `crates/rbs-cli/src/ecran.rs`
@@ -675,7 +675,7 @@ Run : `cargo test -p rbs-cli --lib 2>&1 | grep "test result"` → vert, les deux
 - Consumes : `reference::Issue`, `reference::Fiche` (tâche 5).
 - Produces : `Ecran::avec_references(self, issues: &[Issue]) -> Self` ; `Ecran.references: Vec<ReferenceEcran { cle, methode, libelle: Option<String>, optionnel }>` ; rendu `'reference'` ; composant `'reference'` ; `ecran::GENERIQUES: [(&str, &str); 2]` (destination, template).
 
-- [ ] **Step 1 : tests rouges** — dans les tests d'`ecran.rs` :
+- [ ] **Step 1 : tests rouges** : dans les tests d'`ecran.rs` :
 
 ```rust
     fn avec_ticket() -> Ecran {
@@ -760,7 +760,7 @@ Run : `cargo test -p rbs-cli --lib 2>&1 | grep "test result"` → vert, les deux
     }
 ```
 
-(Si `examples/admin-console/.../Demonstration.vue` porte des marqueurs de région, comparer après `normalize` comme le fait `integration_examples`, ou comparer au rendu de `main` capturé avant la tâche : `git show HEAD:crates/...` n'aide pas ; le plus simple est de figer le rendu actuel dans `$SCRATCH/demonstration.vue` **avant** toute modification du patron, et de comparer au fichier par `include_str!` d'un chemin de test — noter le choix au journal.)
+(Si `examples/admin-console/.../Demonstration.vue` porte des marqueurs de région, comparer après `normalize` comme le fait `integration_examples`, ou comparer au rendu de `main` capturé avant la tâche : `git show HEAD:crates/...` n'aide pas ; le plus simple est de figer le rendu actuel dans `$SCRATCH/demonstration.vue` **avant** toute modification du patron, et de comparer au fichier par `include_str!` d'un chemin de test : noter le choix au journal.)
 
 Run : `cargo test -p rbs-cli --lib ecran::` → FAIL (compilation : `avec_references` absent).
 
@@ -820,7 +820,7 @@ pub(crate) struct ReferenceEcran {
     }
 ```
 
-`Champ.controle` reste `texte` : `corps()` et `saisie()` n'ont rien à changer. `composants()` ne retient pas `reference` (la template l'importe elle-même sous `{% if ecran.references %}`), mais un champ `reference` compte pour `label` — déjà vrai (`!champs.is_empty()`). Le champ `input` n'est plus exigé par un champ `reference` : la condition `champ.composant == "input"` l'exclut déjà.
+`Champ.controle` reste `texte` : `corps()` et `saisie()` n'ont rien à changer. `composants()` ne retient pas `reference` (la template l'importe elle-même sous `{% if ecran.references %}`), mais un champ `reference` compte pour `label` : déjà vrai (`!champs.is_empty()`). Le champ `input` n'est plus exigé par un champ `reference` : la condition `champ.composant == "input"` l'exclut déjà.
 
 - [ ] **Step 3 : les deux fichiers génériques**
 
@@ -1083,7 +1083,7 @@ pub(crate) const GENERIQUES: [(&str, &str); 2] = [
 
 Dans `command.rs`, quand l'écran porte au moins une référence : pour chaque `(destination, template)` de `GENERIQUES` dont `root.join(destination)` n'existe pas, rendre `template` avec `context! { lang => Lang::of_project(&root).name() }` et `builder.create(destination, &rendu)?`. Test dans `command.rs` : `a_crud_with_a_reference_lays_the_generic_files_when_they_are_missing` (projet portant `frontend-admin` : les supprimer, lancer un crud à référence, les trouver au plan en `créé`) et `…_leaves_them_alone_when_present` (le plan ne les nomme pas).
 
-- [ ] **Step 4 : le patron** — sous `{% if ecran.references %}` seulement, pour que la démonstration ne bouge pas :
+- [ ] **Step 4 : le patron** : sous `{% if ecran.references %}` seulement, pour que la démonstration ne bouge pas :
 
 1. Imports, après ceux de `@/api` :
 
@@ -1162,11 +1162,11 @@ function lisible(cle: keyof Ligne, valeur: string | number | boolean | null, ren
             />
 ```
 
-`afficher` garde sa signature ; sous références, `rendu` est toujours lu (le paramètre `_rendu` du cas sans horodatage doit rester `rendu` si `ecran.references` — adapter la condition : `{% if horodate or ecran.references %}rendu{% else %}_rendu{% endif %}`, et le test `noUnusedParameters` de la tâche 8 le prouve).
+`afficher` garde sa signature ; sous références, `rendu` est toujours lu (le paramètre `_rendu` du cas sans horodatage doit rester `rendu` si `ecran.references` : adapter la condition : `{% if horodate or ecran.references %}rendu{% else %}_rendu{% endif %}`, et le test `noUnusedParameters` de la tâche 8 le prouve).
 
 Run : `cargo test -p rbs-cli --lib ecran:: 2>&1 | grep "test result"` → vert, démonstration identique comprise ; `cargo test -p rbs-cli --lib 2>&1 | grep "test result"` → vert.
 
-- [ ] **Step 5 : commit** — `feat(frontend-admin): choisit et nomme les références dans les écrans engendrés`.
+- [ ] **Step 5 : commit** : `feat(frontend-admin): choisit et nomme les références dans les écrans engendrés`.
 
 ---
 
@@ -1180,7 +1180,7 @@ Run : `cargo test -p rbs-cli --lib ecran:: 2>&1 | grep "test result"` → vert, 
 **Interfaces :**
 - Produces : `POST /users/filter`, `operation_id = "users_filter"`, tag `users`, corps `UserFilter { id: Option<Comparison<Uuid>>, email: Option<TextMatch>, sort: Option<Sort> }`, réponse `Page<UserSummary { id: Uuid, email: String }>`, seuil `Role::Admin`. Le client TS nommera la méthode `usersFilter`.
 
-- [ ] **Step 1 : tests rouges (dans le fragment)** — `tests/users.rs.jinja` :
+- [ ] **Step 1 : tests rouges (dans le fragment)** : `tests/users.rs.jinja` :
 
 ```rust
 use super::*;
@@ -1272,9 +1272,9 @@ async fn an_admin_searches_accounts_by_email() {
 }
 ```
 
-(Vérifier en lisant `tests/mod.rs.jinja` que `login_as`, `access_for`, `registered_user`, `connection` y sont visibles depuis un sous-module — ils sont définis au niveau du module `tests` ; passer `login_as_admin` de `roles.rs.jinja` en `pub(super)`.) `tests/openapi.rs.jinja` : ajouter `"/users/filter"` à la liste et renommer le test `the_openapi_document_carries_the_sixteen_auth_operations`. `feature.toml` : un `[[files]]` pour `tests/users.rs.jinja` → `src/auth/tests/users.rs`.
+(Vérifier en lisant `tests/mod.rs.jinja` que `login_as`, `access_for`, `registered_user`, `connection` y sont visibles depuis un sous-module : ils sont définis au niveau du module `tests` ; passer `login_as_admin` de `roles.rs.jinja` en `pub(super)`.) `tests/openapi.rs.jinja` : ajouter `"/users/filter"` à la liste et renommer le test `the_openapi_document_carries_the_sixteen_auth_operations`. `feature.toml` : un `[[files]]` pour `tests/users.rs.jinja` → `src/auth/tests/users.rs`.
 
-- [ ] **Step 2 : le code** — `dto.rs.jinja` :
+- [ ] **Step 2 : le code** : `dto.rs.jinja` :
 
 ```rust
 /// Ce que `POST /users/filter` rend d'un compte : de quoi le choisir et le nommer, rien de
@@ -1300,7 +1300,7 @@ pub struct UserFilter {
 
 (imports : `rbs_core::{Comparison, Sort, TextMatch}`, `serde::Deserialize` si absent.)
 
-`repository/user.rs.jinja` — `filter` qui applique `id` (`eq`, `in`, `is_null` via le même `compare`), `email` (`eq`, `contains` via le même `motif` échappé), le tri sur `email`/`created_at`/`id` (refus `Error::BadRequest` sinon, message comme `column_of` du filtre engendré), l'ordre par défaut `id` décroissant, la page et le total par `tokio::try_join!` — **recopier** les fonctions `compare`, `matches`, `motif`, `null_condition` du `filter.rs.jinja` engendré en les limitant aux deux colonnes, et les commenter d'une ligne : *mêmes conditions que le filtre engendré, pour qu'un écran interroge les comptes comme une table*. Signature :
+`repository/user.rs.jinja` : `filter` qui applique `id` (`eq`, `in`, `is_null` via le même `compare`), `email` (`eq`, `contains` via le même `motif` échappé), le tri sur `email`/`created_at`/`id` (refus `Error::BadRequest` sinon, message comme `column_of` du filtre engendré), l'ordre par défaut `id` décroissant, la page et le total par `tokio::try_join!` : **recopier** les fonctions `compare`, `matches`, `motif`, `null_condition` du `filter.rs.jinja` engendré en les limitant aux deux colonnes, et les commenter d'une ligne : *mêmes conditions que le filtre engendré, pour qu'un écran interroge les comptes comme une table*. Signature :
 
 ```rust
 pub async fn filter(
@@ -1369,14 +1369,14 @@ pub async fn filter_users(
 
 `mod.rs.jinja`, dans `routes()` : `.route("/users/filter", post(controller::account::filter_users))`. `feature.toml`, ancre `openapi` : ajouter `crate::auth::controller::account::filter_users,`.
 
-- [ ] **Step 3 : prouver dans un projet engendré** — les tests du fragment ne tournent que dans un projet. Le banc Docker d'`auth` :
+- [ ] **Step 3 : prouver dans un projet engendré** : les tests du fragment ne tournent que dans un projet. Le banc Docker d'`auth` :
 
 Run : `cargo test -p rbs-cli --test integration_auth -- --include-ignored --no-fail-fast > $SCRATCH/t7.log 2>&1; grep "test result\|FAILED\|users" $SCRATCH/t7.log`
 Expected : vert, les quatre tests `users` exécutés dans le projet engendré (le banc lance les tests du projet ; si ce n'est pas le cas, lancer à la main : `rbs new` jetable avec `--with auth`, `rbs migrate up` sur un PostgreSQL 16, `cargo test -- --include-ignored auth::tests::users`). Rouge d'abord : lancer une fois ces tests **avant** l'étape 2 (route absente → 404/405) et consigner l'échec.
 
 Puis `cargo test -p rbs-cli --lib 2>&1 | grep "test result"` (rendu des templates, formatage rustfmt) → vert.
 
-- [ ] **Step 4 : commit** — `feat(auth): liste les comptes aux administrateurs par POST /users/filter`.
+- [ ] **Step 4 : commit** : `feat(auth): liste les comptes aux administrateurs par POST /users/filter`.
 
 ---
 
@@ -1385,7 +1385,7 @@ Puis `cargo test -p rbs-cli --lib 2>&1 | grep "test result"` (rendu des template
 **Files :**
 - Modify : `crates/rbs-cli/tests/integration_frontend.rs` (`the_admin_shell_generates_its_client_typechecks_and_builds`)
 
-- [ ] **Step 1** — après la table `bordereaux`, dans le même bloc sous verrou :
+- [ ] **Step 1** : après la table `bordereaux`, dans le même bloc sous verrou :
 
 ```rust
         // Une table à références : vers une table engendrée, forcée par `label=`, et vers
@@ -1409,7 +1409,7 @@ et, après l'installation npm, une assertion que `frontend/src/admin/vues/Annota
 Run : `cargo test -p rbs-cli --test integration_frontend the_admin_shell -- --include-ignored > $SCRATCH/t8.log 2>&1; grep "test result\|FAILED\|error TS" $SCRATCH/t8.log`
 Expected : vert (typecheck et build). Un `error TS` se corrige dans le patron ou les fichiers génériques, puis la tâche 6 est relancée.
 
-- [ ] **Step 2 : commit** — `test(frontend): fait compiler un écran à références par vue-tsc`.
+- [ ] **Step 2 : commit** : `test(frontend): fait compiler un écran à références par vue-tsc`.
 
 ---
 
@@ -1417,15 +1417,15 @@ Expected : vert (typecheck et build). Un `error TS` se corrige dans le patron ou
 
 **Files :** `examples/{blog-auth,event-hub,admin-console,help-desk}/**`, `examples/README.md`, `examples/README.fr.md`, `crates/rbs-cli/tests/integration_examples.rs` (entrée `help-desk` : champs `label=`)
 
-- [ ] **Step 1 : lire le constat** — `cargo test -p rbs-cli --test integration_examples --no-fail-fast > $SCRATCH/t9.log 2>&1` ; lister les exemples en dérive.
+- [ ] **Step 1 : lire le constat** : `cargo test -p rbs-cli --test integration_examples --no-fail-fast > $SCRATCH/t9.log 2>&1` ; lister les exemples en dérive.
 
-- [ ] **Step 2 : régénérer par diff** — pour chaque exemple en dérive : engendrer deux fois dans `$SCRATCH` (le CLI d'avant cette branche, `git stash`/`git worktree` sur `main`, et celui de la branche) avec les commandes d'`examples/README.md`, calculer `diff -ruN avant apres > $SCRATCH/<ex>.patch`, puis `patch -p1 --no-backup-if-mismatch -d examples/<ex> < $SCRATCH/<ex>.patch`. Jamais d'écrasement : les retouches à la main survivent.
+- [ ] **Step 2 : régénérer par diff**, pour chaque exemple en dérive : engendrer deux fois dans `$SCRATCH` (le CLI d'avant cette branche, `git stash`/`git worktree` sur `main`, et celui de la branche) avec les commandes d'`examples/README.md`, calculer `diff -ruN avant apres > $SCRATCH/<ex>.patch`, puis `patch -p1 --no-backup-if-mismatch -d examples/<ex> < $SCRATCH/<ex>.patch`. Jamais d'écrasement : les retouches à la main survivent.
 
-- [ ] **Step 3 : `help-desk`** — la commande des commentaires devient `corps:text,ticket:references:tickets:cascade:label=sujet,auteur:references:users` dans `integration_examples.rs` et dans les deux README ; régénérer ; réappliquer les retouches Vue de `Tickets.vue`/`Commentaires.vue` (retrait du champ `auteur` du formulaire — désormais un `ChoixReference` — de `Formulaire`, `VIERGE`, `corps()`, `saisie()`) ; `the_hand_edits_of_help_desk_are_in_place` : remplacer la garde `champ-auteur_id` par l'absence de `REFERENCES.auteur_id.chercher` dans le formulaire des deux écrans. Régénérer le client : `rbs generate client --lang ts --out frontend/src/api --force`.
+- [ ] **Step 3 : `help-desk`** : la commande des commentaires devient `corps:text,ticket:references:tickets:cascade:label=sujet,auteur:references:users` dans `integration_examples.rs` et dans les deux README ; régénérer ; réappliquer les retouches Vue de `Tickets.vue`/`Commentaires.vue` (retrait du champ `auteur` du formulaire : désormais un `ChoixReference` : de `Formulaire`, `VIERGE`, `corps()`, `saisie()`) ; `the_hand_edits_of_help_desk_are_in_place` : remplacer la garde `champ-auteur_id` par l'absence de `REFERENCES.auteur_id.chercher` dans le formulaire des deux écrans. Régénérer le client : `rbs generate client --lang ts --out frontend/src/api --force`.
 
-- [ ] **Step 4 : vérifier** — `integration_examples` vert ; `cargo clippy --workspace --all-targets -- -D warnings` dans chaque exemple touché ; `npm install && npm run typecheck && npm run build` dans `admin-console/frontend` et `help-desk/frontend`, puis suppression de `node_modules`, `dist`, `package-lock.json` ; tests de `help-desk` contre PostgreSQL 16 (`--include-ignored`, Mailpit monté).
+- [ ] **Step 4 : vérifier** : `integration_examples` vert ; `cargo clippy --workspace --all-targets -- -D warnings` dans chaque exemple touché ; `npm install && npm run typecheck && npm run build` dans `admin-console/frontend` et `help-desk/frontend`, puis suppression de `node_modules`, `dist`, `package-lock.json` ; tests de `help-desk` contre PostgreSQL 16 (`--include-ignored`, Mailpit monté).
 
-- [ ] **Step 5 : commit** — `docs(examples): régénère les exemples avec le sélecteur de références`.
+- [ ] **Step 5 : commit** : `docs(examples): régénère les exemples avec le sélecteur de références`.
 
 ---
 
@@ -1433,15 +1433,15 @@ Expected : vert (typecheck et build). Un `error TS` se corrige dans le patron ou
 
 **Files :** `docs/docs/cli/generate.md`, `docs/docs/guides/{relations,frontend,auth,filtering}.md`, `docs/docs/tutorials/help-desk.md` et leurs jumeaux sous `docs/i18n/fr/docusaurus-plugin-content-docs/current/`, `CHANGELOG.md`
 
-- [ ] **Step 1** — `cli/generate.md` : `label=<colonne>` dans le tableau des modificateurs (« Reference only. The target column that names a row on the admin screen ; defaults to the first textual column ») et dans la grammaire. `guides/relations.md` : section « On the admin screen » — sélecteur, libellé deviné, `label=`, les deux replis, avec l'erreur de `label=` inconnu en `rbs:transcript` (setup : projet avec `frontend-admin`, crud `tickets`). `guides/filtering.md` : `in` sur toute colonne comparable, exemple `{ "id": { "in": [...] } }`. `guides/frontend.md` : le sélecteur, la résolution, le compte non admin. `guides/auth.md` : la route, ses droits, et la section « Listing accounts » / « Lister les comptes » (code à reprendre pour un projet antérieur). Chaque page en fr dans le même commit.
+- [ ] **Step 1** : `cli/generate.md` : `label=<colonne>` dans le tableau des modificateurs (« Reference only. The target column that names a row on the admin screen ; defaults to the first textual column ») et dans la grammaire. `guides/relations.md` : section « On the admin screen » : sélecteur, libellé deviné, `label=`, les deux replis, avec l'erreur de `label=` inconnu en `rbs:transcript` (setup : projet avec `frontend-admin`, crud `tickets`). `guides/filtering.md` : `in` sur toute colonne comparable, exemple `{ "id": { "in": [...] } }`. `guides/frontend.md` : le sélecteur, la résolution, le compte non admin. `guides/auth.md` : la route, ses droits, et la section « Listing accounts » / « Lister les comptes » (code à reprendre pour un projet antérieur). Chaque page en fr dans le même commit.
 
-- [ ] **Step 2 : tutoriel** — `help-desk.md` fr et en : la commande des commentaires porte `label=sujet`, avec une phrase qui dit qu'il est redondant ici et pourquoi il est écrit ; la « limite assumée » de l'étape 5 est remplacée par le sélecteur (extrait `ts file=examples/help-desk/frontend/src/admin/vues/Commentaires.vue region=references` — poser la région dans l'exemple) ; « Verify » cite l'email dans la colonne auteur et le sélecteur de ticket ; transcriptions recollées depuis les sorties réelles.
+- [ ] **Step 2 : tutoriel** : `help-desk.md` fr et en : la commande des commentaires porte `label=sujet`, avec une phrase qui dit qu'il est redondant ici et pourquoi il est écrit ; la « limite assumée » de l'étape 5 est remplacée par le sélecteur (extrait `ts file=examples/help-desk/frontend/src/admin/vues/Commentaires.vue region=references` : poser la région dans l'exemple) ; « Verify » cite l'email dans la colonne auteur et le sélecteur de ticket ; transcriptions recollées depuis les sorties réelles.
 
-- [ ] **Step 3 : `CHANGELOG.md`**, sous `[Unreleased]` : *Added* — sélecteur et libellé des références ; `label=` ; `POST /users/filter` ; `in` sur `Comparison`. *Changed* — `generate crud` refuse un noyau antérieur à 1.10.0.
+- [ ] **Step 3 : `CHANGELOG.md`**, sous `[Unreleased]` : *Added* : sélecteur et libellé des références ; `label=` ; `POST /users/filter` ; `in` sur `Comparison`. *Changed* : `generate crud` refuse un noyau antérieur à 1.10.0.
 
-- [ ] **Step 4 : vérifier** — `cargo test -p rbs-cli --test integration_docs --no-fail-fast` (en arrière-plan, sortie dans `$SCRATCH`), `cd docs && npm run build && npm run parite`.
+- [ ] **Step 4 : vérifier** : `cargo test -p rbs-cli --test integration_docs --no-fail-fast` (en arrière-plan, sortie dans `$SCRATCH`), `cd docs && npm run build && npm run parite`.
 
-- [ ] **Step 5 : commit** — `docs: décrit le sélecteur de références, label= et la liste des comptes`.
+- [ ] **Step 5 : commit** : `docs: décrit le sélecteur de références, label= et la liste des comptes`.
 
 ---
 

@@ -11,12 +11,12 @@ feature, oublie la migration, ignore les ancres, et casse la dépendance unidire
 sur laquelle repose l'architecture. Le CLI est juste là, et rien ne dit à l'agent de s'en
 servir.
 
-`rbs new` répond à cela en écrivant `AGENTS.md` à la racine du projet — le mode d'emploi
+`rbs new` répond à cela en écrivant `AGENTS.md` à la racine du projet : le mode d'emploi
 de rbs, écrit pour un agent plutôt que pour un humain. `AGENTS.md` est un format neutre,
 que Codex, Cursor et Copilot lisent tel quel. Claude Code, lui, ne le lit pas : il lit
 `CLAUDE.md`, et n'atteint `AGENTS.md` que par un import qui y est déclaré. `rbs new` écrit
 donc aussi `CLAUDE.md`, le seul fichier qu'il engendre pour un outil en particulier, et
-long d'une ligne — `@AGENTS.md` — pour que le mode d'emploi garde une seule source et que
+long d'une ligne (`@AGENTS.md`) pour que le mode d'emploi garde une seule source et que
 rien dans `CLAUDE.md` ne puisse s'en écarter. Ce fichier vous appartient dès qu'il existe :
 ajoutez vos propres consignes sous l'import, aucune commande ne les réécrira.
 
@@ -40,7 +40,7 @@ commentaire HTML :
 ## Notes du projet
 ```
 
-`rbs:guide` est le mode d'emploi proprement dit — la règle du CLI d'abord, un mot sur les
+`rbs:guide` est le mode d'emploi proprement dit : la règle du CLI d'abord, un mot sur les
 zones de ce fichier, le tableau des commandes, des recettes, l'architecture imposée, la
 liste des ancres, ce que rbs ne couvre pas, et les commandes à lancer avant de conclure.
 Son marqueur d'ouverture porte la version du CLI qui l'a écrit, et c'est ce numéro que
@@ -51,13 +51,13 @@ version de rbs et le moteur de base, les fragments installés, les entités enge
 les ancres que le projet porte réellement. Il reste court et factuel exprès, pour qu'un
 agent n'ait pas à explorer l'arborescence pour savoir ce qu'elle contient déjà.
 
-**Tout ce qui vit hors de ces deux zones vous appartient, et rbs ne le réécrit jamais** —
+**Tout ce qui vit hors de ces deux zones vous appartient, et rbs ne le réécrit jamais** :
 ni le titre, ni la section `## Notes du projet` que `rbs new` laisse vide, ni un titre que
 vous ajoutez de votre côté. C'est la même règle que pour le code que rbs engendre : ce
 fichier est fait pour être modifié, et les marqueurs sont la seule promesse que rbs fait
 sur ce qu'il touchera.
 
-Les zones d'un vrai projet, engendré en français, se lisent ainsi — le mode d'emploi réduit à
+Les zones d'un vrai projet, engendré en français, se lisent ainsi : le mode d'emploi réduit à
 ses titres :
 
 {/* rbs:transcript cmd="git show :AGENTS.md" setup="rbs new blog --yes --lang fr --database-url postgres://rbs:secret@localhost:5432/blog && git add AGENTS.md" dans="blog" extrait="oui" */}
@@ -93,23 +93,23 @@ ses titres :
 | `rbs add <feature>` | Régénère la zone d'inventaire. |
 | `rbs generate crud\|feature` | Régénère la zone d'inventaire. |
 | `rbs upgrade` | Régénère le guide et l'inventaire ; recrée le fichier s'il a disparu. |
-| `rbs doctor` | Ne change rien — il ne fait que constater. |
+| `rbs doctor` | Ne change rien : il ne fait que constater. |
 | `rbs generate job`, `rbs generate client`, `rbs migrate`, `rbs seed`, `rbs dev`, `rbs test`, `rbs routes`, `rbs openapi export` | Aucun effet. |
 
 `upgrade` est la seule commande qui a mandat de remettre le projet en accord avec le CLI,
 et c'est pourquoi elle est aussi la seule à recréer un fichier supprimé. `add` et
 `generate` ne régénèrent que l'inventaire : elles connaissent la feature ou l'entité
-qu'elles viennent d'installer, pas si le CLI lui-même a changé de version — cette
+qu'elles viennent d'installer, pas si le CLI lui-même a changé de version : cette
 comparaison n'appartient qu'à `upgrade`.
 
 `CLAUDE.md` suit une règle à lui, plus courte. `rbs new` l'écrit ; `rbs upgrade` ne le
-réécrit que s'il manque — le cas de tout projet engendré avant que rbs ne l'écrive — et
+réécrit que s'il manque (le cas de tout projet engendré avant que rbs ne l'écrive) et
 aucune commande ne réécrit jamais celui qui existe, quoi qu'il contienne.
 
 ## Choisir la langue
 
 `rbs new --lang fr|en` choisit la langue dans laquelle le mode d'emploi est écrit. Sans le
-flag, rbs se rabat sur l'environnement : `LC_ALL` d'abord, puis `LANG` — une valeur qui
+flag, rbs se rabat sur l'environnement : `LC_ALL` d'abord, puis `LANG` : une valeur qui
 commence par `fr` donne le français, toute autre valeur non vide donne l'anglais, et
 l'absence de valeur donne le français, la langue du dépôt rbs lui-même.
 
@@ -121,7 +121,7 @@ lang = "en"
 ```
 
 Sans cette clé, [`rbs add`](../cli/add.md) et [`rbs upgrade`](../cli/upgrade.md) devraient
-deviner la langue du projet depuis l'environnement de celui qui les lance — réécrivant un
+deviner la langue du projet depuis l'environnement de celui qui les lance : réécrivant un
 guide anglais en français le jour où quelqu'un de l'équipe lance la commande depuis une
 locale française. La lire depuis le manifeste fait au contraire que le fichier reste dans
 la langue où le projet a été créé, indépendamment de qui le touche ensuite.
@@ -132,24 +132,24 @@ la langue où le projet a été créé, indépendamment de qui le touche ensuite
 
 | Ce qu'il constate | Verdict |
 |---|---|
-| `AGENTS.md` absent | échec — `rbs upgrade` le recrée |
-| La zone `rbs:guide` ou `rbs:inventory` manque | échec — le bloc à coller s'affiche |
-| Le guide est d'une version différente de celle du CLI | échec — `rbs upgrade` réécrit le guide |
-| L'inventaire rendu diffère de celui du disque | échec — `rbs upgrade` le recalcule |
-| Une feature déclarée dans le manifeste sans son `src/<nom>/` | échec — `rbs add <nom>`, ou retirez la ligne du manifeste |
+| `AGENTS.md` absent | échec : `rbs upgrade` le recrée |
+| La zone `rbs:guide` ou `rbs:inventory` manque | échec : le bloc à coller s'affiche |
+| Le guide est d'une version différente de celle du CLI | échec : `rbs upgrade` réécrit le guide |
+| L'inventaire rendu diffère de celui du disque | échec : `rbs upgrade` le recalcule |
+| Une feature déclarée dans le manifeste sans son `src/<nom>/` | échec : `rbs add <nom>`, ou retirez la ligne du manifeste |
 | Un répertoire de `src/` qu'aucun fragment ni aucune feature déclarée n'explique | **avertissement** |
 
 Cette dernière ligne rend vérifiable la règle du CLI d'abord : un répertoire que rien dans
 le manifeste n'explique est du code que personne n'a engendré. Il reste un avertissement
-plutôt qu'un échec, et c'est voulu — écrire à la main ce que rbs ne couvre pas est
+plutôt qu'un échec, et c'est voulu : écrire à la main ce que rbs ne couvre pas est
 légitime et prévu, c'est même tout l'objet de la section « ce que rbs ne couvre pas » du
 guide. En faire un échec rendrait `rbs doctor` rouge sur un projet parfaitement sain dès
-qu'on ajoute à la main un gestionnaire de webhook ou un client HTTP externe — exactement
+qu'on ajoute à la main un gestionnaire de webhook ou un client HTTP externe : exactement
 le genre de code que cet outil n'a pas vocation à engendrer.
 
 Un avertissement ne change ni le code de sortie ni le verdict final : un projet qui ne
 porte qu'un avertissement continue de sortir en 0 et d'être rapporté comme sain dans
-l'ensemble — seul un échec véritable change cela.
+l'ensemble : seul un échec véritable change cela.
 
 La sortie ci-dessous vient d'un projet tout juste créé, auquel on a ajouté à la main un
 répertoire `src/webhooks/`.
@@ -186,7 +186,7 @@ attention : AGENTS.md ne porte pas la zone `rbs:inventory` — collez ce bloc po
 ✓ redis installée — 4 créés, 6 modifiés
 ```
 
-Le reste de la commande va tout de même à son terme — une zone manquante dans un fichier
+Le reste de la commande va tout de même à son terme : une zone manquante dans un fichier
 de documentation n'est jamais une raison de refuser d'installer une feature. Collez le
 bloc, et la prochaine commande qui touche `AGENTS.md` le remplira à nouveau.
 
@@ -218,7 +218,7 @@ plan pour …/blog2
 Le plan qu'une commande affiche avant d'écrire est fait pour un humain : couleurs, puces, un
 décompte en bas. `rbs add`, `rbs remove`, `rbs generate crud`, `feature`, `client` et
 `job`, et `rbs upgrade` prennent `--json`, et la sortie standard porte alors
-un seul document JSON à la place — le plan, ou l'erreur. C'est lui qu'un agent doit lire.
+un seul document JSON à la place : le plan, ou l'erreur. C'est lui qu'un agent doit lire.
 
 ```bash
 rbs add cors --dry-run --json
@@ -236,7 +236,7 @@ conseils se taisent. La sortie standard reste un seul document du premier octet 
 dernier, même pendant que `generate client` compile le projet.
 
 Sur le projet que crée `rbs new demo --yes --database-url postgres://rbs:secret@localhost:5432/demo`,
-`rbs add cors --dry-run --json` rend ceci — tronqué : le document réel porte douze actions et
+`rbs add cors --dry-run --json` rend ceci : tronqué : le document réel porte douze actions et
 le contenu complet de chaque fichier qu'il crée, et la racine est coupée :
 
 ```json
@@ -291,17 +291,17 @@ le contenu complet de chaque fichier qu'il crée, et la racine est coupée :
 ```
 
 Le document énumère des actions, non des fichiers : un fichier que deux actions touchent
-paraît deux fois — `src/modules/mod.rs` est créé, puis reçoit `pub mod cors;` dans son
+paraît deux fois : `src/modules/mod.rs` est créé, puis reçoit `pub mod cors;` dans son
 ancre. `fichiers` compte les fichiers, une fois chacun : créés quand ils n'existaient pas,
-modifiés sinon, supprimés quand le plan les efface — [`rbs remove`](../cli/remove.md) est
-la commande dont `supprimes` n'est d'ordinaire pas nul — les inchangés laissés dehors.
+modifiés sinon, supprimés quand le plan les efface : [`rbs remove`](../cli/remove.md) est
+la commande dont `supprimes` n'est d'ordinaire pas nul : les inchangés laissés dehors.
 `statut` vaut `a_faire` quand l'action change
 quelque chose, `deja_fait` quand le projet la porte déjà, `conflit` quand le fichier existe
-avec un contenu que rbs n'a pas écrit — seul `--force` l'écrase. `sautees` énumère les
+avec un contenu que rbs n'a pas écrit : seul `--force` l'écrase. `sautees` énumère les
 insertions que rbs vous laisse écrire, chacune avec son `bloc` et sa `cause`. `cause.type`
-vaut `fichier_absent` quand manque le fichier optionnel qui porte l'ancre — un projet sans
-compose, par exemple ; `ancre_absente` quand le fichier est là sans l'ancre — un projet
-engendré avant qu'elle n'existe —, avec `reparable` vrai quand `rbs doctor --fix` sait la
+vaut `fichier_absent` quand manque le fichier optionnel qui porte l'ancre (un projet sans
+compose, par exemple ; `ancre_absente` quand le fichier est là sans l'ancre) un projet
+engendré avant qu'elle n'existe, avec `reparable` vrai quand `rbs doctor --fix` sait la
 reposer ; `entrainee` quand l'insertion nomme ce qu'une autre, sautée elle aussi, devait
 déclarer, dont `par` donne l'ancre : c'est celle-là qu'on reporte d'abord.
 
@@ -309,7 +309,7 @@ Chaque `effet` a une forme par `type` :
 
 | `type` | Champs | Effet |
 |---|---|---|
-| `creer` | `contenu` | Écrit un fichier dont le contenu est connu en entier — tout est dans `contenu`. |
+| `creer` | `contenu` | Écrit un fichier dont le contenu est connu en entier : tout est dans `contenu`. |
 | `inserer` | `ancre`, `lignes` | Ajoute des lignes dans une ancre, avant sa balise fermante. |
 | `reposer_ancre` | `ancre` | Repose une ancre disparue sous sa ligne d'accroche. |
 | `patcher_toml` | `patch` | Modifie `Cargo.toml`, mise en forme préservée. `patch.type` vaut `inscrire_feature` (`feature`), `ajouter_dependance` (`nom`, `version`, `features`, `features_par_defaut`), `ajouter_feature_a_dependance` (`dependance`, `feature`) ou `aligner_sur_version` (`dependance`, `version`). |
@@ -323,9 +323,9 @@ l'analyseur d'arguments, en texte sur la sortie d'erreur, avec le code de sortie
 ### Codes d'erreur
 
 Sous `--json`, un refus est un seul document sur la sortie standard, et le code de sortie
-est celui de sa famille — 1 ici, une ancre disparue étant une faute du projet ; voir les
+est celui de sa famille : 1 ici, une ancre disparue étant une faute du projet ; voir les
 [codes de sortie](../cli/doctor.md#codes-de-sortie). rbs n'ajoute rien sur la sortie d'erreur pour le refus lui-même ; ce qui l'a
-précédé y reste — un avertissement affiché plus tôt dans l'exécution, ou la compilation du
+précédé y reste : un avertissement affiché plus tôt dans l'exécution, ou la compilation du
 projet sous `generate client`. Ici, l'ancre `layers` a été retirée de
 `src/router.rs` avant `rbs add cors --json --force` :
 
@@ -359,7 +359,7 @@ où il va. Un code partagé par plusieurs commandes a le même sens dans toutes.
 | `toml_invalide` | `add`, `generate`, `remove`, `upgrade` | Un document TOML du projet ne s'analyse pas. |
 | `conflit` | `add`, `generate`, `generate client`, `remove`, `upgrade` | Le plan écraserait des fichiers que rbs n'a pas écrits. Relancez avec `--force` pour les écraser. |
 | `ecriture_impossible` | `add`, `generate`, `generate client`, `remove`, `upgrade` | Une écriture a échoué ; ce que le plan avait déjà écrit a été défait. |
-| `plan_incoherent` | `add`, `generate`, `generate client`, `remove`, `upgrade` | Deux actions prétendent écrire le même fichier de bout en bout — un défaut de rbs, à signaler. |
+| `plan_incoherent` | `add`, `generate`, `generate client`, `remove`, `upgrade` | Deux actions prétendent écrire le même fichier de bout en bout : un défaut de rbs, à signaler. |
 | `feature_inconnue` | `add` | Aucun fragment ne porte ce nom. |
 | `fragment_sans_manifeste` | `add` | Le fragment n'a pas de `feature.toml`. |
 | `fragment_invalide` | `add`, `remove` | Le `feature.toml` du fragment est invalide. |

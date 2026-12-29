@@ -1,9 +1,9 @@
-# Plan — A2 · CI minimale
+# Plan · A2 · CI minimale
 
 Tâche : `TODO.md` → lot A, A2. Dépend de A1 (workspace), cochée.
 
 1. `.github/workflows/ci.yml` : un job `ci` sur `ubuntu-latest`, déclenché sur `push`
-   vers `main` et sur `pull_request`. Linux uniquement — la matrice est `F10`.
+   vers `main` et sur `pull_request`. Linux uniquement : la matrice est `F10`.
 2. Durcissement minimal : `permissions: contents: read`, `concurrency` annulant les
    runs superposés d'une même branche.
 3. Étapes : `actions/checkout@v7`, `dtolnay/rust-toolchain@stable` (`rustfmt`,

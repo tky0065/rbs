@@ -36,7 +36,7 @@ Options :
 
 | Argument ou option | Effet |
 |---|---|
-| `FILTRE` | Passé à `cargo test` comme filtre : seuls les tests dont le chemin le contient tournent — `rbs test articles` lance les tests de la feature `articles`. |
+| `FILTRE` | Passé à `cargo test` comme filtre : seuls les tests dont le chemin le contient tournent : `rbs test articles` lance les tests de la feature `articles`. |
 | `--no-compose` | Saute `docker compose up -d`, comme pour [`rbs dev`](./dev.md#synopsis) : les services tournent déjà, ou ailleurs. L'attente de la base reste. |
 | `--no-migrate` | Saute `rbs migrate up` : les tests tournent sur le schéma tel qu'il est. |
 | `-- ARGS` | Tout ce qui suit `--` va au harnais de test, après `--include-ignored` : `rbs test -- --nocapture`, `rbs test articles -- --test-threads=1`. |
@@ -44,7 +44,7 @@ Options :
 ## Le plan
 
 Comme [`rbs dev`](./dev.md), `rbs test` montre ce qu'elle va faire avant de le faire. Les
-trois premières étapes sont celles de `rbs dev` — le même code les planifie — et le
+trois premières étapes sont celles de `rbs dev` (le même code les planifie) et le
 serveur y est remplacé par les tests :
 
 {/* rbs:transcript cmd="rbs test --no-compose articles -- --nocapture" setup="rbs new demo --yes --lang fr --database-url postgres://rbs:secret@127.0.0.1:1/demo" dans="demo" extrait="oui" */}
@@ -58,7 +58,7 @@ serveur y est remplacé par les tests :
    `--no-compose` est absent ;
 2. **l'attente de la base**, sautée pour SQLite. Les deux mêmes patiences que
    `rbs dev` : 30 secondes après avoir remonté le compose, 3 sinon ;
-3. **[`rbs migrate up`](./migrate.md)**, sauf sous `--no-migrate` — les tests engendrés
+3. **[`rbs migrate up`](./migrate.md)**, sauf sous `--no-migrate` : les tests engendrés
    supposent le schéma en place ;
 4. **`cargo test --workspace --no-fail-fast [FILTRE] -- --include-ignored [ARGS]`**, avec les
    variables du `.env` du projet, exactement comme [`rbs migrate`](./migrate.md) lance son
@@ -77,10 +77,10 @@ La dernière ligne est la commande que lance le workflow installé par
 
 ## Code de sortie
 
-Le code de sortie est celui qu'a rendu `cargo test`, inchangé — 101 quand un test échoue
+Le code de sortie est celui qu'a rendu `cargo test`, inchangé : 101 quand un test échoue
 ou que le projet ne compile pas.
 Une CI qui enchaîne `rbs test` distingue donc un test rouge d'une commande qui n'a pas pu
-démarrer, dont le code est 1, 2 ou 3 selon ce qui l'a arrêtée — voir les [codes de
+démarrer, dont le code est 1, 2 ou 3 selon ce qui l'a arrêtée : voir les [codes de
 sortie](./doctor.md#codes-de-sortie). Un test rouge se termine sur :
 
 {/* rbs:libre raison="exige un test rouge, donc une base démarrée et la compilation entière du projet" */}

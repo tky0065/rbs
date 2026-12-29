@@ -1,4 +1,4 @@
-# I4 — Refresh avec rotation
+# I4 · Refresh avec rotation
 
 ## But
 
@@ -21,8 +21,8 @@ de la consommation un compare-and-swap, et le perdant reçoit un 401 comme les a
 
 ## Le rejeu
 
-Un jeton déjà tourné qu'on représente rend 401, et rien d'autre. Révoquer toute la famille
-— la parade recommandée contre le vol de jeton — déconnecterait l'utilisateur légitime sur
+Un jeton déjà tourné qu'on représente rend 401, et rien d'autre. Révoquer toute la famille :
+la parade recommandée contre le vol de jeton : déconnecterait l'utilisateur légitime sur
 un double-clic, et dépasse ce que la tâche demande.
 
 ## Accès à la base depuis les tests
@@ -37,7 +37,7 @@ celle-ci, qui obligerait à toucher les sept tests déjà écrits.
    la table porte l'empreinte et jamais le jeton.
 2. `repository.rs` : `find_refresh_token`, `consommer`.
 3. `service.rs` : corps de `refresh`. Ligne introuvable, révoquée ou expirée rendent le
-   même `Unauthorized` — les distinguer renseignerait sur l'état des sessions.
+   même `Unauthorized` : les distinguer renseignerait sur l'état des sessions.
 4. `controller.rs` : `state.auth()` passé à `refresh`, comme à `login`.
 5. `mod.rs` : `#![allow(dead_code)]` retiré si `me` et `logout` ne le retiennent plus.
 
@@ -48,5 +48,5 @@ celle-ci, qui obligerait à toucher les sept tests déjà écrits.
 ## À rouvrir
 
 `tests.rs.jinja` passe à ~330 lignes, au-delà des ~200 que la convention pose comme
-signal de scission. Gardé en un fichier ici — c'est un fichier de tests ; la question se
+signal de scission. Gardé en un fichier ici : c'est un fichier de tests ; la question se
 repose à I6 si l'on dépasse 400 lignes.

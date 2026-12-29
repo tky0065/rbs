@@ -7,7 +7,7 @@ title: Jobs
 
 `rbs add jobs` installs a work queue into an existing project: files under
 `src/modules/jobs/`, a migration for the `jobs` table, and a worker started with the server. Like
-the other bricks, it mounts no route — when work leaves the request cycle is a decision
+the other bricks, it mounts no route, when work leaves the request cycle is a decision
 only your domain can make.
 
 Every snippet on this page is taken from
@@ -60,7 +60,7 @@ until the `jobs` table exists, the worker starts and finds nothing to read.
 The queue is a row in your database, and that is the whole design.
 
 A job pushed into Redis lives outside the transaction that created it. Roll that
-transaction back — a validation failure two lines later, a constraint violated on commit —
+transaction back (a validation failure two lines later, a constraint violated on commit)
 and the row your job was about to act on never existed, while the job is already on its
 way. The reverse is worse: commit succeeds, the Redis push fails, and the work is silently
 lost.
@@ -90,13 +90,13 @@ lease_secs = 300
 concurrency = 4
 ```
 
-`lease_secs` is the delay after which a reservation nobody reported on — the worker died
-mid-job — is given back to the queue; keep it above your longest job. `concurrency` is how
+`lease_secs` is the delay after which a reservation nobody reported on (the worker died
+mid-job) is given back to the queue; keep it above your longest job. `concurrency` is how
 many jobs one worker runs side by side: four leaves more than half of the default
 connection pool to the API, and one gives you a strictly sequential worker.
 `retry_delay_secs` doubles with each failed attempt, up to `retry_max_delay_secs`.
 
-`config/{env}.toml` and the `RBS_JOBS__*` variables override them like any other section —
+`config/{env}.toml` and the `RBS_JOBS__*` variables override them like any other section:
 see the [configuration guide](./configuration.md).
 
 ## Writing a job
@@ -107,7 +107,7 @@ A job is a serialisable type that implements one trait:
 ```
 
 `KIND` is written into the row and is what the registry looks the job up by. Renaming it
-without a migration leaves rows in the queue that nothing knows how to run — the constant
+without a migration leaves rows in the queue that nothing knows how to run: the constant
 is part of your data, not just your code.
 
 Here is the example's:
@@ -117,7 +117,7 @@ Here is the example's:
 
 Two decisions worth copying. The payload carries an identifier rather than an address:
 between the enqueue and the run, a subscriber can have corrected theirs, and it is the one
-at send time that matters. And the send is *awaited* — an error returned from `run` is a
+at send time that matters. And the send is *awaited*: an error returned from `run` is a
 retry, which is the entire reason this is a job.
 
 ## Registering it
@@ -125,7 +125,7 @@ retry, which is the entire reason this is a job.
 [`rbs generate job <name>`](../cli/generate.md#rbs-generate-job) writes the three pieces a
 new job needs in one plan: the file above, under `src/modules/jobs/`; `pub mod <name>;`
 between the `// <rbs:job_modules>` markers; and the line below, between the
-`// <rbs:jobs>` markers. `newsletter` was written by hand before the command existed —
+`// <rbs:jobs>` markers. `newsletter` was written by hand before the command existed:
 what it produced is exactly this:
 
 ```rust file=examples/newsletter-queue/src/modules/jobs/mod.rs region=registry
@@ -133,7 +133,7 @@ what it produced is exactly this:
 
 A `kind` absent from the registry is treated as a failure of the job, not of the worker:
 the row retries and then fails for good, and the queue keeps moving. The registry is the
-only place the omission can be seen, and it is only seen at run time — which is why the
+only place the omission can be seen, and it is only seen at run time, which is why the
 generated `demo::Log` is meant to be replaced rather than left alongside yours.
 
 ## Enqueuing
@@ -158,7 +158,7 @@ Change `&transaction` to `db` on that call and the test suite tells you: the let
 survive the rollback that cancelled them. That is the failure mode a queue in a table
 exists to prevent, and the example asserts it rather than describing it.
 
-The route answers `202`, not `200` — the letters are enqueued, not sent:
+The route answers `202`, not `200`: the letters are enqueued, not sent:
 
 ```rust file=examples/newsletter-queue/src/subscribers/controller.rs region=broadcast
 ```
@@ -171,16 +171,16 @@ The route answers `202`, not `200` — the letters are enqueued, not sent:
 It is spawned by `main.rs` next to the server and returns immediately. Three failure modes
 are handled where they happen, and each answer is deliberate:
 
-- **the configuration is unreadable** — the worker withdraws and says so, rather than
+- **the configuration is unreadable**: the worker withdraws and says so, rather than
   taking the server with it. The API still answers, and the queue fills without draining;
-- **the database is momentarily unreachable** — the worker sleeps and tries the next
+- **the database is momentarily unreachable**: the worker sleeps and tries the next
   round, rather than returning for good;
-- **the job's fate cannot be written back** — the row stays `running` until the lease
+- **the job's fate cannot be written back**: the row stays `running` until the lease
   runs out, and is then replayed. Saying so is all the worker can do; the database is not
   answering.
 
 A fourth case is not a failure: the process is asked to stop. Ctrl-C or SIGTERM reaches
-the worker through the shutdown signal the state carries — the job being executed runs
+the worker through the shutdown signal the state carries: the job being executed runs
 to completion and its fate is written, no new job is reserved, and `main` waits for the
 worker before exiting, up to `server.shutdown_timeout_secs`. The lease is for the process
 that is killed rather than stopped.
@@ -191,18 +191,18 @@ the panic and moves on, and the row stays `running` until the lease gives it bac
 :::note
 There is one worker per process, running up to `concurrency` jobs side by side, and it
 polls. Several processes can run one each: the
-dequeue reserves a row and increments its counter in a single statement — with
-`FOR UPDATE SKIP LOCKED` on PostgreSQL and MySQL 8, an immediate transaction on SQLite —
+dequeue reserves a row and increments its counter in a single statement (with
+`FOR UPDATE SKIP LOCKED` on PostgreSQL and MySQL 8, an immediate transaction on SQLite)
 so two workers never get the same row, whatever their interleaving.
 :::
 
 ## Retries and definitive failure
 
 A job that returns an error is retried after `retry_delay_secs`, then twice that, then
-four times — the delay doubles with every failed attempt, up to `retry_max_delay_secs` —
+four times (the delay doubles with every failed attempt, up to `retry_max_delay_secs`)
 until `max_attempts` is reached, and it is then marked `failed` with its last error kept
 in the row. Nothing retries it
-after that, and nothing tells you either — `status = 'failed'` in the `jobs` table is where
+after that, and nothing tells you either: `status = 'failed'` in the `jobs` table is where
 those live, and watching it is yours to arrange.
 
 The counter is incremented at reservation, not at failure. A worker killed mid-job has
@@ -212,19 +212,19 @@ process that keeps dying on it.
 A worker that dies between reserving a job and reporting on it leaves the row `running`.
 Past `lease_secs`, the next worker tour gives it back to the queue: `pending` again, its
 attempt spent. Once `max_attempts` is reached, an abandoned job is marked `failed` like an
-ordinary failure — a job that kills its worker every time never reaches the retry path,
+ordinary failure: a job that kills its worker every time never reaches the retry path,
 and would otherwise be reserved forever. A job that legitimately runs longer than the
-lease is replayed — set the lease above your longest job.
+lease is replayed: set the lease above your longest job.
 
 ## Testing
 
 The generated `src/modules/jobs/tests/` runs against a real database, like every test that
-touches one — see the [testing guide](./testing.md). Four of them are the ones worth
+touches one: see the [testing guide](./testing.md). Four of them are the ones worth
 keeping when you edit the fragment:
 
 - a job enqueued in a **rolled back** transaction does not exist afterwards;
 - a job enqueued in a committed one is visible to the worker;
-- two concurrent workers never reserve the same job — 200 jobs, 8 workers;
+- two concurrent workers never reserve the same job: 200 jobs, 8 workers;
 - a failing job is retried and then marked failed after the last attempt.
 
 The first is the one that justifies the design. If it does not pass, the queue may as well
@@ -232,16 +232,16 @@ have been in memory.
 
 ## What it leaves to you
 
-- **when to enqueue** — no route, no hook, no event. The example enqueues on broadcast
+- **when to enqueue**: no route, no hook, no event. The example enqueues on broadcast
   because that is what its domain is about. A job that must be enqueued by the clock rather
   than by an event is what [`rbs add scheduler`](./scheduler.md) is for: it triggers, and
   this queue still executes;
-- **monitoring failed jobs** — the rows are there, and nothing looks at them;
-- **cleaning up done rows** — nothing prunes the table;
-- **priorities and unique jobs** — neither is here. `enqueue_at` is the only scheduling
+- **monitoring failed jobs**: the rows are there, and nothing looks at them;
+- **cleaning up done rows**: nothing prunes the table;
+- **priorities and unique jobs**: neither is here. `enqueue_at` is the only scheduling
   primitive this fragment carries; cron expressions live in the
   [scheduler](./scheduler.md), which enqueues into this very table;
-- **a second process for the worker** — the worker runs inside the API process. Splitting
+- **a second process for the worker**: the worker runs inside the API process. Splitting
   them means a second binary, which is yours to add.
 
 The code is in your tree, with no banner telling you not to touch it.

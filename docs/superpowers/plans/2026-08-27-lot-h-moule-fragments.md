@@ -1,15 +1,15 @@
-# Lot H — Le moule des fragments : plan d'implémentation
+# Lot H · Le moule des fragments : plan d'implémentation
 
-> **Pour un agent exécutant :** SOUS-SKILL REQUIS — `superpowers:test-driven-development`
+> **Pour un agent exécutant :** SOUS-SKILL REQUIS : `superpowers:test-driven-development`
 > pour chaque tâche. Les étapes sont cochables (`- [ ]`).
 
-**But :** apprendre à `rbs add` à installer un fragment qui apporte du code Rust — des
-insertions d'ancres, une migration, des patchs de manifeste et de configuration — **sans
+**But :** apprendre à `rbs add` à installer un fragment qui apporte du code Rust (des
+insertions d'ancres, une migration, des patchs de manifeste et de configuration) **sans
 que le CLI connaisse aucune feature par son nom**.
 
 **Architecture :** un `feature.toml` par répertoire de `templates/features` déclare ce que
 l'installation fait au projet ; `add` en devient l'interprète générique. Les briques
-existent déjà et se réutilisent telles quelles — `ancres::inserer`, `plan::Constructeur`,
+existent déjà et se réutilisent telles quelles : `ancres::inserer`, `plan::Constructeur`,
 `plan::PatchToml`, `metadata::ajouter_feature_a_dependance`, `plan::application`. Ce lot
 câble, il n'invente pas.
 
@@ -22,7 +22,7 @@ câble, il n'invente pas.
 
 - **Ce lot ne touche que `crates/rbs-cli/`.** Le lot G travaille en parallèle dans
   `crates/rbs-core/`. Ne modifier aucun fichier de `rbs-core`, d'`examples/`, de `docs/`
-  — ni **`TODO.md`**, qui est coché par l'orchestrateur.
+  : ni **`TODO.md`**, qui est coché par l'orchestrateur.
 - **`add.rs` compte 358 lignes**, au-delà du seuil de scission du CLAUDE.md. Ce lot lui
   ajoute de la matière : sortir le manifeste et son interprétation dans leurs propres
   modules, ne pas gonfler `add.rs`.
@@ -36,8 +36,7 @@ câble, il n'invente pas.
 
 ## Le format `feature.toml`
 
-La spec §2.4 en donne la forme. Ce plan **comble trois points qu'elle ne montre pas** —
-le nom de la migration, la section de configuration et la variable d'environnement — et
+La spec §2.4 en donne la forme. Ce plan **comble trois points qu'elle ne montre pas** (le nom de la migration, la section de configuration et la variable d'environnement) et
 fixe le schéma complet :
 
 ```toml
@@ -77,31 +76,31 @@ commentaire = "Secret de signature HS256, au moins 32 octets"
 `docker` et `ci` sans toucher à leurs tests : leur manifeste ne portera qu'un
 `[feature] description`.
 
-**Toutes les structs portent `#[serde(deny_unknown_fields)]`** — le `✓` de `H1` l'exige :
+**Toutes les structs portent `#[serde(deny_unknown_fields)]`** : le `✓` de `H1` l'exige :
 un champ inconnu doit être une erreur nommant le champ *et* le fichier, pas un silence.
 
 ## Structure de fichiers
 
 | Fichier | Responsabilité |
 |---|---|
-| `crates/rbs-cli/src/manifeste.rs` | **créé** — le schéma `feature.toml`, sa lecture, ses erreurs |
-| `crates/rbs-cli/src/add/mod.rs` | `add.rs` **déplacé** — orchestration, inchangée dans son esprit |
-| `crates/rbs-cli/src/add/installation.rs` | **créé** — traduit un `Manifeste` en actions de plan |
-| `crates/rbs-cli/src/plan/action.rs` | **modifié** — actions de section TOML et de ligne `.env` |
-| `crates/rbs-cli/templates/features/docker/feature.toml` | **créé** — manifeste trivial |
-| `crates/rbs-cli/templates/features/ci/feature.toml` | **créé** — manifeste trivial |
-| `crates/rbs-cli/tests/integration_add.rs` | **modifié** — les 4 tests actuels **intacts**, nouveaux ajoutés |
+| `crates/rbs-cli/src/manifeste.rs` | **créé** : le schéma `feature.toml`, sa lecture, ses erreurs |
+| `crates/rbs-cli/src/add/mod.rs` | `add.rs` **déplacé** : orchestration, inchangée dans son esprit |
+| `crates/rbs-cli/src/add/installation.rs` | **créé** : traduit un `Manifeste` en actions de plan |
+| `crates/rbs-cli/src/plan/action.rs` | **modifié** : actions de section TOML et de ligne `.env` |
+| `crates/rbs-cli/templates/features/docker/feature.toml` | **créé** : manifeste trivial |
+| `crates/rbs-cli/templates/features/ci/feature.toml` | **créé** : manifeste trivial |
+| `crates/rbs-cli/tests/integration_add.rs` | **modifié** : les 4 tests actuels **intacts**, nouveaux ajoutés |
 
 **Commande de preuve du lot :**
 `cargo test -p rbs-cli --bins` et `cargo test -p rbs-cli --test integration_add`.
 
 ---
 
-### Tâche H1 — Format `feature.toml` et son parseur
+### Tâche H1 · Format `feature.toml` et son parseur
 
 **Fichiers :** créer `crates/rbs-cli/src/manifeste.rs` ; le déclarer dans `lib.rs`.
 
-**Produit** (ce dont H2 à H6 dépendent — noms et types exacts) :
+**Produit** (ce dont H2 à H6 dépendent : noms et types exacts) :
 
 ```rust
 pub(crate) struct Manifeste {
@@ -136,7 +135,7 @@ pub(crate) enum Erreur {
 l'affichage du plan varierait d'une exécution à l'autre et les tests deviendraient
 instables.
 
-- [ ] **Étape 1 — Écrire les deux tests d'abord**, dans `manifeste.rs` :
+- [ ] **Étape 1 : Écrire les deux tests d'abord**, dans `manifeste.rs` :
 
 ```rust
 #[test]
@@ -162,38 +161,38 @@ fn un_manifeste_minimal_ne_declare_que_sa_description() {
 }
 ```
 
-- [ ] **Étape 2 — Les voir échouer.** `cargo test -p rbs-cli --bins manifeste::`
+- [ ] **Étape 2 : Les voir échouer.** `cargo test -p rbs-cli --bins manifeste::`
 
-- [ ] **Étape 3 — Implémenter.** `#[serde(deny_unknown_fields)]` sur **chaque** struct.
+- [ ] **Étape 3 : Implémenter.** `#[serde(deny_unknown_fields)]` sur **chaque** struct.
       Vérifier que `toml` est déjà une dépendance de `rbs-cli` (`grep toml
       crates/rbs-cli/Cargo.toml`) ; `toml_edit` seul ne suffit pas à désérialiser.
 
-- [ ] **Étape 4 — Les voir passer.** `cargo test -p rbs-cli --bins manifeste::` → 3 passed.
+- [ ] **Étape 4 : Les voir passer.** `cargo test -p rbs-cli --bins manifeste::` → 3 passed.
 
-- [ ] **Étape 5 — Éprouver.** Retirer `deny_unknown_fields` → le deuxième test doit
+- [ ] **Étape 5 : Éprouver.** Retirer `deny_unknown_fields` → le deuxième test doit
       **échouer**. Remettre.
 
-- [ ] **Étape 6 — fmt, clippy, commit.**
+- [ ] **Étape 6 : fmt, clippy, commit.**
       `git commit -m "feat(cli): déclare ce qu'un fragment de feature installe"`
 
 ---
 
-### Tâche H2 — `add` interprète le manifeste ; `docker` et `ci` migrés
+### Tâche H2 · `add` interprète le manifeste ; `docker` et `ci` migrés
 
 **Le `✓` de cette tâche est une contrainte de non-régression : les tests actuels d'`add`
 passent SANS ÊTRE MODIFIÉS.** Si un test doit changer, le comportement a changé, et c'est
-un échec de la tâche — pas une occasion de retoucher le test.
+un échec de la tâche : pas une occasion de retoucher le test.
 
 **Fichiers :** `add.rs` → `add/mod.rs` ; créer `add/installation.rs` ; créer les deux
 `feature.toml` triviaux.
 
-- [ ] **Étape 1 — Lire l'existant avant d'écrire.** `crates/rbs-cli/src/add.rs` en
+- [ ] **Étape 1 : Lire l'existant avant d'écrire.** `crates/rbs-cli/src/add.rs` en
       entier, `templates.rs` (`Source::feature`, `fichiers()`), et
       `crates/rbs-cli/tests/integration_add.rs` (les 4 tests à ne pas casser).
 
-- [ ] **Étape 2 — Le piège de cette tâche.** `Source::fichiers()` liste **tout** le
+- [ ] **Étape 2 : Le piège de cette tâche.** `Source::fichiers()` liste **tout** le
       répertoire du fragment : `feature.toml` s'y trouverait, et serait copié dans le
-      projet de l'utilisateur. Les tests actuels comptent les fichiers écrits — ils
+      projet de l'utilisateur. Les tests actuels comptent les fichiers écrits : ils
       tomberaient. **`feature.toml` doit être exclu de la copie**, dans `templates.rs`.
       Écrire ce test d'abord :
 
@@ -205,18 +204,18 @@ fn le_manifeste_du_fragment_n_est_pas_copie_dans_le_projet() {
 }
 ```
 
-- [ ] **Étape 3 — Le voir échouer**, puis exclure `feature.toml`, puis le voir passer.
+- [ ] **Étape 3 : Le voir échouer**, puis exclure `feature.toml`, puis le voir passer.
 
-- [ ] **Étape 4 — Écrire les manifestes triviaux.**
+- [ ] **Étape 4 : Écrire les manifestes triviaux.**
       `templates/features/docker/feature.toml` et `templates/features/ci/feature.toml`,
       chacun réduit à `[feature]` + `description`.
 
-- [ ] **Étape 5 — Brancher la lecture.** `planifier()` lit le `feature.toml` du fragment
+- [ ] **Étape 5 : Brancher la lecture.** `planifier()` lit le `feature.toml` du fragment
       et le passe à `installation::actions(&manifeste, ...)`. Un fragment **sans**
       manifeste doit rester une erreur claire, pas un panic. Avec un manifeste trivial,
       le plan produit doit être **exactement** celui d'aujourd'hui.
 
-- [ ] **Étape 6 — La preuve du `✓`.** Lancer, et lire :
+- [ ] **Étape 6 : La preuve du `✓`.** Lancer, et lire :
 
 ```bash
 git diff --stat -- crates/rbs-cli/tests/integration_add.rs   # attendu : aucune ligne
@@ -227,24 +226,24 @@ cargo test -p rbs-cli --bins                                 # tout vert
       **Le premier `git diff` fait partie de la preuve** : il établit que les tests n'ont
       pas été retouchés. Le consigner.
 
-- [ ] **Étape 7 — fmt, clippy, commit.**
+- [ ] **Étape 7 : fmt, clippy, commit.**
       `git commit -m "refactor(cli): fait de add l'interprète du manifeste des fragments"`
 
 ---
 
-### Tâche H3 — Insertions dans les ancres déclarées
+### Tâche H3 · Insertions dans les ancres déclarées
 
 **Fichiers :** `add/installation.rs`.
 
 **Consomme :** `manifeste::InsertionDeclaree` (H1), `ancres::{ANCRES, inserer, Absente}`,
-`plan::Constructeur::inserer` (existants — les lire avant d'écrire).
+`plan::Constructeur::inserer` (existants : les lire avant d'écrire).
 
 Le nom d'ancre du manifeste (`"features"`) se résout contre `ancres::ANCRES` par son
 champ `nom`. Un nom inconnu est une erreur du manifeste, pas un silence.
 
-- [ ] **Étape 1 — Écrire les deux tests d'abord.** Le second est le plus important : il
+- [ ] **Étape 1 (Écrire les deux tests d'abord.** Le second est le plus important : il
       décrit le comportement que le CLAUDE.md impose et qu'aucun raccourci ne doit
-      contourner — **ancre absente → rien n'est écrit, le bloc à coller est affiché,
+      contourner) **ancre absente → rien n'est écrit, le bloc à coller est affiché,
       sortie en erreur.**
 
 ```rust
@@ -260,27 +259,27 @@ champ `nom`. Un nom inconnu est une erreur du manifeste, pas un silence.
 }
 ```
 
-- [ ] **Étape 2 — Les voir échouer**, implémenter, les voir passer.
+- [ ] **Étape 2 : Les voir échouer**, implémenter, les voir passer.
 
-- [ ] **Étape 3 — Éprouver.** Faire ignorer l'ancre absente → le second test doit
+- [ ] **Étape 3 : Éprouver.** Faire ignorer l'ancre absente → le second test doit
       **échouer** en trouvant le projet modifié. Remettre.
 
-- [ ] **Étape 4 — fmt, clippy, commit.**
+- [ ] **Étape 4 : fmt, clippy, commit.**
       `git commit -m "feat(cli): insère dans les ancres qu'un fragment déclare"`
 
 ---
 
-### Tâche H4 — Migration horodatée déposée par un fragment
+### Tâche H4 · Migration horodatée déposée par un fragment
 
 **Fichiers :** `add/installation.rs`.
 
 **Consomme :** `manifeste::MigrationDeclaree` (H1) et la génération de migration
-existante — **la lire avant d'écrire** : `crates/rbs-cli/src/generate/migration.rs` et
+existante : **la lire avant d'écrire** : `crates/rbs-cli/src/generate/migration.rs` et
 `crates/rbs-cli/src/migrate/nouvelle.rs` portent déjà le format horodaté. Ne pas en
 réinventer un second : deux formats d'horodatage dans le même projet, ce sont deux
 ordres de migration possibles.
 
-- [ ] **Étape 1 — Écrire les deux tests d'abord :**
+- [ ] **Étape 1 : Écrire les deux tests d'abord :**
 
 ```rust
 #[test] fn la_migration_du_fragment_est_deposee_au_format_horodate() {
@@ -292,20 +291,20 @@ ordres de migration possibles.
 }
 ```
 
-- [ ] **Étape 2 — Les voir échouer**, implémenter, les voir passer.
+- [ ] **Étape 2 : Les voir échouer**, implémenter, les voir passer.
       `cargo test -p rbs-cli --bins installation::`
 
-- [ ] **Étape 3 — fmt, clippy, commit.**
+- [ ] **Étape 3 : fmt, clippy, commit.**
       `git commit -m "feat(cli): dépose la migration horodatée d'un fragment"`
 
 ---
 
-### Tâche H5 — Patchs de `Cargo.toml`, `config/default.toml` et `.env.example`
+### Tâche H5 · Patchs de `Cargo.toml`, `config/default.toml` et `.env.example`
 
 **Fichiers :** `add/installation.rs`, `crates/rbs-cli/src/plan/action.rs`.
 
 **Consomme :** `plan::PatchToml::AjouterFeatureADependance` et
-`metadata::ajouter_feature_a_dependance` — **ils existent déjà et n'ont aucun appelant**.
+`metadata::ajouter_feature_a_dependance` : **ils existent déjà et n'ont aucun appelant**.
 Le doc-comment de `action.rs` le dit : « Le premier à s'en servir sera `add auth`, en
 v0.2. » C'est cette tâche. Ne pas écrire un second chemin de patch à côté.
 
@@ -313,7 +312,7 @@ Restent à créer : une action de **section TOML** (`config/default.toml` n'est 
 manifeste Cargo) et une action de **ligne de fichier texte** (`.env.example`). Les deux
 doivent être idempotentes : une section déjà présente ne se réécrit pas.
 
-- [ ] **Étape 1 — Écrire les trois tests d'abord :**
+- [ ] **Étape 1 : Écrire les trois tests d'abord :**
 
 ```rust
 #[test] fn rbs_core_gagne_la_feature_sans_que_le_reste_soit_reformate() {
@@ -334,21 +333,21 @@ mise en forme, mais une implémentation qui re-sérialiserait le document passer
 `assert` trop lâche. **Comparer ligne à ligne**, pas seulement vérifier que la feature
 est là.
 
-- [ ] **Étape 2 — Les voir échouer**, implémenter, les voir passer.
+- [ ] **Étape 2 : Les voir échouer**, implémenter, les voir passer.
 
-- [ ] **Étape 3 — Éprouver.** Remplacer le patch `toml_edit` par une re-sérialisation
+- [ ] **Étape 3 : Éprouver.** Remplacer le patch `toml_edit` par une re-sérialisation
       complète → le test des commentaires doit **échouer**. Remettre.
 
-- [ ] **Étape 4 — fmt, clippy, commit.**
+- [ ] **Étape 4 : fmt, clippy, commit.**
       `git commit -m "feat(cli): patche le manifeste, la configuration et l'exemple d'environnement"`
 
 ---
 
-### Tâche H6 — Idempotence et tout-ou-rien sur un fragment à code Rust
+### Tâche H6 · Idempotence et tout-ou-rien sur un fragment à code Rust
 
 **Fichiers :** `crates/rbs-cli/tests/integration_add.rs` (ajouts uniquement).
 
-**Consomme :** `metadata` (`[package.metadata.rbs]`) et `plan::application` — dont `E6` a
+**Consomme :** `metadata` (`[package.metadata.rbs]`) et `plan::application`, dont `E6` a
 prouvé le rollback. Cette tâche l'**éprouve sur un fragment à code Rust**, elle ne le
 réécrit pas.
 
@@ -356,11 +355,11 @@ réécrit pas.
 Un développeur qui supprime un fichier installé ne doit pas voir la feature se
 réinstaller à moitié.
 
-- [ ] **Étape 1 — Un fragment de test.** Ce lot n'a pas de fragment à code Rust : `auth`
+- [ ] **Étape 1 : Un fragment de test.** Ce lot n'a pas de fragment à code Rust : `auth`
       est le lot I. En fabriquer un dans un `--template-dir` temporaire, portant un
       manifeste qui exerce les six sections. C'est aussi le premier bout-à-bout du moule.
 
-- [ ] **Étape 2 — Écrire les deux tests d'abord :**
+- [ ] **Étape 2 : Écrire les deux tests d'abord :**
 
 ```rust
 #[test] fn deux_installations_successives_n_ecrivent_rien_la_seconde() {
@@ -372,14 +371,14 @@ réinstaller à moitié.
 }
 ```
 
-- [ ] **Étape 3 — Les voir échouer**, implémenter, les voir passer.
+- [ ] **Étape 3 : Les voir échouer**, implémenter, les voir passer.
       `cargo test -p rbs-cli --test integration_add`
 
-- [ ] **Étape 4 — Éprouver.** Retirer la restauration → le second test doit **échouer**.
+- [ ] **Étape 4 : Éprouver.** Retirer la restauration → le second test doit **échouer**.
       Remettre. Faire porter l'idempotence sur la présence des fichiers plutôt que sur
       les métadonnées, supprimer un fichier, relancer → le premier test doit **échouer**.
 
-- [ ] **Étape 5 — fmt, clippy, commit.**
+- [ ] **Étape 5 : fmt, clippy, commit.**
       `git commit -m "test(cli): éprouve l'idempotence et le tout-ou-rien d'un fragment à code"`
 
 ---
@@ -395,14 +394,14 @@ wc -l crates/rbs-cli/src/add/*.rs crates/rbs-cli/src/manifeste.rs # aucun fichie
 ```
 
 Puis un bout-à-bout réel, qui est la seule preuve que le moule fonctionne hors des tests :
-`rbs new` dans un répertoire temporaire, `rbs add docker`, `rbs add ci` — comportement
+`rbs new` dans un répertoire temporaire, `rbs add docker`, `rbs add ci` : comportement
 identique à celui d'avant le lot.
 
 ## À rapporter
 
 Pour **chaque** tâche `H1`…`H6`, et séparément : la commande exacte, son résultat réel,
 et le résultat de l'étape « éprouver » (quelle mutation, quel test est tombé). Pour `H2`,
-joindre la sortie de `git diff --stat` sur `integration_add.rs` — c'est **le** `✓` de la
+joindre la sortie de `git diff --stat` sur `integration_add.rs` : c'est **le** `✓` de la
 tâche. Signaler toute tâche dont un `✓` n'a **pas** pu être prouvé : elle restera `- [ ]`
 avec une annotation `PARTIEL`, ce qui est un résultat acceptable ; un `✓` déclaré sans
 preuve ne l'est pas.

@@ -1,4 +1,4 @@
-# I5 — Logout et révocation
+# I5 · Logout et révocation
 
 ## But
 
@@ -7,7 +7,7 @@ Fermer une session sans toucher aux autres, et prouver que les autres tiennent.
 ## Ce qui existe déjà
 
 `logout` est la moitié de `refresh` : même empreinte, même `consommer`, sans réémission.
-Rien de neuf dans `repository.rs` — `find_refresh_token` et `consommer` suffisent, ce qui
+Rien de neuf dans `repository.rs` : `find_refresh_token` et `consommer` suffisent, ce qui
 est le signe que la rotation d'I4 avait la bonne granularité.
 
 ## Signature
@@ -31,7 +31,7 @@ révoquer par ligne. Les deux autres suivent de `consommer`, déjà éprouvée e
 
 1. Tests rouges : 204, refresh révoqué refusé, seconde session intacte.
 2. `service.rs` : corps de `logout`.
-3. Morsure : faire révoquer toutes les lignes du compte — le troisième test doit tomber.
+3. Morsure : faire révoquer toutes les lignes du compte : le troisième test doit tomber.
 
 ## Hors périmètre
 

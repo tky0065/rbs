@@ -1,4 +1,4 @@
-# Secrets hors des journaux, `.env` fermé, CI épinglée — plan d'implémentation
+# Secrets hors des journaux, `.env` fermé, CI épinglée · plan d'implémentation
 
 > **Pour l'agent :** SOUS-SKILL REQUIS : superpowers:executing-plans. Les étapes se cochent (`- [ ]`).
 
@@ -7,11 +7,11 @@ rbs soit en 0600, et que la CI engendrée épingle ses actions par SHA, tenues �
 Dependabot.
 
 **Design validé** (le 2026-09-14, par le mainteneur) :
-- Redis : `rbs-core` expose le masquage de `db.rs`, `pub fn rbs_core::db::redact_url(url: &str) -> String` —
+- Redis : `rbs-core` expose le masquage de `db.rs`, `pub fn rbs_core::db::redact_url(url: &str) -> String` :
   additif, dans la 1.5.0 non publiée ; les projets engendrés en 1.5.0 dépendent de
   `rbs-core` 1.5.0. Les fragments `redis` et `rate-limit` l'appellent.
 - `.env` : tout `.env` que rbs écrit finit en 0600 sous Unix, **y compris** un `.env`
-  existant en 0644 — c'est ce qui protège un projet antérieur au prochain `rbs add auth`.
+  existant en 0644 : c'est ce qui protège un projet antérieur au prochain `rbs add auth`.
   Aucune fenêtre où le secret est écrit en 0644 : droits posés sur le descripteur avant
   l'écriture du contenu.
 - CI : trois actions épinglées par SHA avec la version en commentaire, et un
@@ -77,7 +77,7 @@ page de doc de `rbs-core` si elle liste `db::connect` (`grep -rn 'db::connect' d
 (écriture **et** restauration du `undo`) ; tout autre écrivain du `.env` :
 `grep -rn 'FICHIER_ENV\|"\.env"' crates/rbs-cli/src | grep -v test` (ex. `doctor --fix`).
 
-**Interface produite :** `crate::secret::write(path: &Path, contenu: &[u8]) -> io::Result<()>` —
+**Interface produite :** `crate::secret::write(path: &Path, contenu: &[u8]) -> io::Result<()>` :
 `fs::write` ordinaire, sauf pour un fichier nommé `.env` : ouvert par
 `OpenOptions::new().write(true).create(true).truncate(true)` avec `.mode(0o600)` sous
 `cfg(unix)`, puis `file.set_permissions(Permissions::from_mode(0o600))` **avant**
@@ -100,12 +100,12 @@ contrôle les fichiers du fragment `ci` (`grep -rn 'ci.yml' crates/rbs-cli/src/d
 
 SHA relevés le 2026-09-14 (`gh api repos/<dépôt>/commits/<ref>`) :
 - `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1`
-- `dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable` — **ajouter**
+- `dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable` : **ajouter**
   `toolchain: stable` sous `with:` : l'action déduit la toolchain du nom de la référence,
   qu'un SHA ne porte pas.
 - `Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2`
 
-- [ ] Test dans `templates.rs` : `every_action_of_the_generated_ci_is_pinned_by_a_sha` —
+- [ ] Test dans `templates.rs` : `every_action_of_the_generated_ci_is_pinned_by_a_sha` :
   rendre `ci.yml.jinja` (postgres et mysql), chaque ligne `uses:` porte `@` suivi de 40
   hexadécimaux. Et `dependabot.yml` est déclaré par le fragment. Le voir échouer.
 - [ ] Épingler ; commentaire *pourquoi* au-dessus des `steps` (un tag se déplace, un SHA

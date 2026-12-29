@@ -1,4 +1,4 @@
-# `rbs add docker` — plan d'implémentation
+# `rbs add docker` · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:test-driven-development.
 
@@ -7,7 +7,7 @@
 sur une base migrée.
 
 **Architecture:** `add` n'invente aucune mécanique. Elle reprend la séquence de
-`generate::commande` — racine, garde Git, plan, affichage, application — sur un catalogue
+`generate::commande` (racine, garde Git, plan, affichage, application) sur un catalogue
 de fichiers rendus depuis `templates/features/<feature>/`. Aucune ancre n'est touchée :
 le plan ne porte que des `Creer` et un `PatchToml::InscrireFeature`, dont `action.rs`
 annonce déjà qu'il les attend.
@@ -39,11 +39,11 @@ assumée de D7 (PostgreSQL 18 minimum, l. 38).
 - Create: `templates/features/docker/Dockerfile.jinja`
 - Create: `templates/features/docker/docker-compose.yml.jinja`
 - Create: `templates/features/docker/.dockerignore.jinja`
-- Create: `crates/rbs-cli/src/add/mod.rs` — séquence commune, dispatch, erreurs
-- Create: `crates/rbs-cli/src/add/docker.rs` — catalogue et contexte de rendu de `docker`
-- Modify: `crates/rbs-cli/src/templates.rs` — `Source::feature`, second `include_dir!`
-- Modify: `crates/rbs-cli/src/metadata.rs` — `nom_du_paquet`
-- Modify: `crates/rbs-cli/src/main.rs` — `mod add;`, bras `Commands::Add`
+- Create: `crates/rbs-cli/src/add/mod.rs` : séquence commune, dispatch, erreurs
+- Create: `crates/rbs-cli/src/add/docker.rs` : catalogue et contexte de rendu de `docker`
+- Modify: `crates/rbs-cli/src/templates.rs` : `Source::feature`, second `include_dir!`
+- Modify: `crates/rbs-cli/src/metadata.rs` : `nom_du_paquet`
+- Modify: `crates/rbs-cli/src/main.rs` : `mod add;`, bras `Commands::Add`
 
 ---
 
@@ -51,10 +51,10 @@ assumée de D7 (PostgreSQL 18 minimum, l. 38).
 
 **Interfaces:**
 - `Source::feature(repertoire: Option<&Path>, feature: &str) -> Result<Source, Inconnue>`
-  — `repertoire` est celui de `--template-dir`, auquel le nom de la feature est joint.
+  : `repertoire` est celui de `--template-dir`, auquel le nom de la feature est joint.
 - `Source::fichiers()` inchangée : elle rend les mêmes `Fichier { destination, source }`,
   triés, suffixe retiré.
-- `Inconnue { feature: String }` — feature dont aucun répertoire n'existe.
+- `Inconnue { feature: String }` : feature dont aucun répertoire n'existe.
 
 - [ ] **Step 1: Écrire les tests qui échouent**
 
@@ -87,26 +87,26 @@ Run: `cargo test -p rbs-cli --bins templates::` → Expected: FAIL.
 
 - [ ] **Step 2: Écrire les trois templates de `docker`**
 
-`Dockerfile` — deux étapes, `rust:1-slim` puis `debian:trixie-slim`. `sea-orm` tire
+`Dockerfile` : deux étapes, `rust:1-slim` puis `debian:trixie-slim`. `sea-orm` tire
 `runtime-tokio-rustls` : aucune dépendance à OpenSSL, donc rien à installer côté builder.
 L'étape finale reçoit `ca-certificates`, un utilisateur non privilégié, `config/`, et les
-**deux** binaires du workspace dans `/usr/local/bin` — le service one-shot a besoin de
+**deux** binaires du workspace dans `/usr/local/bin` : le service one-shot a besoin de
 `migration`. `CMD ["{@ nom_projet @}"]`, sans `ENTRYPOINT`, pour qu'un `command:` du
 compose puisse lui substituer `migration up`.
 
-`docker-compose.yml` — `db` (`postgres:18-alpine`, `pg_isready` en healthcheck, volume
+`docker-compose.yml` : `db` (`postgres:18-alpine`, `pg_isready` en healthcheck, volume
 nommé), `migrate` (même image, `command: ["migration", "up"]`, `restart: "no"`), `api`
 (`RBS_SERVER__HOST=0.0.0.0`, port 8080 publié). Le chaînage est
 `db: service_healthy` → `migrate: service_completed_successfully` → `api`.
 
-`.dockerignore` — `target`, `.git`, `.github`, `.env` : le contexte de build ne porte ni
+`.dockerignore` : `target`, `.git`, `.github`, `.env` : le contexte de build ne porte ni
 la cible de compilation, ni les secrets, dont les valeurs viennent du compose.
 
 - [ ] **Step 3: Implémenter `Source::feature`, puis vérifier**
 
 Run: `cargo test -p rbs-cli --bins templates::` → Expected: PASS.
 
-- [ ] **Step 4: Commit** — `feat(cli): embarque les fragments de feature`
+- [ ] **Step 4: Commit** : `feat(cli): embarque les fragments de feature`
 
 ---
 
@@ -117,9 +117,9 @@ Run: `cargo test -p rbs-cli --bins templates::` → Expected: PASS.
 - Modify: `crates/rbs-cli/src/metadata.rs`, `crates/rbs-cli/src/main.rs`
 
 **Interfaces:**
-- `pub(crate) fn planifier(options: &Options) -> Result<Planifiee, Erreur>` — `Options
+- `pub(crate) fn planifier(options: &Options) -> Result<Planifiee, Erreur>` : `Options
   { feature, repertoire, force, template_dir }`, `Planifiee { plan, fichiers }`.
-- `pub fn nom_du_paquet(cargo_toml: &Path) -> Result<String, Erreur>` dans `metadata` —
+- `pub fn nom_du_paquet(cargo_toml: &Path) -> Result<String, Erreur>` dans `metadata` :
   `package.name`, dont les templates tirent le nom du binaire et celui de la base.
 - Le contexte de rendu est `{ nom_projet, nom_crate }`, `nom_crate` étant `nom_projet`
   tirets remplacés par des soulignés, comme `new::nom_crate`.
@@ -171,11 +171,11 @@ plan, appliquer, rendre compte. Le `nommer` de `main.rs` perd sa branche `Add`.
 
 Run: `cargo test -p rbs-cli` → Expected: PASS.
 
-- [ ] **Step 3: Commit** — `feat(cli): ajoute la commande add et la feature docker`
+- [ ] **Step 3: Commit** : `feat(cli): ajoute la commande add et la feature docker`
 
 ---
 
-### Task 3: Le critère — `docker compose up`
+### Task 3: Le critère · `docker compose up`
 
 - [ ] **Step 1: Générer un projet, l'équiper, le démarrer**
 
@@ -189,7 +189,7 @@ docker compose down -v
 ```
 
 Consigner la sortie réelle de `curl` et l'état des trois services. Un `/health` qui répond
-prouve les deux moitiés du critère : l'API écoute, et sa base est joignable — le service
+prouve les deux moitiés du critère : l'API écoute, et sa base est joignable : le service
 `migrate` a nécessairement abouti pour que `api` démarre.
 
 - [ ] **Step 2: Vérifications finales**
@@ -202,7 +202,7 @@ cargo test --workspace
 
 - [ ] **Step 3: Cocher E7 dans `TODO.md`, avec sa preuve sur une ligne**
 
-- [ ] **Step 4: Commit** — `docs: acte la commande add docker`
+- [ ] **Step 4: Commit** : `docs: acte la commande add docker`
 
 ## Après le plan
 

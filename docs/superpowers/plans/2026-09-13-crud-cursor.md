@@ -1,4 +1,4 @@
-# `rbs generate crud --cursor` — plan d'implémentation
+# `rbs generate crud --cursor` · plan d'implémentation
 
 > **Pour les agents :** sous-skill requis : `superpowers:subagent-driven-development`.
 > Les étapes se suivent en cases `- [ ]`.

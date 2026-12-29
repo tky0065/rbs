@@ -1,4 +1,4 @@
-# Squelette de projet généré — conception
+# Squelette de projet généré · conception
 
 Ce document fige le contenu de `templates/project/`, le squelette que `rbs new` déroule.
 Il est plus détaillé que les autres notes de conception parce que C3, C7 et tout le lot D
@@ -16,7 +16,7 @@ Ce n'est pas cosmétique. Un fichier réellement nommé `.gitignore` sous
 `templates/project/` serait lu par Git comme un `.gitignore` du dépôt rbs lui-même et
 retirerait des fichiers du suivi. Le suffixe supprime cette classe de problème d'un coup :
 il empêche aussi Cargo de découvrir un `Cargo.toml` qui n'est pas un manifeste, et
-rust-analyzer d'analyser des `.rs` qui ne compilent pas — ils contiennent des `{@ … @}`.
+rust-analyzer d'analyser des `.rs` qui ne compilent pas : ils contiennent des `{@ … @}`.
 
 ## 2. Arborescence
 
@@ -112,7 +112,7 @@ async fn main() -> anyhow::Result<()> {
 }
 ```
 
-L'ordre des cinq étapes — logs, configuration, base, routeur, écoute — est la seule chose
+L'ordre des cinq étapes (logs, configuration, base, routeur, écoute) est la seule chose
 que ce fichier a à dire. `logs::init()` vient en premier pour que l'échec du chargement de
 configuration soit lui-même journalisé.
 
@@ -176,8 +176,8 @@ s'exécute le plus à l'extérieur, et le span ouvert par `trace` porte déjà l
 
 Feature vitrine mince : deux fichiers. `rbs-core` fournit déjà le handler et sa
 vérification de base ; la dupliquer serait du code que le noyau devrait maintenir deux
-fois. Ce que le projet gagne, c'est un exemple de la forme d'une feature — un `mod.rs`
-exposant `routes()`, un `controller.rs` portant les annotations utoipa — sous les yeux du
+fois. Ce que le projet gagne, c'est un exemple de la forme d'une feature (un `mod.rs`
+exposant `routes()`, un `controller.rs` portant les annotations utoipa) sous les yeux du
 développeur dès la génération, et éditable.
 
 `mod.rs` :
@@ -196,7 +196,7 @@ pub fn routes() -> Router<AppState> {
 ```
 
 **`controller` est un module public, et l'ancre `<rbs:openapi>` reçoit le chemin complet
-du handler** — `crate::health::controller::sante`, jamais un ré-export. C'est
+du handler** : `crate::health::controller::sante`, jamais un ré-export. C'est
 une contrainte d'utoipa, pas un choix de style : `#[utoipa::path]` génère à côté du
 handler une struct `__path_sante`, et `paths(...)` la résout dans le module du dernier
 segment du chemin donné. Un `pub use controller::sante;` laisserait cette struct
@@ -234,7 +234,7 @@ pub async fn sante(state: State<AppState>) -> Response {
 ```
 
 La route est montée par le projet, pas par le noyau : c'est ce qui la rend éditable. Seule
-la logique — le `ping` de la base et le corps de la réponse — reste dans `rbs-core`, qui
+la logique (le `ping` de la base et le corps de la réponse) reste dans `rbs-core`, qui
 n'a aucune raison de varier d'un projet à l'autre. Monter directement
 `rbs_core::health::routes()` aurait privé le développeur du point d'entrée qu'il modifiera
 le premier.
@@ -277,7 +277,7 @@ pub fn routes(config: &rbs_core::Config) -> Router<AppState> {
 
 `config.docs` n'existe pas encore dans `rbs_core::Config` : il est ajouté par la tâche
 `B10`, avec les deux champs `swagger_ui` et `openapi_json`, tous deux à `true` par défaut.
-Sans elle, §5.4 — « les deux sont désactivables par configuration en production » — resterait
+Sans elle, §5.4 (« les deux sont désactivables par configuration en production ») resterait
 lettre morte.
 
 ### `Cargo.toml`

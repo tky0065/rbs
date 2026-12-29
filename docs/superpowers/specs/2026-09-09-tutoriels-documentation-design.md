@@ -36,7 +36,7 @@ tutoriel : un tutoriel sans code réel à citer violerait la règle du dépôt. 
 leur seule page, et c'est la limite explicite de cette section.
 
 **Conséquence assumée de T4** : le lecteur construit dans le prologue un projet à lui,
-tandis que le code cité vient de `file-drop` ou `newsletter-queue` — d'autres noms, et des
+tandis que le code cité vient de `file-drop` ou `newsletter-queue` : d'autres noms, et des
 projets qui portent des modules voisins. Chaque page porte donc en tête une admonition de
 provenance, rigoureusement identique d'une page à l'autre, plutôt que de laisser croire
 qu'il s'agit du même dossier.
@@ -63,29 +63,29 @@ contenu.
 
 L'ordre 3 → 4 → 5 suit `file-drop` : le dépôt du fichier, l'accusé qu'il déclenche, puis
 le cache que ses écritures invalident. Chaque page s'appuie sur ce que la précédente a
-posé, sans jamais l'exiger — les trois modules s'installent indépendamment.
+posé, sans jamais l'exiger : les trois modules s'installent indépendamment.
 
 ## 4. Anatomie d'une page
 
 Sept blocs, dans cet ordre, sur les neuf pages. La régularité est le service rendu au
 débutant : à la deuxième page il sait où regarder.
 
-1. **« Ce qu'on va construire »** — deux ou trois phrases nommant le cas et le résultat
+1. **« Ce qu'on va construire »** : deux ou trois phrases nommant le cas et le résultat
    final. Pas d'abstraction : « à la fin, `PUT /uploads/{id}/content` range le fichier et
    répond `204` ».
-2. **L'admonition de provenance** — identique sur les neuf pages : le code montré est lu
+2. **L'admonition de provenance** : identique sur les neuf pages : le code montré est lu
    dans `examples/<projet>`, que la CI compile ; chez le lecteur, les mêmes fichiers
    portent le nom de sa ressource.
-3. **« Il te faut »** — une ligne, un lien vers le prologue.
-4. **Les étapes numérotées** (`## 1.`, `## 2.`…, trois à cinq par page) — chacune est un
+3. **« Il te faut »** : une ligne, un lien vers le prologue.
+4. **Les étapes numérotées** (`## 1.`, `## 2.`…, trois à cinq par page) : chacune est un
    triplet strict : la commande, sa sortie, puis **une phrase disant ce que la sortie
    prouve**. Cette phrase est ce qui fait le niveau débutant ; sans elle, quinze lignes de
    `+ src/modules/…` défilent sans qu'on sache ce qui vient de se passer.
-5. **« Vérifier »** — un `curl` et sa réponse. Le tutoriel se termine sur quelque chose qui
+5. **« Vérifier »** : un `curl` et sa réponse. Le tutoriel se termine sur quelque chose qui
    répond, pas sur un fichier écrit.
-6. **« Ce qui a été installé »** — deux ou trois extraits `file=`/`region=`, chacun sous un
+6. **« Ce qui a été installé »** : deux ou trois extraits `file=`/`region=`, chacun sous un
    titre qui dit le rôle du fichier. Pas d'exhaustivité : le guide est là pour ça.
-7. **« Pour aller plus loin »** — le guide du module, la page CLI de la commande, le
+7. **« Pour aller plus loin »** : le guide du module, la page CLI de la commande, le
    tutoriel suivant.
 
 ### Extraits pressentis
@@ -101,14 +101,14 @@ l'implémentation confirme page par page :
 | 4 | `file-drop` : `modules/mail/service.rs` `send_template` et `send_detached`, `uploads/service.rs` `notify` |
 | 5 | `file-drop` : `modules/cache/mod.rs` `lecture` et `invalidate_prefix`, `uploads/service.rs` `list` |
 | 6 | `newsletter-queue` : `modules/jobs/newsletter.rs` `job`, `subscribers/service.rs` `broadcast`, `modules/jobs/mod.rs` `registry` |
-| 7 | `newsletter-queue` : `config/default.toml` `metriques`, `modules/observability/tests.rs` `cardinalite` — **la seule page susceptible d'exiger une région neuve**, l'exposition du listener n'en portant aucune |
+| 7 | `newsletter-queue` : `config/default.toml` `metriques`, `modules/observability/tests.rs` `cardinalite` : **la seule page susceptible d'exiger une région neuve**, l'exposition du listener n'en portant aucune |
 | 8 | `hello-crud` : `clients/ts/client.ts` `classe` et `methodes` |
 
 Le prologue ne cite pas de code : il ne montre que des commandes et leurs sorties.
 
 Toute région ajoutée l'est dans le fichier d'`examples/` concerné. `integration_examples`
 ignore les lignes de marqueur (`the_region_markers_are_ignored`), et
-`examples/README.md` couvre déjà ces éditions par une ligne générique — rien n'y est à
+`examples/README.md` couvre déjà ces éditions par une ligne générique : rien n'y est à
 ajouter.
 
 ## 5. Mécanisme de preuve
@@ -139,17 +139,17 @@ non marqués, comme ceux des guides. C'est une limite connue, pas un oubli.
 
 ## 6. Fichiers touchés
 
-**Créés — 20.**
+**Créés : 20.**
 
 - `docs/docs/tutorials/_category_.json` et neuf pages `.md` ;
 - leur miroir sous `docs/i18n/fr/docusaurus-plugin-content-docs/current/tutorials/`.
 
-**Modifiés — une dizaine, tous légers.**
+**Modifiés : une dizaine, tous légers.**
 
 - `docs/i18n/fr/docusaurus-plugin-content-docs/current.json` : la clé
   `sidebar.docsSidebar.category.Tutorials`, sur le modèle des deux qui y sont déjà ;
 - les positions : `tutorials` prend 3, et `architecture` (3→4), `cli` (4→5), `guides`
-  (5→6), `compatibility` (6→7) glissent d'un cran — du frontmatter et deux
+  (5→6), `compatibility` (6→7) glissent d'un cran : du frontmatter et deux
   `_category_.json`, dans les deux langues ;
 - `docs/docs/intro.md` et sa traduction : une entrée « Tutoriels » en tête de « Where to go
   next » ;
@@ -164,14 +164,14 @@ Cinq commandes, exécutées, avec leur sortie consignée dans le corps du commit
 | Ce qu'on vérifie | Commande |
 |---|---|
 | Les deux locales construisent, aucun lien mort, tout `file=`/`region=` résolu | `npm run clear && npm run build` (dans `docs/`) |
-| La charpente FR/EN coïncide — titres, méta des blocs, encarts, liens relatifs | `node scripts/parite.mjs` |
+| La charpente FR/EN coïncide : titres, méta des blocs, encarts, liens relatifs | `node scripts/parite.mjs` |
 | Les sorties citées sans base sont encore vraies | `cargo test -p rbs-cli --test integration_docs` |
 | Les sorties citées qui exigent un PostgreSQL | `cargo test -p rbs-cli --test integration_docs -- --ignored` |
 | Les régions ajoutées n'ont pas fait dériver les exemples | `cargo test -p rbs-cli --test integration_examples` |
 
 Le `build` est le garde-fou réel de la parité : la CI ne lance pas `parite.mjs`, et
 `onBrokenLinks: 'throw'` fait tomber le site sur un lien mort. `parite.mjs` compare en
-outre le dernier commit de chaque paire de pages — les deux langues partent donc dans le
+outre le dernier commit de chaque paire de pages : les deux langues partent donc dans le
 même commit, comme le `CLAUDE.md` l'exige déjà.
 
 ## 8. Hors périmètre

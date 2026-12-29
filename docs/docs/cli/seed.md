@@ -54,11 +54,11 @@ $ rbs seed
 
 Exit code 0, and cargo is never started. This is not a failure: a project that has
 generated no CRUD yet has nothing to seed, and saying so costs nothing. The absence of a
-compilation is what makes it instant — and, incidentally, what a test asserts by measuring
+compilation is what makes it instant, and, incidentally, what a test asserts by measuring
 the command's duration.
 
-A project whose `src/seeds/` is missing altogether — one created before the directory
-existed — gets a message naming the file to create and the `[[bin]]` block to add, rather
+A project whose `src/seeds/` is missing altogether (one created before the directory
+existed) gets a message naming the file to create and the `[[bin]]` block to add, rather
 than the manifest error cargo would have produced.
 
 ## The production refusal
@@ -69,7 +69,7 @@ $ RBS_ENV=production rbs seed
 erreur : RBS_ENV=production : les seeds sont des données de démonstration, et rbs refuse de les insérer en production — relancez avec --force si c'est bien ce que vous voulez
 ```
 
-Exit code 2 — the call is what lacks `--force` — and the project's binary is **not**
+Exit code 2 (the call is what lacks `--force`) and the project's binary is **not**
 launched: cargo does not even start.
 
 The guard lives in the command and not in the generated code, and that is deliberate. A
@@ -82,7 +82,7 @@ can remove it.
 :::warning
 `RBS_ENV` is read from the environment, not from the project. A shell where it is exported
 from an earlier command will refuse, and a production shell where it was never set will
-not. The variable is the same one that selects `config/production.toml` — see the
+not. The variable is the same one that selects `config/production.toml`: see the
 [configuration guide](../guides/configuration.md).
 :::
 

@@ -83,7 +83,7 @@ pub(crate) enum Statut {
 
 `PatchToml` ne porte qu'une variante : E3 y ajoutera l'ajout de dépendance et l'ajout
 d'une feature à une dépendance existante. La surface de `Effet` reste stable pendant ce
-temps — c'est la raison de l'enum imbriqué plutôt que de trois variantes à plat.
+temps : c'est la raison de l'enum imbriqué plutôt que de trois variantes à plat.
 
 ### La règle du statut
 
@@ -92,7 +92,7 @@ temps — c'est la raison de l'enum imbriqué plutôt que de trois variantes à 
 Il ne se décide jamais contre l'aperçu que les actions précédentes du plan ont projeté.
 Deux conditions seraient sinon confondues : un conflit **utilisateur**, où le disque porte
 du contenu étranger qu'un `--force` doit pouvoir arbitrer, et un conflit **interne au
-plan**, où deux actions de la même commande se contredisent — que rien ne devrait franchir.
+plan**, où deux actions de la même commande se contredisent, que rien ne devrait franchir.
 Sans la règle, `--force` finirait réclamé pour un fichier que le plan est seul à avoir
 écrit.
 
@@ -129,7 +129,7 @@ pub(crate) struct Fichier {
 `fichiers()` est l'agrégat de `actions()`, calculé au fil de la construction plutôt que
 recalculé à la demande. La distinction règle le cas de `migration/src/lib.rs`, que deux
 ancres visent : deux actions, un seul fichier, et la seconde insertion se calcule contre
-l'aperçu produit par la première — jamais contre ce que le disque contient encore.
+l'aperçu produit par la première : jamais contre ce que le disque contient encore.
 
 Le statut porté par `Fichier` est ce qui rend `fichiers()` sûr à consommer seul : sans lui,
 E6 écrirait un fichier en conflit sans jamais voir le conflit, resté dans `actions()`.
@@ -147,7 +147,7 @@ pub(crate) enum Erreur {
 ```
 
 `DejaProjete` ferme la seule composition qui n'a pas de sens : `creer` sur un chemin qu'une
-action précédente a déjà projeté. Un contenu complet ne compose pas avec un aperçu — il
+action précédente a déjà projeté. Un contenu complet ne compose pas avec un aperçu : il
 l'effacerait, et le plan affirmerait deux choses inconciliables sur un même fichier. C'est
 une erreur de programmation de l'appelant, pas une situation à absorber.
 
@@ -166,8 +166,8 @@ constructeur.patcher(PatchToml::InscrireFeature("docker".into()))?;
 let plan = constructeur.finir();
 ```
 
-Chaque méthode **lit** le fichier visé — ou reprend l'aperçu déjà projeté s'il a été
-touché par une action précédente —, calcule l'« après » à partir de cet aperçu, puis en
+Chaque méthode **lit** le fichier visé (ou reprend l'aperçu déjà projeté s'il a été
+touché par une action précédente), calcule l'« après » à partir de cet aperçu, puis en
 déduit le statut contre l'origine. Aucune n'écrit.
 
 Chacune lit et calcule *avant* de muter le constructeur : sur un chemin d'erreur, ni les
@@ -206,7 +206,7 @@ inutile le `#![allow(dead_code)]` que portait `metadata.rs`.
 
 ## 6. Tests
 
-Le critère de la tâche — « construction d'un plan sans effet de bord sur le disque » — se
+Le critère de la tâche (« construction d'un plan sans effet de bord sur le disque ») se
 prouve par une empreinte du répertoire temporaire prise avant et après la planification,
 comparée fichier par fichier. C'est plus fort qu'un test qui vérifie l'absence d'un
 fichier attendu : il attrape aussi une écriture qu'on n'aurait pas prévue.

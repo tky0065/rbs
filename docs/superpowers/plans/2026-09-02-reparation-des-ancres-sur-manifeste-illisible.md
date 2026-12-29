@@ -1,4 +1,4 @@
-# Réparation des ancres sur un manifeste illisible — plan d'implémentation
+# Réparation des ancres sur un manifeste illisible · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -40,7 +40,7 @@ doctrine de `project_root` est portée par son propre doc-comment,
 **Interfaces:**
 - Consomme : `metadata::racine(&Path) -> Result<metadata::Racine, metadata::RootError>`, dont
   le champ `manifeste: Result<Manifeste, metadata::Error>`.
-- Produit : rien de nouveau — la signature de `repair_anchors` ne bouge pas.
+- Produit : rien de nouveau : la signature de `repair_anchors` ne bouge pas.
 
 - [x] **Step 1 : écrire le test rouge**
 
@@ -65,7 +65,7 @@ fn doctor_fix_repairs_anchors_despite_a_broken_manifest() {
 - [x] **Step 2 : le voir échouer**
 
 Run: `cargo test -p rbs-cli --lib -- --exact tests::doctor_fix_repairs_anchors_despite_a_broken_manifest`
-Expected: FAIL — `la réparation aboutit: ... n'est pas un TOML valide`.
+Expected: FAIL : `la réparation aboutit: ... n'est pas un TOML valide`.
 
 - [x] **Step 3 : l'implémentation minimale**
 

@@ -1,8 +1,8 @@
-# S4 — Le noyau cesse de nommer PostgreSQL
+# S4 · Le noyau cesse de nommer PostgreSQL
 
 **Conception.** Le message de `ConnectError` est le seul endroit du noyau qui suppose un
 moteur, et c'est un type public : le corriger est la raison d'ouvrir `rbs-core`, seule
-tâche du jalon à y être autorisée. Le moteur se déduit du schéma de l'URL — le noyau ne
+tâche du jalon à y être autorisée. Le moteur se déduit du schéma de l'URL : le noyau ne
 lit pas `[package.metadata.rbs]`, qui appartient au projet et non à la bibliothèque. Le
 helper reste privé : `missing_docs` n'a alors rien à exiger, et rien de public n'est ajouté
 à une API que `v1.0` gèlera.

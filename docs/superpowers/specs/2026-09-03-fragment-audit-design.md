@@ -1,7 +1,7 @@
 # `rbs add audit`
 
 **Tâche 76 d'`IMPROVE.md`.** Un projet engendré sait aujourd'hui *qu'*une requête a
-modifié une ligne — `rbs-core/src/trace.rs` journalise méthode, chemin, statut et durée —
+modifié une ligne (`rbs-core/src/trace.rs` journalise méthode, chemin, statut et durée)
 mais rien ne garde *ce qui* a changé, ni qui l'a changé, au-delà de la rétention des logs.
 Aucun des dix fragments ne couvre la question, et un service qui en a besoin réécrit à
 chaque fois la même table.
@@ -9,7 +9,7 @@ chaque fois la même table.
 ## Ce qui est décidé
 
 **Le fragment fournit un journal métier explicite, pas une trace HTTP.** Le layer qui
-journaliserait chaque requête mutante serait plus commode — zéro geste — mais il ne peut
+journaliserait chaque requête mutante serait plus commode (zéro geste) mais il ne peut
 pas dire *quoi* : il ne voit qu'un corps de requête, jamais l'avant et l'après d'une
 ligne. Il doublerait par surcroît `trace.rs`, qui journalise déjà toute requête.
 
@@ -30,14 +30,14 @@ raison.
 
 ### L'acteur est optionnel, et le fragment ne dépend pas de `auth`
 
-`actor_id` est `TEXT NULL`, et `Entry::actor` prend une `String` — jamais le type
+`actor_id` est `TEXT NULL`, et `Entry::actor` prend une `String` : jamais le type
 `Identity`, qui n'existe que sous la feature `auth` de `rbs-core`
 (`crates/rbs-core/src/lib.rs:50`).
 
 Deux conséquences, toutes deux voulues. Le fragment s'installe sur un service interne sans
 JWT. Et surtout **les écritures hors requête restent traçables** : un job de nettoyage,
 un seed, une commande d'administration n'ont aucune identité HTTP, et un journal qui
-exigerait un acteur les rendrait invisibles — précisément les écritures qu'on cherche à
+exigerait un acteur les rendrait invisibles : précisément les écritures qu'on cherche à
 expliquer après coup.
 
 Sous `auth`, le controller écrit `identity.user_id`. C'est une ligne, et elle est dans la
@@ -47,7 +47,7 @@ documentation.
 
 `action` n'est pas un enum. L'ensemble est ouvert : `login`, `export`, `impersonate` sont
 des actions légitimes qu'un enum fermé forcerait à contourner. Trois constantes
-(`audit::CREATE`, `UPDATE`, `DELETE`) couvrent le cas courant sans fermer la porte — là
+(`audit::CREATE`, `UPDATE`, `DELETE`) couvrent le cas courant sans fermer la porte : là
 où `jobs::Status` est un enum parce que son ensemble, lui, est fermé.
 
 `entity_id` est `TEXT` et non `UUID` : le générateur pose des clés UUIDv7, mais une entité
@@ -65,12 +65,12 @@ Migration `create_audit_log`, table `audit_log` :
 | `action` | `text` | `create`, `update`, `delete`, ou ce que le projet décide |
 | `entity` | `text` | Le nom de la table visée |
 | `entity_id` | `text` | La clé de la ligne visée, telle qu'elle s'écrit |
-| `changes` | `json` | Ce qui a changé. Forme libre — le fragment n'impose pas de schéma |
+| `changes` | `json` | Ce qui a changé. Forme libre : le fragment n'impose pas de schéma |
 | `created_at` | `timestamptz` | Défaut `current_timestamp` |
 
 Deux index : `(entity, entity_id)`, par lequel se lit l'histoire d'une ligne, et
 `created_at`, par lequel se lit celle d'une journée. Sans le premier, le coût d'une
-lecture croît avec le journal entier — et un journal est fait pour grossir.
+lecture croît avec le journal entier, et un journal est fait pour grossir.
 
 Pas de colonne `updated_at` : une ligne de journal ne se modifie pas.
 
@@ -92,7 +92,7 @@ audit::record(
 txn.commit().await?;
 ```
 
-`Entry::new` prend les trois champs sans lesquels une ligne de journal ne veut rien dire —
+`Entry::new` prend les trois champs sans lesquels une ligne de journal ne veut rien dire :
 action, entité, identifiant. `actor` et `changes` sont des ajouts en chaîne : ce que
 l'appelant n'a pas à choisir, il n'a pas à l'écrire. `record` rend l'`Uuid` de la ligne
 posée, comme `enqueue`.
@@ -110,7 +110,7 @@ templates/features/audit/
 ```
 
 Le découpage suit la frontière du projet : `repository.rs` construit la requête, `mod.rs`
-porte le type d'entrée et l'API publique. Aucun `controller` ni `service` — le fragment
+porte le type d'entrée et l'API publique. Aucun `controller` ni `service` : le fragment
 n'expose pas de route, il outille celles du projet.
 
 `feature.toml` déclare `[cargo.sea-orm] features = ["with-json"]` : la colonne `changes`
@@ -123,10 +123,10 @@ Aucune section de configuration : le fragment n'a rien à régler. Aucune ancre 
 
 ## Ce que le CLI doit apprendre
 
-Trois lignes, et rien de plus — le mécanisme d'installation est générique :
+Trois lignes, et rien de plus : le mécanisme d'installation est générique :
 
 - `cli.rs:56` : `audit` rejoint la liste des features de l'aide du drapeau.
-- `lib.rs:451` : le conseil post-installation, qui doit dire la migration et le geste —
+- `lib.rs:451` : le conseil post-installation, qui doit dire la migration et le geste :
   « rbs migrate up, puis appelez `audit::record` dans vos services ».
 - `docs/docs/cli/add.md:283` fige le message d'erreur qui énumère les features
   installables. Il change, et son transcript avec.
@@ -135,7 +135,7 @@ Trois lignes, et rien de plus — le mécanisme d'installation est générique :
 
 **Du fragment, dans le projet engendré** (`tests.rs.jinja`, joués par la suite du projet) :
 
-1. `record` pose une ligne lisible — acteur, action, entité, identifiant et `changes` s'y
+1. `record` pose une ligne lisible : acteur, action, entité, identifiant et `changes` s'y
    retrouvent tels qu'ils ont été passés.
 2. Une entrée sans `actor` pose `actor_id` à `NULL` et non à une chaîne vide.
 3. **`record` dans une transaction annulée n'écrit rien.** C'est la garantie centrale du
@@ -145,7 +145,7 @@ Trois lignes, et rien de plus — le mécanisme d'installation est générique :
 **Du CLI** (`crates/rbs-cli/src/`, sans Docker) :
 
 5. Le manifeste du fragment est lisible et déclare la migration et l'ancre `features`.
-6. Le rendu des templates est un point fixe de `rustfmt` — le balayage existant des
+6. Le rendu des templates est un point fixe de `rustfmt` : le balayage existant des
    fragments couvre les nouveaux fichiers dès qu'ils sont là.
 
 **D'intégration** (`crates/rbs-cli/tests/`, sous Docker) :
@@ -157,7 +157,7 @@ Trois lignes, et rien de plus — le mécanisme d'installation est générique :
 ## Documentation
 
 - `docs/docs/guides/audit.md` et sa version française : à quoi sert le journal, l'appel
-  dans un service, l'acteur sous `auth` et sans, ce que le fragment ne fait pas — il ne
+  dans un service, l'acteur sous `auth` et sans, ce que le fragment ne fait pas : il ne
   câble aucune route existante, et c'est un choix.
 - La ligne du tableau de `docs/docs/cli/add.md` et sa version française.
 - Les deux transcripts qui énumèrent les features installables.

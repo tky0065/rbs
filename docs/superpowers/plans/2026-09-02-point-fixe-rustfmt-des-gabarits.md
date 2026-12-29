@@ -1,4 +1,4 @@
-# Point fixe rustfmt des gabarits de `rbs generate` — plan d'implémentation
+# Point fixe rustfmt des gabarits de `rbs generate` · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -8,7 +8,7 @@ garant le prouve réellement.
 
 **Architecture :** le test `the_render_goes_through_rustfmt_without_a_diff_whatever_the_name_length`
 (`crates/rbs-cli/src/generate/command.rs:826`) lit aujourd'hui les fichiers *écrits* par
-`run()`, que `format::format_batch` (`command.rs:280`) a déjà reformatés — il compare
+`run()`, que `format::format_batch` (`command.rs:280`) a déjà reformatés : il compare
 rustfmt à lui-même et ne peut pas échouer. On le fait lire `render()`, le rendu brut. Cinq
 gabarits divergent alors, et se corrigent par le mécanisme que `controller.rs.jinja:19`
 pratique déjà : construire la ligne candidate en `{% set %}`, tester sa longueur contre le
@@ -27,17 +27,17 @@ le 2026-09-02 (voie *bounded*, cinq pièces).
 - **`format_batch` reformate le rendu à l'écriture** : rendre un gabarit point fixe ne
   change **rien** à la sortie livrée. `examples/` ne doit pas bouger d'un octet, et
   `integration_examples` reste vert sans qu'on y touche. Un diff dans `examples/` est le
-  signal qu'on a changé le code produit, pas seulement sa mise en forme — s'arrêter et le
+  signal qu'on a changé le code produit, pas seulement sa mise en forme : s'arrêter et le
   signaler.
 - **Ne pas réimplanter le remplissage glouton de rustfmt.** Le basculement autorisé est
-  binaire — une ligne compacte *ou* un élément par ligne — comme `controller.rs.jinja:19`.
+  binaire (une ligne compacte *ou* un élément par ligne) comme `controller.rs.jinja:19`.
   Répartir N éléments sur plusieurs lignes en les remplissant est écarté (tâche 107) : cela
   réimplanterait une règle qu'une montée de rustfmt peut déplacer.
 - **Les deux seuils de rustfmt en jeu**, tous deux à leur valeur par défaut :
   `fn_call_width = 60` sur les **arguments** d'un appel (parenthèses exclues), et
   `max_width = 100` sur la **ligne entière** d'une signature.
 - **Cible du point fixe : 1 à 23 caractères de singulier.** 23, c'est
-  `administrative_document` — le singulier du dernier nom de l'éventail du test — et c'est
+  `administrative_document` (le singulier du dernier nom de l'éventail du test) et c'est
   aussi le seuil naturel où `service.rs` et `controller.rs` s'arrêtent. Au-delà, la
   frontière est documentée, pas repoussée.
 - **Aucune nouvelle entrée dans `IMPROVE.md`** (consigne du 2026-09-02) : ce qu'on croise
@@ -50,7 +50,7 @@ le 2026-09-02 (voie *bounded*, cinq pièces).
 
 Relevées le 2026-09-02 sur un balayage de noms d'entité de 1 à 40 caractères, identiques
 pour les trois jeux de champs éprouvés (`title:string,views:int`, un jeu à cinq champs, et
-la feature sans champ) — **les seuils ne dépendent que de la longueur du nom d'entité** :
+la feature sans champ) : **les seuils ne dépendent que de la longueur du nom d'entité** :
 
 | Rendu | Longueurs divergentes | Diagnostic |
 |---|---|---|
@@ -122,7 +122,7 @@ Ajouter au doc-comment existant de `bench::formatted`, après le paragraphe actu
 - [ ] **Step 4 : les gardes existants restent verts**
 
 Run : `cargo test -p rbs-cli --lib the_render_is_already_what_rustfmt_would_write`
-Expected : PASS, 4 tests (`dto`, `service`, `repository`, `filter`) — le comportement ne
+Expected : PASS, 4 tests (`dto`, `service`, `repository`, `filter`) : le comportement ne
 change pas sur une plateforme LF, la correction porte sur les autres.
 
 - [ ] **Step 5 : commit**
@@ -142,7 +142,7 @@ git commit -m "fix(generate): force le style de fin de ligne du banc rustfmt"
 **Interfaces:**
 - Consumes: `bench::formatted` (Task 1).
 - Produces:
-  `pub(crate) fn longueurs_divergentes(rendu: impl Fn(&str) -> String) -> Vec<usize>` —
+  `pub(crate) fn longueurs_divergentes(rendu: impl Fn(&str) -> String) -> Vec<usize>` :
   balaie des noms de 1 à 40 caractères, rend les longueurs dont le rendu diverge de rustfmt.
   Les tâches 3 à 8 s'en servent comme assertion unique de chaque garde.
 
@@ -174,7 +174,7 @@ avec `use super::*;`) :
 - [ ] **Step 2 : lancer le test, le voir échouer**
 
 Run : `cargo test -p rbs-cli --lib the_measurer_tells_a_fixed_point`
-Expected : FAIL à la compilation — `cannot find function `longueurs_divergentes``.
+Expected : FAIL à la compilation : `cannot find function `longueurs_divergentes``.
 
 - [ ] **Step 3 : écrire le mesureur**
 
@@ -215,7 +215,7 @@ git commit -m "test(generate): mesure la plage où un gabarit est point fixe de 
 
 ---
 
-### Task 3 : `tests.rs.jinja` — l'`assert_eq!` à trois arguments
+### Task 3 : `tests.rs.jinja` · l'`assert_eq!` à trois arguments
 
 **Files:**
 - Modify: `crates/rbs-cli/templates/feature/tests.rs.jinja:237`
@@ -256,7 +256,7 @@ Adapter les chemins d'appel aux `use` déjà présents dans le fichier (`super::
 - [ ] **Step 2 : lancer le garde, le voir échouer**
 
 Run : `cargo test -p rbs-cli --lib tests_http::tests::the_render_is_already_what_rustfmt_would_write`
-Expected : FAIL — `divergentes` vaut `[1, 2, …, 40]`, le rendu diverge à toute longueur.
+Expected : FAIL : `divergentes` vaut `[1, 2, …, 40]`, le rendu diverge à toute longueur.
 
 - [ ] **Step 3 : éclater l'`assert_eq!` dans le gabarit**
 
@@ -266,7 +266,7 @@ Dans `crates/rbs-cli/templates/feature/tests.rs.jinja`, remplacer la ligne 237 :
     assert_eq!(premier.get_version_num(), 7, "{premier} n'est pas un UUIDv7");
 ```
 
-par exactement ce que rustfmt en fait — les arguments de la macro valent plus de soixante
+par exactement ce que rustfmt en fait : les arguments de la macro valent plus de soixante
 colonnes, donc un par ligne, sans virgule finale :
 
 ```
@@ -284,7 +284,7 @@ Expected : PASS.
 
 Si d'autres longueurs restent listées, ce sont d'autres lignes du même gabarit : les lire
 avec `cargo test -p rbs-cli --lib tests_http -- --nocapture` et appliquer le même traitement,
-sans jamais deviner la forme — c'est celle que rustfmt rend qu'on recopie.
+sans jamais deviner la forme : c'est celle que rustfmt rend qu'on recopie.
 
 - [ ] **Step 5 : la suite du module reste verte**
 
@@ -300,7 +300,7 @@ git commit -m "fix(generate): écrit les tests engendrés dans la forme de rustf
 
 ---
 
-### Task 4 : `migration.rs.jinja` — les colonnes compactes quand rustfmt les compacte
+### Task 4 : `migration.rs.jinja` · les colonnes compactes quand rustfmt les compacte
 
 **Files:**
 - Modify: `crates/rbs-cli/templates/feature/migration.rs.jinja:13-22`
@@ -348,7 +348,7 @@ horodatage fixe suffit ici et rend le test déterministe.
 - [ ] **Step 2 : lancer le garde, le voir échouer**
 
 Run : `cargo test -p rbs-cli --lib migration::tests::the_render_is_already_what_rustfmt_would_write`
-Expected : FAIL — `divergentes` vaut `[1, 2, …, 40]`.
+Expected : FAIL : `divergentes` vaut `[1, 2, …, 40]`.
 
 - [ ] **Step 3 : conditionner la colonne `Id`**
 
@@ -415,7 +415,7 @@ par :
 Run : `cargo test -p rbs-cli --lib migration::tests::the_render_is_already_what_rustfmt_would_write -- --nocapture`
 Expected : PASS. Si des longueurs subsistent, la forme éclatée écrite ci-dessus ne
 correspond pas à celle de rustfmt : rendre la migration pour l'une de ces longueurs, la
-passer à `bench::formatted`, et recopier sa sortie dans le gabarit — jamais l'inverse.
+passer à `bench::formatted`, et recopier sa sortie dans le gabarit : jamais l'inverse.
 
 - [ ] **Step 6 : la suite du module reste verte**
 
@@ -432,7 +432,7 @@ git commit -m "fix(generate): écrit les colonnes de la migration dans la forme 
 
 ---
 
-### Task 5 : `mod.rs.jinja` — la route de collection
+### Task 5 : `mod.rs.jinja` · la route de collection
 
 **Files:**
 - Modify: `crates/rbs-cli/templates/feature/mod.rs.jinja:18`
@@ -445,7 +445,7 @@ git commit -m "fix(generate): écrit les colonnes de la migration dans la forme 
 **Le calcul, vérifié :** les arguments de `.route(…)` valent
 `"/` + module + `", get(controller::list).post(controller::create)`, soit la longueur du
 module plus 50. Ils franchissent les soixante colonnes de `fn_call_width` à partir d'un
-module de 11 caractères — ce qui recoupe exactement la mesure, qui voit `mod.rs` diverger dès
+module de 11 caractères, ce qui recoupe exactement la mesure, qui voit `mod.rs` diverger dès
 un nom d'entité de 10.
 
 - [ ] **Step 1 : écrire le garde, qui échoue**
@@ -474,7 +474,7 @@ Dans le `mod tests` de `crates/rbs-cli/src/generate/controller.rs`, à côté du
 - [ ] **Step 2 : lancer le garde, le voir échouer**
 
 Run : `cargo test -p rbs-cli --lib the_module_render_is_already_what_rustfmt_would_write`
-Expected : FAIL — `divergentes` vaut `[10, 11, …, 40]`.
+Expected : FAIL : `divergentes` vaut `[10, 11, …, 40]`.
 
 - [ ] **Step 3 : conditionner la route dans le gabarit**
 
@@ -512,7 +512,7 @@ Expected : PASS.
 - [ ] **Step 5 : les tests de routage restent verts**
 
 Run : `cargo test -p rbs-cli --lib controller`
-Expected : PASS — en particulier les tests qui assertent la présence des routes par
+Expected : PASS : en particulier les tests qui assertent la présence des routes par
 `contains`, que la forme éclatée casserait s'ils cherchaient la ligne entière.
 
 - [ ] **Step 6 : commit**
@@ -524,7 +524,7 @@ git commit -m "fix(generate): écrit la route de collection dans la forme de rus
 
 ---
 
-### Task 6 : `filter.rs.jinja` — la signature d'`apply`
+### Task 6 : `filter.rs.jinja` · la signature d'`apply`
 
 **Files:**
 - Modify: `crates/rbs-cli/templates/feature/filter.rs.jinja` (la ligne `pub(super) fn apply(`)
@@ -536,7 +536,7 @@ git commit -m "fix(generate): écrit la route de collection dans la forme de rus
 
 **Le calcul, vérifié :** `pub(super) fn apply(select: Select<Entity>, filtre: &{Entity}Filter) -> Result<Select<Entity>> {`
 vaut 88 caractères plus le nom de l'entité. C'est une signature, donc régie par les cent
-colonnes de `max_width` : elle déborde à partir d'une entité de 13 caractères — ce que la
+colonnes de `max_width` : elle déborde à partir d'une entité de 13 caractères, ce que la
 mesure confirme.
 
 - [ ] **Step 1 : remplacer la liste de noms du garde par la mesure**
@@ -568,7 +568,7 @@ et son doc-comment par :
 - [ ] **Step 2 : lancer le garde, le voir échouer**
 
 Run : `cargo test -p rbs-cli --lib filter::tests::the_render_is_already_what_rustfmt_would_write`
-Expected : FAIL — `divergentes` vaut `[13, 14, …, 40]`. Le garde passait auparavant : sa
+Expected : FAIL : `divergentes` vaut `[13, 14, …, 40]`. Le garde passait auparavant : sa
 liste de quatre noms ne franchissait pas ce seuil, alors même que `articles` en est proche.
 
 - [ ] **Step 3 : conditionner la signature dans le gabarit**
@@ -613,7 +613,7 @@ git commit -m "fix(generate): écrit la signature du filtre dans la forme de rus
 
 ---
 
-### Task 7 : `controller.rs.jinja` — le trou des noms très courts
+### Task 7 : `controller.rs.jinja` · le trou des noms très courts
 
 **Files:**
 - Modify: `crates/rbs-cli/templates/feature/controller.rs.jinja` (le handler `find`, et
@@ -667,7 +667,7 @@ Le doc-comment devient :
 - [ ] **Step 2 : lancer le garde, le voir échouer**
 
 Run : `cargo test -p rbs-cli --lib controller::tests::the_render_is_already_what_rustfmt_would_write`
-Expected : FAIL — `divergentes` vaut `[1, 2, 24, …, 40]`, l'assertion attend `[24, …, 40]`.
+Expected : FAIL : `divergentes` vaut `[1, 2, 24, …, 40]`, l'assertion attend `[24, …, 40]`.
 
 - [ ] **Step 3 : conditionner la signature de `find`**
 
@@ -698,7 +698,7 @@ pub async fn find(
 ```
 
 Attention : ce handler porte un `{%- if role %}` pour le garde de rôle. Si la variante
-`role` change la signature, elle a son propre seuil — la mesure de l'étape 4 le dira, et le
+`role` change la signature, elle a son propre seuil : la mesure de l'étape 4 le dira, et le
 même traitement s'y applique.
 
 - [ ] **Step 4 : lancer le garde, lire ce qui reste**
@@ -710,7 +710,7 @@ handler porte la même bascule : lire la divergence et lui appliquer le même `{
 - [ ] **Step 5 : le garde du contrôleur gardé reste vert**
 
 Run : `cargo test -p rbs-cli --lib controller`
-Expected : PASS — y compris
+Expected : PASS : y compris
 `the_dto_import_splits_itself_once_a_single_line_would_overflow` (`controller.rs:335`), qui
 éprouve l'autre bascule du même fichier et ne doit pas bouger.
 
@@ -741,8 +741,8 @@ Ces cinq rendus n'ont **rien à corriger** : la mesure confirme `model.rs`, `dto
 26. Ce que la tâche change, c'est que le seuil cesse de vivre dans une prose que rien ne
 vérifie (tâches 107, 119, 120, 125) et devienne le chiffre qu'un test affiche quand il bouge.
 
-La tâche 120 — `let ({module}, total) = repository::filter(db, filtre, pagination).await?;`
-qui déborde à trente caractères de module — vit dans `service.rs`, donc **au-delà** du seuil
+La tâche 120 (`let ({module}, total) = repository::filter(db, filtre, pagination).await?;`
+qui déborde à trente caractères de module) vit dans `service.rs`, donc **au-delà** du seuil
 de 23 que ce garde fixe déjà. L'intervalle `(24..=40)` la couvre : elle est close par la
 mesure, sans retouche de gabarit, et le doc-comment de l'étape 3 doit la nommer comme la
 seconde ligne qui déborde après l'import des DTO.
@@ -801,7 +801,7 @@ et, pour `repository.rs` :
 - [ ] **Step 4 : les cinq gardes passent**
 
 Run : `cargo test -p rbs-cli --lib the_render_is_already_what_rustfmt_would_write`
-Expected : PASS, neuf tests — les sept d'origine plus `migration` et `tests_http`.
+Expected : PASS, neuf tests : les sept d'origine plus `migration` et `tests_http`.
 
 - [ ] **Step 5 : éprouver l'axe du nom de champ**
 
@@ -849,7 +849,7 @@ git commit -m "test(generate): mesure les seuils de mise en forme au lieu de les
 
 **Interfaces:**
 - Consumes: tous les gabarits corrigés (Tasks 3 à 7), `render` (`command.rs:482`).
-- Produces: rien — c'est la tâche terminale.
+- Produces: rien : c'est la tâche terminale.
 
 - [ ] **Step 1 : faire lire `render()` au test**
 
@@ -937,7 +937,7 @@ git commit -m "test(generate): compare le rendu des gabarits avant leur mise en 
 Run : `cargo test --workspace`
 Expected : PASS, zéro échec. Relever le compte réellement affiché et le comparer au relevé
 d'avant le lot (`787 + 77` au dernier scan) : il doit avoir monté des seuls tests ajoutés
-ici. Ne pas prédire ce compte — le lire.
+ici. Ne pas prédire ce compte : le lire.
 
 - [ ] **Step 2 : lint et mise en forme**
 
@@ -951,14 +951,14 @@ Run : `cargo test -p rbs-cli --test integration_examples -- --ignored --no-fail-
 Expected : PASS **sans avoir touché à `examples/`**. C'est la vérification qui compte :
 `format_batch` reformatait déjà le rendu à l'écriture, donc rendre les gabarits point fixe
 ne doit rien changer aux fichiers produits. Un diff ici veut dire qu'un gabarit a changé de
-contenu et non de mise en forme — s'arrêter, et le rapporter.
+contenu et non de mise en forme : s'arrêter, et le rapporter.
 
 Ce test exige Docker (`testcontainers` lance un PostgreSQL) ; sans lui, dire lequel n'a pas
 pu être lancé plutôt que de le passer sous silence.
 
 - [ ] **Step 4 : cocher dans `IMPROVE.md`**
 
-Cocher les sept lignes du lot — 107, 119, 120, 122, 124, 125, 126 — chacune avec
+Cocher les sept lignes du lot (107, 119, 120, 122, 124, 125, 126) chacune avec
 ` — Fait le 2026-09-02 : ` suivi de la preuve réellement exécutée (le compte de tests, la
 plage assertée). Une ligne dont un critère n'est pas prouvé reste `- [ ]` avec une
 annotation `PARTIEL` ou `BLOQUÉ`.

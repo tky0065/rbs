@@ -1,4 +1,4 @@
-# Hygiène de la CI et du workspace — plan d'implémentation
+# Hygiène de la CI et du workspace · plan d'implémentation
 
 > **Pour l'exécutant :** SOUS-SKILL REQUIS : `superpowers:executing-plans`. Les étapes se
 > suivent par cases à cocher.
@@ -15,7 +15,7 @@ constate.
 **Tech Stack :** Cargo (workspace, `[workspace.dependencies]`, `rust-version`),
 `testcontainers`, `cargo-audit`, GitHub Actions.
 
-**Spec :** pas de spec dédiée — le lot exécute quatre entrées du backlog `IMPROVE.md` (42,
+**Spec :** pas de spec dédiée : le lot exécute quatre entrées du backlog `IMPROVE.md` (42,
 43, 44, 50), section P2, toutes classées *Easy*.
 
 ## Contraintes globales
@@ -26,7 +26,7 @@ constate.
 - `postgres:18-alpine` reste la version livrée partout ; le harnais s'aligne sur elle, jamais
   l'inverse.
 - MSRV réelle mesurée : **1.94**. `cargo +1.85 check --workspace --all-targets --all-features`
-  refuse de résoudre — `sea-orm@2.0.2 requires rustc 1.94.0` est le plancher le plus haut de
+  refuse de résoudre : `sea-orm@2.0.2 requires rustc 1.94.0` est le plancher le plus haut de
   l'arbre.
 - Documentation bilingue : toute page anglaise modifiée l'est aussi en français, dans le même
   commit.
@@ -55,7 +55,7 @@ constate.
 grep -rn '"postgres", "17"' crates/
 ```
 
-Attendu : quatre lignes — `tests/common/mod.rs`, `tests/integration_crud.rs`,
+Attendu : quatre lignes : `tests/common/mod.rs`, `tests/integration_crud.rs`,
 `tests/integration_auth.rs`, `src/generate/bench.rs`. Le backlog n'en nommait que deux.
 
 - [ ] **Étape 2 : porter les quatre à 18**
@@ -143,7 +143,7 @@ utoipa-swagger-ui = "9.0.2"
 md5 Cargo.lock && cargo metadata --format-version 1 >/dev/null && md5 Cargo.lock
 ```
 
-Attendu : deux empreintes identiques — ces deux dépendances n'entraient dans aucun graphe de
+Attendu : deux empreintes identiques : ces deux dépendances n'entraient dans aucun graphe de
 résolution.
 
 - [ ] **Étape 4 : compiler**
@@ -239,7 +239,7 @@ git commit -m "build: porte la MSRV déclarée au plancher que les dépendances 
 - Modifier : `.github/workflows/ci.yml` (deux jobs ajoutés après `linux`)
 
 **Interfaces :**
-- Consomme : `rust-version = "1.94"` posé par la tâche 3 — le job `msrv` épingle la même
+- Consomme : `rust-version = "1.94"` posé par la tâche 3 : le job `msrv` épingle la même
   valeur, et une divergence entre les deux est précisément ce que le job détecte.
 
 - [ ] **Étape 1 : partir de l'état réel**
@@ -249,7 +249,7 @@ cargo install cargo-audit --locked   # si absent
 cargo audit
 ```
 
-Attendu : `error: 2 vulnerabilities found!` — `RUSTSEC-2026-0235` (`rkyv` 0.7.46) et
+Attendu : `error: 2 vulnerabilities found!` : `RUSTSEC-2026-0235` (`rkyv` 0.7.46) et
 `RUSTSEC-2023-0071` (`rsa` 0.9.10), plus un avertissement toléré sur `proc-macro-error2`.
 
 - [ ] **Étape 2 : établir si `rkyv` se purge**
@@ -259,7 +259,7 @@ cargo update -p rkyv
 cargo tree --workspace --all-features -i rkyv
 ```
 
-Attendu : `Locking 0 packages` — `rust_decimal` 1.42.1, dernière version parue, déclare
+Attendu : `Locking 0 packages` : `rust_decimal` 1.42.1, dernière version parue, déclare
 `rkyv` en dépendance optionnelle `^0.7.46`, quand l'advisory demande `>= 0.8.17`. Et
 `cargo tree -i` rend `nothing to print` : la feature n'est jamais activée, l'entrée du lock
 est orpheline. La purge annoncée par le backlog n'est pas possible.
@@ -293,7 +293,7 @@ cargo audit; echo "code de sortie : $?"
 ```
 
 Attendu : `code de sortie : 0`, l'avertissement `proc-macro-error2` restant affiché sans faire
-échouer — `cargo audit` ne rend non nul que sur une vulnérabilité.
+échouer : `cargo audit` ne rend non nul que sur une vulnérabilité.
 
 - [ ] **Étape 5 : ajouter les deux jobs à la CI**
 
@@ -371,9 +371,9 @@ git commit -m "ci: ajoute un audit des advisories et un job épinglé sur la MSR
 
 ## Vérifications finales
 
-- [ ] `cargo test --workspace` — vert
-- [ ] `cargo clippy --workspace --all-targets -- -D warnings` — vert
-- [ ] `cargo fmt --all --check` — vert
-- [ ] `cargo audit` — sortie 0
-- [ ] `cargo test --workspace --no-fail-fast -- --ignored` — vert sous PostgreSQL 18
-- [ ] `python3 -c "import yaml; yaml.safe_load(open('.github/workflows/ci.yml'))"` — sans erreur
+- [ ] `cargo test --workspace` : vert
+- [ ] `cargo clippy --workspace --all-targets -- -D warnings` : vert
+- [ ] `cargo fmt --all --check` : vert
+- [ ] `cargo audit` : sortie 0
+- [ ] `cargo test --workspace --no-fail-fast -- --ignored` : vert sous PostgreSQL 18
+- [ ] `python3 -c "import yaml; yaml.safe_load(open('.github/workflows/ci.yml'))"`, sans erreur

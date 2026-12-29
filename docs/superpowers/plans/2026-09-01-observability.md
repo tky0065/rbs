@@ -1,13 +1,13 @@
-# Plan — `rbs add observability`
+# Plan · `rbs add observability`
 
 Tâche `IMPROVE.md` #56. Spec : `docs/superpowers/specs/2026-09-01-observability-design.md`,
 à lire en entier avant la première ligne de code. Le design est validé : l'appliquer, pas
 le rouvrir.
 
-Ordre imposé : le noyau d'abord — sans lui le fragment n'a rien où se brancher — puis le
+Ordre imposé : le noyau d'abord (sans lui le fragment n'a rien où se brancher) puis le
 fragment, puis `doctor`.
 
-## 1 — Relever les versions
+## 1 · Relever les versions
 
 1. `cargo add --dry-run` pour `opentelemetry`, `opentelemetry_sdk`, `opentelemetry-otlp`,
    `tracing-opentelemetry`, et pour les deux candidates du registre de métriques
@@ -16,10 +16,10 @@ fragment, puis `doctor`.
 2. Trancher entre les deux candidates sur ce que montre leur maintenance, et justifier le
    choix en une ligne dans le message de commit.
 
-## 2 — Le noyau
+## 2 · Le noyau
 
 3. Ajouter la feature cargo `observability` au `Cargo.toml` de `rbs-core`, désactivée par
-   défaut, avec ses `dep:` — sur le moule de `auth`, et en remplaçant le commentaire
+   défaut, avec ses `dep:` : sur le moule de `auth`, et en remplaçant le commentaire
    « vides et sans dépendances » là où il ne vaut plus.
 4. Test d'abord : avec la feature activée et **aucune** variable d'environnement,
    `logs::init()` réussit et n'installe aucun exportateur ; `shutdown()` appelée sans
@@ -33,10 +33,10 @@ fragment, puis `doctor`.
    l'identique. `#![warn(missing_docs)]` vaut sur `rbs-core` : chaque item public porte
    son `///`.
 
-## 3 — Le fragment
+## 3 · Le fragment
 
 8. Créer `crates/rbs-cli/templates/features/observability/` sur le moule des neuf autres.
-   Le `feature.toml` **énumère ses `[[files]]`** — ne pas reproduire le silence de `ci`,
+   Le `feature.toml` **énumère ses `[[files]]`** : ne pas reproduire le silence de `ci`,
    que le backlog reproche par ailleurs.
 9. `metrics.rs.jinja` : le registre et le middleware de comptage. Les trois séries de la
    spec, avec `path` pris de `MatchedPath` d'axum.
@@ -53,16 +53,16 @@ fragment, puis `doctor`.
 14. `tests.rs.jinja` : `#[ignore]` sur ce qui exige un service externe, comme `jobs`,
     `redis` et `storage` le font déjà.
 
-## 4 — `doctor`
+## 4 · `doctor`
 
 15. Un contrôle de plus dans `FEATURE_CHECKS`, sous `observability` : la section de config
     est présente, et son port diffère de `server.port`. L'endpoint OTLP n'est pas
-    contrôlé — son absence est un mode légitime.
+    contrôlé : son absence est un mode légitime.
 16. Test du contrôle, dans les deux verdicts.
 
-## 5 — Le pourtour
+## 5 · Le pourtour
 
-17. La liste des features est écrite en toute lettre à plusieurs endroits — le
+17. La liste des features est écrite en toute lettre à plusieurs endroits : le
     doc-commentaire de `Commands::Add` dans `cli.rs`, le site, les `README`, `CLAUDE.md`.
     Les reprendre toutes : `grep -rn "rate-limit" --include='*.rs' --include='*.md'` les
     trouve.
@@ -72,11 +72,11 @@ fragment, puis `doctor`.
 19. Régénérer `examples/` si une template du projet a bougé, selon `examples/README.md`,
     **par diff entre deux générations et jamais par écrasement**.
 
-## 6 — Vérification
+## 6 · Vérification
 
 20. `cargo test --workspace`, `cargo test -p rbs-core --features observability`,
     `cargo clippy --workspace --all-targets -- -D warnings`, `cargo fmt --all --check`,
-    puis `rbs add observability` sur un projet neuf **et sa compilation** — le seul test
+    puis `rbs add observability` sur un projet neuf **et sa compilation** : le seul test
     qui prouve que la dizaine de crates tirées s'accordent. Docker requis, suite
     `--ignored` avec `--no-fail-fast`. Lire chaque sortie avant d'affirmer quoi que ce
     soit.

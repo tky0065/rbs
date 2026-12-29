@@ -21,7 +21,7 @@ Un seed passe par l'entité que votre migration a produite :
 ```
 
 Un champ renommé casse ici à la compilation. Un fichier `.sql` d'`INSERT` casserait en
-silence à l'exécution, le jour où quelqu'un le lance — soit le jour où vous voulez le moins
+silence à l'exécution, le jour où quelqu'un le lance, soit le jour où vous voulez le moins
 l'apprendre.
 
 `id`, `created_at` et `updated_at` tiennent leur valeur des défauts de colonne, et c'est
@@ -31,7 +31,7 @@ l'identifiant v7 est posé.
 
 Notez `use newsletter_queue::subscribers::model;`. Le binaire des seeds est une racine de
 crate distincte de celle de l'application : il ne peut pas rejoindre l'entité par une
-arborescence de modules qu'il ne partage pas — il la rejoint par la bibliothèque du
+arborescence de modules qu'il ne partage pas : il la rejoint par la bibliothèque du
 projet, celle-là même sur laquelle s'appuie `src/main.rs`.
 
 ## L'ancre
@@ -40,7 +40,7 @@ projet, celle-là même sur laquelle s'appuie `src/main.rs`.
 ```
 
 `rbs generate crud` écrit le fichier du seed et ajoute son nom ici, dans l'ordre de
-génération — qui est aussi celui des migrations, et le seul qui reste juste le jour où un
+génération, qui est aussi celui des migrations, et le seul qui reste juste le jour où un
 seed dépendra d'un autre.
 
 Un `mod` non inline ne s'écrit pas dans un bloc : la déclaration des modules et leur
@@ -97,7 +97,7 @@ service entier, ce qui vaut un garde-fou à deux endroits.
 
 ## Où ils tournent
 
-Le binaire des seeds lit `RBS_DATABASE__URL` et se connecte seul — il ne passe pas par
+Le binaire des seeds lit `RBS_DATABASE__URL` et se connecte seul : il ne passe pas par
 `AppState` et ne démarre aucun serveur. Il ping la base avant le premier seed, de sorte
 qu'une base injoignable se dise d'emblée plutôt qu'au milieu d'un insert.
 
@@ -106,16 +106,16 @@ validation, ni couche de service. Ce qu'ils insèrent est ce que la base accepte
 
 ## Ce qu'ils vous laissent
 
-- **l'idempotence** — lancer `rbs seed` deux fois insère deux fois, et une contrainte
+- **l'idempotence** : lancer `rbs seed` deux fois insère deux fois, et une contrainte
   d'unicité vous le dira la seconde. Faites vérifier le seed d'abord s'il doit être
-  rejouable — le seed d'administration que dépose `auth` est écrit ainsi, et le dit plutôt
+  rejouable : le seed d'administration que dépose `auth` est écrit ainsi, et le dit plutôt
   que d'échouer ;
-- **l'ordre entre entités** — celui de l'ancre est l'ordre de génération ; un seed qui
+- **l'ordre entre entités** : celui de l'ancre est l'ordre de génération ; un seed qui
   dépend des lignes d'un autre doit venir après lui, et déplacer la ligne est la façon de
   le dire ;
-- **le volume** — ce sont des lignes de démonstration, insérées une à une. Un jeu de
+- **le volume** : ce sont des lignes de démonstration, insérées une à une. Un jeu de
   100 000 lignes demande un autre outil ;
-- **les données de production** — c'est à quoi servent les migrations, et le refus
+- **les données de production** : c'est à quoi servent les migrations, et le refus
   ci-dessus est là pour tenir les deux séparés.
 
 Le code est dans votre arborescence, sans bandeau vous disant de ne pas y toucher.

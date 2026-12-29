@@ -1,4 +1,4 @@
-# `/health/live` et `HEALTHCHECK` — plan d'implémentation
+# `/health/live` et `HEALTHCHECK` · plan d'implémentation
 
 > **Pour les agents :** SOUS-SKILL REQUIS : superpowers:executing-plans. Étapes à cocher (`- [ ]`).
 
@@ -34,7 +34,7 @@ côté de `/health` (readiness, inchangée), et un `HEALTHCHECK` du Dockerfile d
 - Modifier : `crates/rbs-cli/templates/project/src/openapi.rs.jinja`
 - Test : `crates/rbs-cli/src/new.rs` (module `tests`)
 
-- [ ] **Étape 1 : test rouge** — dans `new.rs`, après `the_health_handler_declares_its_own_tag` :
+- [ ] **Étape 1 : test rouge** : dans `new.rs`, après `the_health_handler_declares_its_own_tag` :
 
 ```rust
     /// Une liveness qui sonde la base fait redémarrer l'API en boucle quand c'est la base
@@ -129,7 +129,7 @@ Test `crates/rbs-cli/src/templates.rs` (à côté de `the_docker_builder_install
   sous un `docker run` nu.
 - [ ] **Étape 4 :** `cargo test -p rbs-cli --lib` entier → vert.
 
-### Tâche 3 : test lent — la liveness survit à la base
+### Tâche 3 : test lent · la liveness survit à la base
 
 **Fichier :** `crates/rbs-cli/tests/integration_new.rs`.
 
@@ -147,7 +147,7 @@ Test `crates/rbs-cli/src/templates.rs` (à côté de `the_docker_builder_install
 
 ### Tâche 4 : exemples
 
-- [ ] **Étape 1 : test rouge** — ajouter `"healthLive("` aux listes de méthodes de
+- [ ] **Étape 1 : test rouge** : ajouter `"healthLive("` aux listes de méthodes de
   `the_typescript_client_of_hello_crud_is_in_place` (`integration_examples.rs`) et de
   `the_command_writes_a_client_that_carries_one_method_per_operation` (`integration_client.rs`) ;
   `cargo test -p rbs-cli --test integration_examples` → FAIL (client et cinq dérives).
@@ -164,7 +164,7 @@ Test `crates/rbs-cli/src/templates.rs` (à côté de `the_docker_builder_install
 
 - [ ] Projet jetable `rbs new sonde-docker --with docker --database-url postgres://rbs:rbs@db:5432/sonde --yes`
   dans le scratchpad, noyau recopié dans le contexte (`vendor/rbs-core`, dépendance par
-  chemin — `rbs-core` 1.5.0 n'est pas publié) ; `docker build -t g2-sonde-docker .` ;
+  chemin : `rbs-core` 1.5.0 n'est pas publié) ; `docker build -t g2-sonde-docker .` ;
   réseau `g2-sonde`, un PostgreSQL nommé `db`, puis l'API (`RBS_ENV=production`,
   `RBS_SERVER__HOST=0.0.0.0`, `RBS_DATABASE__URL`) ; attendre ; `docker inspect --format
   '{{.State.Health.Status}}'` → `healthy`. Arrêter `db` : le conteneur reste `healthy`,

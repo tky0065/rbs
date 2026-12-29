@@ -1,10 +1,10 @@
-# Parseur de champs — plan d'implémentation
+# Parseur de champs · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Transformer la chaîne `--fields "name:string,email:string:unique"` en un `Vec<Champ>` validé, projetant chaque type vers Rust et vers SeaORM.
 
-**Architecture:** Fonction pure sur une chaîne, sans accès disque ni base. La grammaire est plate — deux séparateurs, aucune récursion — donc analyse manuelle par `split`, sans crate de parsing. La connaissance des sept types est concentrée sur `TypeChamp` ; les générateurs suivants consomment des chaînes déjà résolues.
+**Architecture:** Fonction pure sur une chaîne, sans accès disque ni base. La grammaire est plate (deux séparateurs, aucune récursion) donc analyse manuelle par `split`, sans crate de parsing. La connaissance des sept types est concentrée sur `TypeChamp` ; les générateurs suivants consomment des chaînes déjà résolues.
 
 **Tech Stack:** Rust 2024, `serde` (sérialisation manuelle pour minijinja), tests unitaires inline.
 
@@ -162,7 +162,7 @@ mod metadata;
 - [ ] **Step 2: Lancer les tests pour les voir échouer**
 
 Run: `cargo test -p rbs-cli generate::champs`
-Expected: FAIL à la compilation — `cannot find type TypeChamp in this scope`.
+Expected: FAIL à la compilation : `cannot find type TypeChamp in this scope`.
 
 - [ ] **Step 3: Écrire l'implémentation minimale**
 
@@ -268,7 +268,7 @@ impl Champ {
 - [ ] **Step 4: Lancer les tests pour les voir passer**
 
 Run: `cargo test -p rbs-cli generate::champs`
-Expected: PASS — 7 tests.
+Expected: PASS : 7 tests.
 
 - [ ] **Step 5: Vérifier le lint et le format**
 
@@ -479,7 +479,7 @@ Note sur `HTTPStatus` → `h_t_t_p_status` : la conversion est mécanique et n'e
 - [ ] **Step 2: Lancer les tests pour les voir échouer**
 
 Run: `cargo test -p rbs-cli generate::champs::erreur`
-Expected: FAIL à la compilation — `cannot find type NatureErreur in this scope`.
+Expected: FAIL à la compilation : `cannot find type NatureErreur in this scope`.
 
 - [ ] **Step 3: Écrire l'implémentation minimale**
 
@@ -642,7 +642,7 @@ pub(crate) use erreur::{ErreurChamp, ErreurChamps, NatureErreur};
 - [ ] **Step 4: Lancer les tests pour les voir passer**
 
 Run: `cargo test -p rbs-cli generate::champs`
-Expected: PASS — 19 tests (7 de la tâche 1, 12 ici).
+Expected: PASS : 19 tests (7 de la tâche 1, 12 ici).
 
 - [ ] **Step 5: Vérifier le lint et le format**
 
@@ -774,7 +774,7 @@ Ajouter dans le `mod tests` de `crates/rbs-cli/src/generate/champs.rs` :
 - [ ] **Step 2: Lancer les tests pour les voir échouer**
 
 Run: `cargo test -p rbs-cli generate::champs`
-Expected: FAIL à la compilation — `cannot find function analyser in this scope`.
+Expected: FAIL à la compilation : `cannot find function analyser in this scope`.
 
 - [ ] **Step 3: Écrire l'implémentation minimale**
 
@@ -860,7 +860,7 @@ fn analyser_champ(rang: usize, portion: &str) -> Result<Champ, ErreurChamp> {
 - [ ] **Step 4: Lancer les tests pour les voir passer**
 
 Run: `cargo test -p rbs-cli generate::champs`
-Expected: PASS — 28 tests.
+Expected: PASS : 28 tests.
 
 - [ ] **Step 5: Vérifier le lint et le format**
 
@@ -895,7 +895,7 @@ Vérifications :
 
 **Interfaces:**
 - Consumes: tout ce qui précède.
-- Produces: aucune nouvelle signature publique — `analyser` refuse désormais les noms invalides, les mots-clés Rust, les noms imposés, les modificateurs en double et `unique` avec `index`.
+- Produces: aucune nouvelle signature publique : `analyser` refuse désormais les noms invalides, les mots-clés Rust, les noms imposés, les modificateurs en double et `unique` avec `index`.
 
 - [ ] **Step 1: Écrire les tests qui échouent**
 
@@ -1043,7 +1043,7 @@ Ajouter dans le `mod tests` de `crates/rbs-cli/src/generate/champs.rs` :
 - [ ] **Step 2: Lancer les tests pour les voir échouer**
 
 Run: `cargo test -p rbs-cli generate::champs`
-Expected: FAIL — `un_nom_hors_snake_case_est_refuse_avec_sa_recasse` panique sur `expect_err`, la chaîne étant acceptée.
+Expected: FAIL : `un_nom_hors_snake_case_est_refuse_avec_sa_recasse` panique sur `expect_err`, la chaîne étant acceptée.
 
 - [ ] **Step 3: Écrire l'implémentation minimale**
 
@@ -1151,7 +1151,7 @@ Remplacer la boucle des modificateurs par sa version détectant les doublons :
 - [ ] **Step 4: Lancer les tests pour les voir passer**
 
 Run: `cargo test -p rbs-cli generate::champs`
-Expected: PASS — 39 tests.
+Expected: PASS : 39 tests.
 
 - [ ] **Step 5: Vérifier le lint et le format**
 
@@ -1222,7 +1222,7 @@ Ajouter `serde_json.workspace = true` sous `[dev-dependencies]` de `crates/rbs-c
 - [ ] **Step 2: Lancer les tests pour les voir échouer**
 
 Run: `cargo test -p rbs-cli generate::champs`
-Expected: FAIL à la compilation — `the trait bound Champ: Serialize is not satisfied`.
+Expected: FAIL à la compilation : `the trait bound Champ: Serialize is not satisfied`.
 
 - [ ] **Step 3: Écrire l'implémentation minimale**
 
@@ -1261,10 +1261,10 @@ impl Serialize for Champ {
 - [ ] **Step 4: Lancer la suite complète**
 
 Run: `cargo test -p rbs-cli generate::champs`
-Expected: PASS — 41 tests.
+Expected: PASS : 41 tests.
 
 Run: `cargo test --workspace`
-Expected: PASS — aucune régression sur les tests existants.
+Expected: PASS : aucune régression sur les tests existants.
 
 - [ ] **Step 5: Vérifier le lint et le format**
 

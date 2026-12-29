@@ -1,4 +1,4 @@
-# Un compose dès la création, et un `--with` qui installe — plan d'implémentation
+# Un compose dès la création, et un `--with` qui installe · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -16,7 +16,7 @@
 - **Conventional Commits**, sujet en français à l'impératif, sans majuscule ni point final. **Aucun identifiant de tâche**, aucun renvoi à ce plan, à `TODO.md` ou à un lot. **Jamais de `Co-Authored-By` ni de mention d'un assistant.** Corps portant le *pourquoi*, puis un intertitre `Vérifications :` avec les commandes lancées et leur résultat réel.
 - **TDD** : le test est écrit et **vu échouer** avant l'implémentation. Un critère non prouvé se dit, il ne se coche pas.
 - **Bloquant en CI** : `cargo clippy --workspace --all-targets -- -D warnings` et `cargo fmt --all --check`.
-- **`#![warn(missing_docs)]` sur `rbs-core`** — non touché ici. Dans `rbs-cli`, tout item `pub(crate)` nouveau porte un `///`.
+- **`#![warn(missing_docs)]` sur `rbs-core`** : non touché ici. Dans `rbs-cli`, tout item `pub(crate)` nouveau porte un `///`.
 - **Un commentaire explique le *pourquoi*, jamais le *quoi*.**
 - **Délimiteurs minijinja alternatifs** : `{@ variable @}` pour les expressions, `{% %}` pour les blocs. `{{ }}` n'est pas interprété.
 - **Moteur par défaut** : PostgreSQL. Image du compose : `postgres:18-alpine` (choix de défaut, non un plancher). Plancher de support : PostgreSQL 14, MySQL 8, SQLite 3.35.
@@ -123,7 +123,7 @@ Dans le module `tests` de `crates/rbs-cli/src/anchors.rs` :
 - [ ] **Step 2 : lancer les tests pour les voir échouer**
 
 Run : `cargo test -p rbs-cli --lib anchors::tests`
-Expected : FAIL — `missing fields comment and optional in initializer of Anchor` (erreur de compilation).
+Expected : FAIL : `missing fields comment and optional in initializer of Anchor` (erreur de compilation).
 
 - [ ] **Step 3 : ajouter les deux champs et les propager**
 
@@ -281,7 +281,7 @@ Dans `crates/rbs-cli/src/doctor/anchors.rs`, module `tests` :
 - [ ] **Step 2 : lancer les tests pour les voir échouer**
 
 Run : `cargo test -p rbs-cli --lib anchors`
-Expected : FAIL — `cannot find value SERVICES in this scope`.
+Expected : FAIL : `cannot find value SERVICES in this scope`.
 
 - [ ] **Step 3 : déclarer l'ancre et la rendre optionnelle pour `doctor`**
 
@@ -478,7 +478,7 @@ mod tests {
 - [ ] **Step 2 : lancer les tests pour les voir échouer**
 
 Run : `cargo test -p rbs-cli --lib url::tests`
-Expected : FAIL — `cannot find function parse in this scope` (le module n'a pas encore de corps).
+Expected : FAIL : `cannot find function parse in this scope` (le module n'a pas encore de corps).
 
 - [ ] **Step 3 : écrire le module**
 
@@ -617,7 +617,7 @@ Les tests existants de `doctor::base` qui citaient `PORT_POSTGRES` et `PORT_MYSQ
 - [ ] **Step 4 : lancer les tests pour les voir passer**
 
 Run : `cargo test -p rbs-cli --lib url::tests && cargo test -p rbs-cli --lib doctor::base`
-Expected : PASS des deux modules — les tests existants de `doctor::base` prouvent que la délégation n'a rien changé.
+Expected : PASS des deux modules : les tests existants de `doctor::base` prouvent que la délégation n'a rien changé.
 
 - [ ] **Step 5 : la suite entière et les linters**
 
@@ -800,7 +800,7 @@ avec, près de `RACINE_FEATURES` (`templates.rs:581`) :
 - [ ] **Step 2 : lancer les tests pour les voir échouer**
 
 Run : `cargo test -p rbs-cli --lib new::tests templates::tests`
-Expected : FAIL — `le compose doit être écrit: No such file or directory`, et `assert_eq!(project.files, 17)` obtenant 16.
+Expected : FAIL : `le compose doit être écrit: No such file or directory`, et `assert_eq!(project.files, 17)` obtenant 16.
 
 - [ ] **Step 3 : écrire la template**
 
@@ -919,7 +919,7 @@ fn compose_utile(options: &Options, connexion: Option<&crate::url::Connection>) 
 }
 ```
 
-Dans `crates/rbs-cli/src/lib.rs`, les prochains pas affichés après la création — la ligne du compose n'apparaît que si le projet en a un :
+Dans `crates/rbs-cli/src/lib.rs`, les prochains pas affichés après la création : la ligne du compose n'apparaît que si le projet en a un :
 
 ```rust
     let compose = project.root.join("docker-compose.yml").exists();
@@ -1015,7 +1015,7 @@ Dans `crates/rbs-cli/src/plan/mod.rs`, module `tests` :
     }
 ```
 
-Dans `crates/rbs-cli/src/add/mod.rs`, module `tests` — **remplacer** les tests du compose déposé (`:342` et `:363`) :
+Dans `crates/rbs-cli/src/add/mod.rs`, module `tests` : **remplacer** les tests du compose déposé (`:342` et `:363`) :
 
 ```rust
     /// Trois états, trois comportements. Le premier : le projet a son compose, `add
@@ -1095,12 +1095,12 @@ Dans `crates/rbs-cli/src/add/mod.rs`, module `tests` — **remplacer** les tests
     }
 ```
 
-> `project()` dans ce module crée un projet avec l'URL `postgres://rbs:rbs@localhost:5432/demo_api` — la même que celle de `doctor/anchors.rs:65`. Vérifier que c'est le cas et l'aligner si besoin.
+> `project()` dans ce module crée un projet avec l'URL `postgres://rbs:rbs@localhost:5432/demo_api` : la même que celle de `doctor/anchors.rs:65`. Vérifier que c'est le cas et l'aligner si besoin.
 
 - [ ] **Step 2 : lancer les tests pour les voir échouer**
 
 Run : `cargo test -p rbs-cli --lib add:: plan::tests`
-Expected : FAIL — `no method named exists found for struct Builder`, et le compose projeté contenant deux services `db`.
+Expected : FAIL : `no method named exists found for struct Builder`, et le compose projeté contenant deux services `db`.
 
 - [ ] **Step 3 : `if_absent` dans le manifeste et `Builder::exists`**
 
@@ -1270,7 +1270,7 @@ api:
 >
 > `depends_on: db` n'y figure pas : `migrate` et `api` ne connaissent pas le nom du service de base, qui n'existe pas dans un projet SQLite. La dépendance passe par `migrate`, qui échoue et bloque `api` si la base n'est pas prête.
 >
-> `add::installation::lines` retire les lignes vides : le bloc inséré n'en portera aucune. C'est délibéré — l'écrire avec des lignes vides donnerait un fichier différent de ce que le fragment déclare.
+> `add::installation::lines` retire les lignes vides : le bloc inséré n'en portera aucune. C'est délibéré : l'écrire avec des lignes vides donnerait un fichier différent de ce que le fragment déclare.
 
 `crates/rbs-cli/templates/features/docker/docker-compose.yml.jinja` devient le repli, identique à la template du squelette (tâche 4) plus les deux services entre les balises de l'ancre, et la branche SQLite conservée pour le volume partagé. Le rendre depuis la template du squelette et y coller le contenu du `[[anchors]]` ci-dessus, indenté de deux espaces, entre `# <rbs:services>` et `# </rbs:services>`.
 
@@ -1393,7 +1393,7 @@ Dans `crates/rbs-cli/src/add/mod.rs`, module `tests` :
 - [ ] **Step 2 : lancer les tests pour les voir échouer**
 
 Run : `cargo test -p rbs-cli --lib add::tests`
-Expected : FAIL — `redis:8-alpine` absent du compose projeté.
+Expected : FAIL : `redis:8-alpine` absent du compose projeté.
 
 - [ ] **Step 3 : déclarer les deux services**
 
@@ -1448,7 +1448,7 @@ cd demo && git add -A && git commit -qm base
 cargo run -p rbs-cli -- add redis && cargo run -p rbs-cli -- add mail
 docker compose config >/dev/null && docker compose config --services
 ```
-Expected : sortie 0, et `db`, `redis`, `mailpit` listés — sans `api` ni `migrate`, qui n'ont pas été installés.
+Expected : sortie 0, et `db`, `redis`, `mailpit` listés, sans `api` ni `migrate`, qui n'ont pas été installés.
 
 - [ ] **Step 6 : la suite entière et les linters**
 
@@ -1493,7 +1493,7 @@ EOF
 **Interfaces:**
 - Consumes: `add::plan_for` et l'application d'un plan (inchangés) ; `templates::Source`.
 - Produces:
-  - `templates::feature_names(directory: Option<&Path>) -> Vec<String>` — les fragments disponibles, triés.
+  - `templates::feature_names(directory: Option<&Path>) -> Vec<String>` : les fragments disponibles, triés.
   - `new::Project` gagne `pub installed: Vec<InstalledFeature>` avec `pub struct InstalledFeature { pub name: String, pub files: usize, pub migration: bool }`.
   - `new::Error::FeatureAVenir` **disparaît**. `new::Error::Installation { feature: String, source: Box<add::Error> }` apparaît.
 
@@ -1663,7 +1663,7 @@ Dans `crates/rbs-cli/src/new.rs`, module `tests` :
 - [ ] **Step 2 : lancer les tests pour les voir échouer**
 
 Run : `cargo test -p rbs-cli --lib new::tests prompts::tests`
-Expected : FAIL — `` `auth` ne s'installe pas à la création `` sur les tests d'installation, et `cannot find function feature_names`.
+Expected : FAIL : `` `auth` ne s'installe pas à la création `` sur les tests d'installation, et `cannot find function feature_names`.
 
 - [ ] **Step 3 : exposer la liste unique**
 
@@ -1954,7 +1954,7 @@ EOF
 
 - [ ] **Step 1 : écrire les tests qui échouent**
 
-Dans `crates/rbs-cli/src/dev/mod.rs`, module `tests` — **supprimer** le test qui prouve qu'un projet sans la feature ne sonde pas le disque (sa prémisse n'existe plus) et écrire :
+Dans `crates/rbs-cli/src/dev/mod.rs`, module `tests` : **supprimer** le test qui prouve qu'un projet sans la feature ne sonde pas le disque (sa prémisse n'existe plus) et écrire :
 
 ```rust
     /// Le compose n'est plus conditionné à `[package.metadata.rbs] features` : le
@@ -1996,7 +1996,7 @@ Dans `crates/rbs-cli/src/dev/mod.rs`, module `tests` — **supprimer** le test q
 - [ ] **Step 2 : lancer les tests pour les voir échouer**
 
 Run : `cargo test -p rbs-cli --lib dev::`
-Expected : FAIL — le premier `Step` est `Database`, la feature n'étant pas déclarée.
+Expected : FAIL : le premier `Step` est `Database`, la feature n'étant pas déclarée.
 
 - [ ] **Step 3 : retirer la condition**
 
@@ -2043,7 +2043,7 @@ Dans `crates/rbs-cli/src/doctor/base.rs`, le conseil du contrôle « base joigna
     }
 ```
 
-> Si la fonction ne reçoit pas `root`, le lui passer — l'appelant `doctor::run` l'a.
+> Si la fonction ne reçoit pas `root`, le lui passer : l'appelant `doctor::run` l'a.
 
 - [ ] **Step 4 : lancer les tests pour les voir passer**
 
@@ -2061,7 +2061,7 @@ docker compose ps --services  # avant : rien ne tourne
 timeout 180 cargo run -p rbs-cli -- dev &
 sleep 60 && docker compose ps --services && curl -sf localhost:8080/health && echo SANTE-OK
 ```
-Expected : `docker compose ps --services` liste `db` **et non** `api` — le profil `app` a bien tenu le build de l'image à l'écart —, et `SANTE-OK`. Arrêter avec `docker compose down -v`.
+Expected : `docker compose ps --services` liste `db` **et non** `api` (le profil `app` a bien tenu le build de l'image à l'écart), et `SANTE-OK`. Arrêter avec `docker compose down -v`.
 
 - [ ] **Step 6 : la suite entière et les linters**
 
@@ -2176,12 +2176,12 @@ fn a_project_created_with_two_features_compiles() {
 }
 ```
 
-> `port_libre()`, `rbs()`, `compose()` et `core_path()` : réutiliser les helpers du fichier ou de `tests/common/mod.rs`. `port_libre` doit lier un port éphémère puis le relâcher, pour que deux exécutions concurrentes ne se disputent pas 5432 — c'est aussi ce qui prouve que le port publié suit bien l'URL.
+> `port_libre()`, `rbs()`, `compose()` et `core_path()` : réutiliser les helpers du fichier ou de `tests/common/mod.rs`. `port_libre` doit lier un port éphémère puis le relâcher, pour que deux exécutions concurrentes ne se disputent pas 5432 : c'est aussi ce qui prouve que le port publié suit bien l'URL.
 
 - [ ] **Step 2 : lancer le test pour le voir échouer**
 
 Run : `cargo test -p rbs-cli --test integration_new -- --nocapture`
-Expected : FAIL — le premier test sur `docker compose up` (aucun compose avant la tâche 4) si l'on rejoue le plan depuis le début ; à ce stade du plan, il échoue sur les helpers manquants.
+Expected : FAIL : le premier test sur `docker compose up` (aucun compose avant la tâche 4) si l'on rejoue le plan depuis le début ; à ce stade du plan, il échoue sur les helpers manquants.
 
 - [ ] **Step 3 : ajouter les helpers manquants et faire passer**
 
@@ -2253,14 +2253,14 @@ Toutes les sorties des pages viennent de ces fichiers. **Aucun extrait écrit à
 - [ ] **Step 2 : récrire les pages anglaises**
 
 - `getting-started.md` : la section « Starting a database » et son `docker run -p 5432:5432` sont **supprimées**. Le compose engendré les remplace, avec la sortie de `up.txt`. Le compte « 16 fichiers » passe à 17 dans le bloc de `new.txt`.
-- `cli/new.md` : la section « `--with` in this version » est supprimée et remplacée par ce que `--with` fait — la liste des sept features, l'ordre d'installation dérivé et non frappé, le message de refus d'un nom inconnu. Le tableau des flags décrit `--with` comme installant. Ajouter une section sur le compose engendré et ses deux cas d'abstention (SQLite, hôte distant).
+- `cli/new.md` : la section « `--with` in this version » est supprimée et remplacée par ce que `--with` fait : la liste des sept features, l'ordre d'installation dérivé et non frappé, le message de refus d'un nom inconnu. Le tableau des flags décrit `--with` comme installant. Ajouter une section sur le compose engendré et ses deux cas d'abstention (SQLite, hôte distant).
 - `cli/add.md` : `add docker` insère au lieu de déposer ; les trois états et leur comportement ; `add redis` et `add mail` déposent un service.
 - `cli/dev.md` : le compose n'est plus conditionné à la feature ; les profils, et pourquoi `rbs dev` ne bâtit pas l'image de l'API.
 - `guides/cache.md`, `guides/mail.md` : le service est monté par le compose du projet ; retirer les instructions de montage manuel.
 
 - [ ] **Step 3 : porter les six pages en français**
 
-Chaque page modifiée en anglais l'est aussi en français, dans le même commit. Les blocs de terminal sont identiques — les sorties du CLI sont en français dans les deux versions.
+Chaque page modifiée en anglais l'est aussi en français, dans le même commit. Les blocs de terminal sont identiques : les sorties du CLI sont en français dans les deux versions.
 
 - [ ] **Step 4 : mesurer la parité**
 
@@ -2314,7 +2314,7 @@ Porter `Cargo.toml` du workspace en `1.1.0`. Ajouter l'entrée datée au `CHANGE
 - [ ] **Step 6 : vérifier la complétude des notes**
 
 Run : `cargo test -p rbs-cli --lib notes::`
-Expected : PASS — le contrôle de complétude trouve `1.1.0.md` pour le saut depuis la version publiée.
+Expected : PASS : le contrôle de complétude trouve `1.1.0.md` pour le saut depuis la version publiée.
 
 - [ ] **Step 7 : la suite entière**
 
@@ -2350,7 +2350,7 @@ EOF
 
 ## Auto-relecture
 
-**Couverture de la spec.** §3 → tâche 4. §3.1 → tâches 3 et 4. §3.2 → tâche 4 (test `the_published_port_is_the_one_the_project_will_dial`). §3.3 → tâche 4 (tests SQLite et hôte distant). §3.4 → tâche 4 (test de l'image). §3.5 → tâche 4. §4.1 → tâches 1 et 2. §4.2 → tâche 1. §4.3 → tâche 5. §4.4 → tâche 5 (trois tests, un par état). §4.5 → tâche 6. §5.1 → tâche 7. §5.2 → tâche 7 (ordre, atomicité, `git init`). §5.3 → tâche 7. §6 → tâche 8. §7.1 → tâches 4, 5 et 8, chaque test nommé à l'endroit où il change. §7.2 → tâches 4, 5, 6, 9. §7.3 → tâche 10. §7.4 → tâche 10. §8 — hors périmètre : aucune tâche, ce qui est correct.
+**Couverture de la spec.** §3 → tâche 4. §3.1 → tâches 3 et 4. §3.2 → tâche 4 (test `the_published_port_is_the_one_the_project_will_dial`). §3.3 → tâche 4 (tests SQLite et hôte distant). §3.4 → tâche 4 (test de l'image). §3.5 → tâche 4. §4.1 → tâches 1 et 2. §4.2 → tâche 1. §4.3 → tâche 5. §4.4 → tâche 5 (trois tests, un par état). §4.5 → tâche 6. §5.1 → tâche 7. §5.2 → tâche 7 (ordre, atomicité, `git init`). §5.3 → tâche 7. §6 → tâche 8. §7.1 → tâches 4, 5 et 8, chaque test nommé à l'endroit où il change. §7.2 → tâches 4, 5, 6, 9. §7.3 → tâche 10. §7.4 → tâche 10. §8 : hors périmètre : aucune tâche, ce qui est correct.
 
 **Trous connus, signalés et non masqués :**
 
@@ -2358,4 +2358,4 @@ EOF
 - Les noms exacts de `add::Options`, de la fonction d'application d'un plan et du helper `apply` des tests ne sont pas figés ici : le plan dit de reprendre ceux du code plutôt que d'en inventer. C'est une lecture de deux minutes à la tâche 7, et l'inventer serait la vraie erreur.
 - Le nombre de fichiers des tests d'intégration existants n'est pas énuméré : ils sont corrigés au cas par cas à la tâche 4, step 7, un projet SQLite en comptant toujours 16.
 
-**Cohérence des types.** `Connection` (tâche 3) est employée par `compose_utile` (tâche 4) et par le contexte d'`add` (tâche 5) sous le même nom de champs. `Anchor` gagne `comment` et `optional` à la tâche 1, et les deux sont lus à la tâche 2. `DeclaredFile::if_absent` (tâche 5) est lu par `a_deposer` dans la même tâche. `InstalledFeature` (tâche 7) est lu par `lib.rs` dans la même tâche. `templates::feature_names` (tâche 7) est appelée par `prompts`, `new` et `lib` — trois appelants, une signature.
+**Cohérence des types.** `Connection` (tâche 3) est employée par `compose_utile` (tâche 4) et par le contexte d'`add` (tâche 5) sous le même nom de champs. `Anchor` gagne `comment` et `optional` à la tâche 1, et les deux sont lus à la tâche 2. `DeclaredFile::if_absent` (tâche 5) est lu par `a_deposer` dans la même tâche. `InstalledFeature` (tâche 7) est lu par `lib.rs` dans la même tâche. `templates::feature_names` (tâche 7) est appelée par `prompts`, `new` et `lib` : trois appelants, une signature.

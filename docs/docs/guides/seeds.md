@@ -21,7 +21,7 @@ A seed goes through the entity your migration produced:
 ```
 
 A renamed column breaks this at compile time. A `.sql` file of `INSERT` statements would
-break in silence at run time, on the day someone runs it — which is the day you least want
+break in silence at run time, on the day someone runs it, which is the day you least want
 to find out.
 
 `id`, `created_at` and `updated_at` come from the column defaults, so `..Default::default()`
@@ -31,7 +31,7 @@ minted.
 
 Note the `use newsletter_queue::subscribers::model;`. The seeds binary is a crate root of
 its own, separate from the application's, so it cannot reach the entity through a module
-tree it does not share — it reaches it through the project's library instead, the same one
+tree it does not share: it reaches it through the project's library instead, the same one
 `src/main.rs` builds on.
 
 ## The anchor
@@ -39,7 +39,7 @@ tree it does not share — it reaches it through the project's library instead, 
 ```rust file=examples/newsletter-queue/src/seeds/main.rs region=ancre
 ```
 
-`rbs generate crud` writes the seed file and adds its name here, in generation order —
+`rbs generate crud` writes the seed file and adds its name here, in generation order,
 which is also the order of the migrations, and the only order that stays correct on the day
 one seed depends on another.
 
@@ -97,7 +97,7 @@ places.
 
 ## Where they run
 
-The seeds binary reads `RBS_DATABASE__URL` and connects on its own — it does not go through
+The seeds binary reads `RBS_DATABASE__URL` and connects on its own: it does not go through
 `AppState`, and it starts no server. It pings the database before the first seed, so an
 unreachable database says so up front instead of halfway through an insert.
 
@@ -106,14 +106,14 @@ no service layer. What they insert is what the database will accept.
 
 ## What they leave to you
 
-- **idempotence** — running `rbs seed` twice inserts twice, and a unique constraint will
-  say so the second time. Make the seed check first if you need to re-run it — the
+- **idempotence**: running `rbs seed` twice inserts twice, and a unique constraint will
+  say so the second time. Make the seed check first if you need to re-run it: the
   administrator seed `auth` lays down is written that way, and says so rather than failing;
-- **ordering across entities** — the anchor's order is generation order; a seed that needs
+- **ordering across entities**: the anchor's order is generation order; a seed that needs
   another's rows must come after it, and moving the line is how you say so;
-- **volume** — these are demonstration rows, inserted one at a time. A fixture set of
+- **volume**: these are demonstration rows, inserted one at a time. A fixture set of
   100,000 rows wants a different tool;
-- **production data** — that is what migrations are for, and the refusal above is there to
+- **production data**: that is what migrations are for, and the refusal above is there to
   keep the two apart.
 
 The code is in your tree, with no banner telling you not to touch it.

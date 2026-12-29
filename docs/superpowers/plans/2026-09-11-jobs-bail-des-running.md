@@ -1,21 +1,21 @@
-# Jobs : bail sur les lignes `running` abandonnées — plan d'implémentation
+# Jobs : bail sur les lignes `running` abandonnées · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Un job réservé par un worker qui meurt (crash, `docker stop`, rolling restart) redevient `pending` passé un bail, au lieu de rester `running` pour toujours.
 
-**Architecture:** Aucune colonne nouvelle : `updated_at` est posé par la réservation (`queue.rs.jinja`, `SET … updated_at = $3`). Une fonction `queue::requeue_stale(db, lease)` fait un `UPDATE jobs SET status = 'pending', updated_at = now WHERE status = 'running' AND updated_at < now - lease` par `Entity::update_many().col_expr(…)` (portable sur les trois moteurs, instant lié en paramètre comme tout le fragment — jamais `Expr::current_timestamp()`, qui casse sur SQLite). Le worker l'appelle au démarrage puis **à chaque tour** de sa boucle, avant la réservation. `attempts`, déjà incrémenté à la réservation, n'est pas rendu : un crash dépense sa tentative comme un échec. **Corrigé à la revue :** `max_attempts` n'est consulté que par `retry_or_fail`, qu'un job tuant son worker n'atteint jamais — `requeue_stale` prend donc `&Config` et condamne (`failed`, `last_error` « réservation abandonnée ») la ligne dont `attempts >= max_attempts`, au lieu de la rendre `pending` sans fin ; un troisième test livré, `a_job_abandoned_on_its_last_attempt_is_failed_rather_than_requeued`, le prouve. Le bail vient d'une clé `lease_secs` (défaut 300) de la section `[jobs]`.
+**Architecture:** Aucune colonne nouvelle : `updated_at` est posé par la réservation (`queue.rs.jinja`, `SET … updated_at = $3`). Une fonction `queue::requeue_stale(db, lease)` fait un `UPDATE jobs SET status = 'pending', updated_at = now WHERE status = 'running' AND updated_at < now - lease` par `Entity::update_many().col_expr(…)` (portable sur les trois moteurs, instant lié en paramètre comme tout le fragment : jamais `Expr::current_timestamp()`, qui casse sur SQLite). Le worker l'appelle au démarrage puis **à chaque tour** de sa boucle, avant la réservation. `attempts`, déjà incrémenté à la réservation, n'est pas rendu : un crash dépense sa tentative comme un échec. **Corrigé à la revue :** `max_attempts` n'est consulté que par `retry_or_fail`, qu'un job tuant son worker n'atteint jamais : `requeue_stale` prend donc `&Config` et condamne (`failed`, `last_error` « réservation abandonnée ») la ligne dont `attempts >= max_attempts`, au lieu de la rendre `pending` sans fin ; un troisième test livré, `a_job_abandoned_on_its_last_attempt_is_failed_rather_than_requeued`, le prouve. Le bail vient d'une clé `lease_secs` (défaut 300) de la section `[jobs]`.
 
 **Tech Stack:** minijinja (`{@ @}`), SeaORM `update_many` + `sea_query::Expr`, chrono `TimeDelta`, tests `#[ignore]` joints à la base, régénération de `examples/newsletter-queue` par diff.
 
-**Spec:** design validé en chat (tâche 3 d'`IMPROVE.md`) — tâche *bounded*, sans document de spec.
+**Spec:** design validé en chat (tâche 3 d'`IMPROVE.md`) : tâche *bounded*, sans document de spec.
 
 ## Global Constraints
 
 - Conventional Commits en français, sans identifiant de tâche, sans renvoi à `IMPROVE.md`, sans `Co-Authored-By` ni `Claude-Session`.
 - Un commentaire dit le *pourquoi*, jamais le *quoi*.
 - Documentation bilingue : `docs/docs/guides/jobs.md`, `docs/docs/cli/doctor.md` et leurs jumeaux sous `docs/i18n/fr/docusaurus-plugin-content-docs/current/` changent dans le même commit.
-- `examples/newsletter-queue` porte `jobs` : `integration_examples.rs` compare la régénération octet à octet. Régénérer **par diff** (mémoire : jamais par écrasement — l'exemple porte des éditions manuelles listées dans `examples/README.md:115-124`).
+- `examples/newsletter-queue` porte `jobs` : `integration_examples.rs` compare la régénération octet à octet. Régénérer **par diff** (mémoire : jamais par écrasement : l'exemple porte des éditions manuelles listées dans `examples/README.md:115-124`).
 - Le code des fragments n'est compilé par aucun test rapide : `cargo check --tests` dans `examples/newsletter-queue` avant la passe lente.
 - Les clés `max_attempts`, `retry_delay_secs`, `poll_interval_secs` sont figées en quatre endroits côté rbs : `src/doctor/jobs.rs:21,46,97`, `src/add/mod.rs:1182`, plus `docs/docs/cli/doctor.md:133` (EN et FR). Chacun reçoit `lease_secs`.
 
@@ -64,11 +64,11 @@ fn default_lease() -> u64 {
 }
 ```
 
-Mettre à jour le commentaire de doc de `Config` si sa phrase « Les défauts sont portés ici » n'a pas à changer — elle reste vraie, ne pas y toucher.
+Mettre à jour le commentaire de doc de `Config` si sa phrase « Les défauts sont portés ici » n'a pas à changer : elle reste vraie, ne pas y toucher.
 
 - [x] **Step 3: La clé dans `default.toml` et dans les remèdes**
 
-`feature.toml`, bloc `[[config]]` — remplacer le contenu par :
+`feature.toml`, bloc `[[config]]` : remplacer le contenu par :
 
 ```toml
 content = """
@@ -88,7 +88,7 @@ lease_secs = 300
 
 - [x] **Step 4: La doc qui transcrit ces clés**
 
-`docs/docs/cli/doctor.md:133` : ajouter `      lease_secs = 300` sous `poll_interval_secs = 1` (même indentation), idem FR. `docs/docs/guides/jobs.md:73-81` : « Three settings » → « Four settings », bloc TOML avec `lease_secs = 300`, et une phrase : « `lease_secs` is the delay after which a reservation nobody reported on — the worker died mid-job — is given back to the queue; keep it above your longest job. » Idem FR (« Trois réglages » → « Quatre »).
+`docs/docs/cli/doctor.md:133` : ajouter `      lease_secs = 300` sous `poll_interval_secs = 1` (même indentation), idem FR. `docs/docs/guides/jobs.md:73-81` : « Three settings » → « Four settings », bloc TOML avec `lease_secs = 300`, et une phrase : « `lease_secs` is the delay after which a reservation nobody reported on (the worker died mid-job) is given back to the queue; keep it above your longest job. » Idem FR (« Trois réglages » → « Quatre »).
 
 - [x] **Step 5: Vert côté rbs**
 
@@ -278,7 +278,7 @@ async fn rendre_les_abandonnes(db: &sea_orm::DatabaseConnection, bail: Duration)
 
 - [x] **Step 4: Inscrire les deux noms côté rbs**
 
-`integration_jobs.rs` : `TESTS: [&str; 6]` avec `a_job_left_running_past_the_lease_returns_to_the_queue` et `a_job_running_within_the_lease_is_left_alone`. Vérifier que le nombre « quatre » n'est pas écrit en toutes lettres ailleurs dans ce fichier ni dans `docs/docs/guides/jobs.md:181-190` (« Four of them are the ones worth keeping » : cette phrase parle des quatre tests qui comptent, elle reste vraie — ne pas la toucher).
+`integration_jobs.rs` : `TESTS: [&str; 6]` avec `a_job_left_running_past_the_lease_returns_to_the_queue` et `a_job_running_within_the_lease_is_left_alone`. Vérifier que le nombre « quatre » n'est pas écrit en toutes lettres ailleurs dans ce fichier ni dans `docs/docs/guides/jobs.md:181-190` (« Four of them are the ones worth keeping » : cette phrase parle des quatre tests qui comptent, elle reste vraie : ne pas la toucher).
 
 - [x] **Step 5: Rendre, formater, compiler à froid**
 
@@ -291,7 +291,7 @@ cd demo && cargo fmt --check -- src/modules/jobs/*.rs && echo FMT_OK && cargo ch
 
 Attendu : `FMT_OK`, `Finished`. Si rustfmt reformate, reporter dans la template (attention aux `-%}` qui mangent l'indentation).
 
-- [x] **Step 6: La preuve lente — Docker**
+- [x] **Step 6: La preuve lente : Docker**
 
 ```bash
 cd /chemin/du/worktree
@@ -380,6 +380,6 @@ cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings
 grep -rn 'poll_interval_secs' docs crates examples --include='*.md' --include='*.rs' --include='*.toml' --include='*.jinja' | grep -v lease_secs | grep -v 'scheduler.md'
 ```
 
-Attendu : fmt muet, clippy sans warning, tests verts ; la seconde commande ne liste que des lignes où `lease_secs` figure à côté (bloc TOML) ou des mentions isolées légitimes — la lire et juger.
+Attendu : fmt muet, clippy sans warning, tests verts ; la seconde commande ne liste que des lignes où `lease_secs` figure à côté (bloc TOML) ou des mentions isolées légitimes : la lire et juger.
 
-- [x] **Step 2: Rapport** — branche, `git log --oneline main..HEAD`, chaque preuve avec la ligne exacte lue.
+- [x] **Step 2: Rapport** : branche, `git log --oneline main..HEAD`, chaque preuve avec la ligne exacte lue.

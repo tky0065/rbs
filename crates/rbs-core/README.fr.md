@@ -13,18 +13,18 @@ développeur voudra lire ou modifier est engendré dans ses propres sources par 
 
 `rbs new` inscrit `rbs-core` dans le manifeste du projet qu'il engendre, avec la feature de
 base de données que vous avez choisie. Rien n'interdit un `cargo add rbs-core` dans un projet
-sans rapport, mais la crate est conçue comme la moitié runtime d'un projet engendré —
+sans rapport, mais la crate est conçue comme la moitié runtime d'un projet engendré :
 commencez par [`rbs-cli`](https://crates.io/crates/rbs-cli) et le
 [guide de démarrage](https://tky0065.github.io/rbs/fr/getting-started).
 
 ## Ce qu'elle vous donne
 
-- **Les erreurs.** Un seul type `Error` pour toute la chaîne — repository, service,
-  controller — et un alias `Result<T>`. Chaque variante se rend en réponse
+- **Les erreurs.** Un seul type `Error` pour toute la chaîne (repository, service,
+  controller) et un alias `Result<T>`. Chaque variante se rend en réponse
   `application/problem+json` conforme à la RFC 9457 ; les échecs de la base et les échecs
   internes gardent leur source pour le log et ne la laissent jamais fuir vers le client.
-- **La configuration.** Cinq couches fusionnées dans l'ordre — valeurs par défaut,
-  `config/default.toml`, `config/{RBS_ENV}.toml`, `.env`, environnement — et validées au
+- **La configuration.** Cinq couches fusionnées dans l'ordre (valeurs par défaut,
+  `config/default.toml`, `config/{RBS_ENV}.toml`, `.env`, environnement) et validées au
   démarrage.
 - **Les logs.** Deux formateurs, choisis par `RBS_LOG_FORMAT` : l'un lisible en
   développement, l'autre en JSON pour la production.
@@ -38,7 +38,7 @@ commencez par [`rbs-cli`](https://crates.io/crates/rbs-cli) et le
 
 ## Drapeaux de features
 
-`postgres` (par défaut), `mysql` et `sqlite` choisissent le pilote SeaORM — n'en prenez
+`postgres` (par défaut), `mysql` et `sqlite` choisissent le pilote SeaORM : n'en prenez
 qu'un.
 
 `auth` ajoute le hachage de mots de passe Argon2, la signature et la vérification de JWT, les
@@ -68,7 +68,7 @@ périmètres.
 
 ## Documentation
 
-Le site est à l'adresse <https://tky0065.github.io/rbs/fr/> — architecture, guides,
+Le site est à l'adresse <https://tky0065.github.io/rbs/fr/> : architecture, guides,
 référence du CLI. La version anglaise vit à <https://tky0065.github.io/rbs/>.
 
 Rust 1.94 ou plus.

@@ -13,7 +13,7 @@ Aucune base n'a besoin de tourner pour cela.
 ## La ligne de commande écrit le schéma, et non l'inverse
 
 `sea-orm-cli generate entity` lit une base existante et en produit du Rust. Cela suppose
-que le schéma existe déjà — écrit à la main, ou par une migration que vous avez aussi
+que le schéma existe déjà : écrit à la main, ou par une migration que vous avez aussi
 écrite à la main.
 
 `rbs generate crud` va dans l'autre sens :
@@ -41,7 +41,7 @@ Un champ s'écrit `nom:type`, suivi le cas échéant de modificateurs :
 |---|---|
 | `unique` | index unique sur la colonne |
 | `optional` | colonne nullable, `Option<T>` dans l'entité |
-| `index` | index simple — refusé avec `unique`, qui indexe déjà |
+| `index` | index simple : refusé avec `unique`, qui indexe déjà |
 
 ## Ce qui en sort
 
@@ -53,7 +53,7 @@ La migration des `articles` ci-dessus, telle qu'elle est générée :
 Trois colonnes s'ajoutent à celles que vous avez nommées. `id` est un UUID sans défaut de
 colonne : **c'est le modèle engendré qui le pose**, avec `Uuid::now_v7()`, juste avant
 l'insertion. Les identifiants se trient toujours par ordre de création, et aucun moteur ne
-se voit réclamer un `uuidv7()` à lui — c'est ce qui permet à la même migration de tourner
+se voit réclamer un `uuidv7()` à lui : c'est ce qui permet à la même migration de tourner
 sur PostgreSQL, MySQL et SQLite indifféremment. `created_at` et `updated_at` prennent tous
 deux l'horodatage de la transaction pour défaut.
 
@@ -63,8 +63,7 @@ laquelle le constructeur de requêtes de SeaORM se réfère :
 ```rust file=examples/hello-crud/migration/src/m20260826_205243_create_articles.rs region=colonnes
 ```
 
-Le nom du fichier porte la date et l'heure de sa création —
-`m20260826_205243_create_articles.rs` — et c'est ce qui ordonne les migrations. C'est
+Le nom du fichier porte la date et l'heure de sa création (`m20260826_205243_create_articles.rs`) et c'est ce qui ordonne les migrations. C'est
 aussi de là que `DeriveMigrationName` tire le nom inscrit en base : renommer le fichier
 d'une migration appliquée fait croire au migrateur qu'elle n'a jamais tourné.
 
@@ -85,7 +84,7 @@ rbs generate crud articles --fields "title:string,slug:string:unique" --soft-del
 
 Le contrat HTTP ne bouge pas : `DELETE` rend toujours 204, un second toujours 404, un `GET`
 sur une ligne supprimée toujours 404, et la ligne disparaît de `list` comme de `filter`. Ce
-que change `--soft-delete`, c'est ce que fait `DELETE` en-dessous — la ligne reste, sa
+que change `--soft-delete`, c'est ce que fait `DELETE` en-dessous : la ligne reste, sa
 colonne `deleted_at` datée, et toute lecture l'écarte.
 
 La colonne est nullable, sans défaut, et le drapeau l'injecte : ce n'est pas un champ qu'on
@@ -97,7 +96,7 @@ $ rbs generate crud comments --fields body:text,deleted_at:datetime --soft-delet
 erreur : `--soft-delete` pose lui-même la colonne `deleted_at` : retirez-la de `--fields`, ou renoncez au drapeau
 ```
 
-Hors de `--soft-delete`, `deleted_at` reste un nom ordinaire — rien ne le réserve à
+Hors de `--soft-delete`, `deleted_at` reste un nom ordinaire : rien ne le réserve à
 l'échelle du projet.
 
 Toute lecture filtre sur la colonne, donc la migration pose la colonne et un index dessus :
@@ -124,7 +123,7 @@ manager
 ```
 
 Un champ `unique` fait quitter sa contrainte à la colonne pour un index restreint aux
-lignes vivantes — `WHERE deleted_at IS NULL` — plutôt qu'à la table entière. C'est ce qui
+lignes vivantes (`WHERE deleted_at IS NULL`) plutôt qu'à la table entière. C'est ce qui
 permet à une valeur qu'une ligne supprimée occupait de redevenir utilisable : se réinscrire
 avec l'adresse qu'on avait avant de supprimer son compte. Prouvé en exécutant la migration
 engendrée sur PostgreSQL et sur SQLite.
@@ -149,7 +148,7 @@ if !matches!(manager.get_database_backend(), sea_orm::DbBackend::MySql) {
 ```
 
 Le commentaire dit la limite sans détour : MySQL n'a pas d'index partiel, la migration y
-garde donc une unicité globale plutôt que de la restreindre — sur MySQL, une valeur qu'une
+garde donc une unicité globale plutôt que de la restreindre : sur MySQL, une valeur qu'une
 ligne supprimée occupait reste réservée.
 
 ### Ce qu'il change pour les features voisines
@@ -160,7 +159,7 @@ SetNull`, et une suppression logique n'en déclenche aucun : la ligne n'est jama
 le moteur n'a rien à quoi réagir. Vu du client :
 
 - un parent supprimé logiquement laisse ses enfants pointer vers une ligne qui rend
-  désormais 404, et ces enfants restent listables par leur propre API — là où `Cascade` les
+  désormais 404, et ces enfants restent listables par leur propre API : là où `Cascade` les
   aurait retirés et `SetNull` dénoués ;
 - `Restrict`, le défaut, faisait échouer `DELETE /parents/{id}` tant qu'un enfant existait.
   Il rend désormais 204 ;
@@ -173,7 +172,7 @@ dans un `deleted_at` qui lui soit propre.
 
 Le drapeau s'arrête là. Il n'écrit ni route de restauration, ni paramètre
 `?include_deleted`, ni tâche de purge. Restaurer une ligne se fait par un `UPDATE` SQL, tant
-qu'aucun besoin réel n'a dit quelle forme cette route devrait prendre — une route de
+qu'aucun besoin réel n'a dit quelle forme cette route devrait prendre : une route de
 restauration pose d'ailleurs une question que le drapeau ne tranche pas seul : qui a le
 droit de restaurer.
 
@@ -189,7 +188,7 @@ rbs migrate new add_slug_to_articles
 `up`, `down` et `status` enveloppent `cargo run -p migration -- <commande>` dans votre
 projet : le moteur de SeaORM n'est pas réimplémenté, seulement rendu lisible. Il leur faut
 savoir quelle base viser, et elles le lisent dans le `.env` du projet, sous
-`RBS_DATABASE__URL` — la variable même de la configuration du runtime, et non un
+`RBS_DATABASE__URL` : la variable même de la configuration du runtime, et non un
 `DATABASE_URL` que rbs serait seul à connaître. L'environnement de l'appelant l'emporte,
 si bien que
 
@@ -201,7 +200,7 @@ vise une autre base sans toucher au fichier.
 
 `new` fait exception : elle crée une migration vide et la monte dans la crate, sans cargo
 et sans base démarrée. C'est ce qu'on emploie pour tout ce que `generate crud` ne produit
-pas — une colonne ajoutée, un index, une reprise de données.
+pas : une colonne ajoutée, un index, une reprise de données.
 
 ## Jugez par vous-même
 

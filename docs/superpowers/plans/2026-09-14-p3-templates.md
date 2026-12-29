@@ -1,8 +1,8 @@
-# Lot P3 « templates » — Implementation Plan
+# Lot P3 « templates » · Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal :** fermer quatre défauts du code engendré — `contains` qui lit `%`/`_` comme jokers, balayage O(n) du compteur de rate-limit, absence de compression HTTP, relecture inutile des jobs après `mark_done`/`retry_or_fail`.
+**Goal :** fermer quatre défauts du code engendré : `contains` qui lit `%`/`_` comme jokers, balayage O(n) du compteur de rate-limit, absence de compression HTTP, relecture inutile des jobs après `mark_done`/`retry_or_fail`.
 
 **Architecture :** quatre retouches de templates sous `crates/rbs-cli/templates/`, chacune reportée dans `examples/` (test de non-dérive) et prouvée par un test engendré ou par la suite existante, puis passe Docker suite par suite.
 
@@ -37,7 +37,7 @@
 - Report : `examples/*/src/*/filter.rs`, `examples/*/src/*/tests.rs` (ou leur emplacement réel)
 - Doc : `docs/docs/guides/filtering.md` + jumelle FR, si elles décrivent `contains` (grep `contains`)
 
-**Interfaces :** Produit la variable de template `contains_field` (nom du premier champ dont l'opérateur de filtre est `TextMatch`, hors champ email ou soumis à une validation de format) — absente s'il n'y en a pas, et le test n'est alors pas rendu.
+**Interfaces :** Produit la variable de template `contains_field` (nom du premier champ dont l'opérateur de filtre est `TextMatch`, hors champ email ou soumis à une validation de format) : absente s'il n'y en a pas, et le test n'est alors pas rendu.
 
 - [ ] **Step 1 : le test engendré, rendu sous `{%- if contains_field %}`**
 
@@ -79,7 +79,7 @@ async fn contains_reads_percent_and_underscore_literally() {
 
 Adapter au besoin la longueur de `marque` à un `string(N)` court, et vérifier que `creation()` rend des valeurs uniques à chaque appel (champ `unique`).
 
-- [ ] **Step 2 : voir le test échouer** — le reporter dans `examples/hello-crud`, base montée (cf. Global Constraints), `cargo test -- --include-ignored contains_reads_percent` → FAIL : deux valeurs rendues pour `…%`.
+- [ ] **Step 2 : voir le test échouer** : le reporter dans `examples/hello-crud`, base montée (cf. Global Constraints), `cargo test -- --include-ignored contains_reads_percent` → FAIL : deux valeurs rendues pour `…%`.
 
 - [ ] **Step 3 : le correctif**
 
@@ -111,13 +111,13 @@ fn motif(valeur: &str) -> LikeExpr {
 
 - [ ] **Step 4 : voir le test passer** dans `examples/hello-crud` (même commande) → PASS ; puis gardes rapides (`--lib` entier, `integration_examples -- --include-ignored`) après report dans les cinq exemples.
 
-- [ ] **Step 5 : commit** — `fix(filter): échappe les jokers de LIKE dans contains`
+- [ ] **Step 5 : commit** : `fix(filter): échappe les jokers de LIKE dans contains`
 
 ### Task 2 : le compteur mémoire ne rebalaie qu'après avoir doublé
 
 **Files :**
 - Modify : `crates/rbs-cli/templates/features/rate-limit/counter.rs.jinja` (branche mémoire, `:66-131`)
-- Modify : `crates/rbs-cli/templates/features/rate-limit/tests.rs.jinja` (tests sous la **même** condition que la branche mémoire du compteur — lire la condition en tête de `counter.rs.jinja`)
+- Modify : `crates/rbs-cli/templates/features/rate-limit/tests.rs.jinja` (tests sous la **même** condition que la branche mémoire du compteur : lire la condition en tête de `counter.rs.jinja`)
 - Report : `examples/blog-auth/src/modules/rate_limit/`, `examples/event-hub/src/modules/rate_limit/`
 
 **Interfaces :** Produit, dans `counter.rs` (branche mémoire) : `pub(super) const SEUIL_DE_BALAYAGE: usize` et `pub(super) fn prochain_seuil(vivantes: usize) -> usize`.
@@ -151,7 +151,7 @@ async fn live_windows_survive_the_sweep() {
 
 (Adapter le chemin `super::counter::…` à la façon dont `tests.rs` atteint déjà `Counter`.)
 
-- [ ] **Step 2 : voir échouer** — report dans `examples/blog-auth`, `cargo test --lib rate_limit` → erreur de compilation : `prochain_seuil` introuvable.
+- [ ] **Step 2 : voir échouer** : report dans `examples/blog-auth`, `cargo test --lib rate_limit` → erreur de compilation : `prochain_seuil` introuvable.
 
 - [ ] **Step 3 : le correctif** (branche mémoire)
 
@@ -211,7 +211,7 @@ Garder le commentaire existant sur le verrou empoisonné et celui sur l'amortiss
 
 - [ ] **Step 4 : voir passer** dans `examples/blog-auth` (`cargo test --lib rate_limit`), puis gardes rapides et report dans `event-hub`.
 
-- [ ] **Step 5 : commit** — `perf(rate-limit): ne rebalaie la table qu'après l'avoir vue doubler`
+- [ ] **Step 5 : commit** : `perf(rate-limit): ne rebalaie la table qu'après l'avoir vue doubler`
 
 ### Task 3 : compression gzip des réponses
 
@@ -219,9 +219,9 @@ Garder le commentaire existant sur le verrou empoisonné et celui sur l'amortiss
 - Modify : `crates/rbs-cli/templates/project/src/router.rs.jinja:7,27-32`
 - Modify : `crates/rbs-cli/templates/project/Cargo.toml.jinja:39`
 - Modify : `crates/rbs-cli/templates/feature/tests.rs.jinja` (un test)
-- Vérifier : `grep -rn 'tower-http\|"timeout"' crates/rbs-cli/templates/features/*/feature.toml crates/rbs-cli/src crates/rbs-cli/tests` — un fragment qui ajoute une feature à `tower-http` (cors…) et les tests qui figent la ligne `features = ["timeout"…]` doivent suivre.
+- Vérifier : `grep -rn 'tower-http\|"timeout"' crates/rbs-cli/templates/features/*/feature.toml crates/rbs-cli/src crates/rbs-cli/tests` : un fragment qui ajoute une feature à `tower-http` (cors…) et les tests qui figent la ligne `features = ["timeout"…]` doivent suivre.
 - Report : les cinq exemples (`Cargo.toml`, `src/router.rs`, `Cargo.lock` par `cargo build` dans l'exemple).
-- Doc : `grep -rn 'TimeoutLayer\|tower-http\|<rbs:layers>' docs/docs docs/i18n` — une page qui décrit les couches du squelette la mentionne (EN+FR).
+- Doc : `grep -rn 'TimeoutLayer\|tower-http\|<rbs:layers>' docs/docs docs/i18n` : une page qui décrit les couches du squelette la mentionne (EN+FR).
 
 - [ ] **Step 1 : test engendré** (dans `tests.rs.jinja`, sans passer par `call`, qui décode du JSON)
 
@@ -268,11 +268,11 @@ async fn the_list_travels_compressed_when_the_client_accepts_it() {
 
 - [ ] **Step 4 : voir passer** dans `hello-crud` ; gardes rapides ; report dans les cinq exemples ; `cargo check --all-targets` dans chacun.
 
-- [ ] **Step 5 : commit** — `perf(project): compresse les réponses en gzip`
+- [ ] **Step 5 : commit** : `perf(project): compresse les réponses en gzip`
 
 ### Task 4 : `mark_done` et `retry_or_fail` n'écrivent que leurs colonnes
 
-Diagnostic corrigé : `ActiveModel::update` n'écrit déjà que les colonnes `Set` (sea-orm `query/update.rs:108-117`) ; ce qu'il coûte, c'est la relecture de la ligne entière, payload compris — `RETURNING` de toutes les colonnes sur PostgreSQL et SQLite, `SELECT` de plus sur MySQL — pour un modèle que personne ne lit. Pas de test rouge possible : le comportement ne change pas, la preuve est la suite jobs existante.
+Diagnostic corrigé : `ActiveModel::update` n'écrit déjà que les colonnes `Set` (sea-orm `query/update.rs:108-117`) ; ce qu'il coûte, c'est la relecture de la ligne entière, payload compris (`RETURNING` de toutes les colonnes sur PostgreSQL et SQLite, `SELECT` de plus sur MySQL) pour un modèle que personne ne lit. Pas de test rouge possible : le comportement ne change pas, la preuve est la suite jobs existante.
 
 **Files :**
 - Modify : `crates/rbs-cli/templates/features/jobs/queue.rs.jinja:296-304` et `:331-354`
@@ -317,9 +317,9 @@ Dans `retry_or_fail`, remplacer les six lignes `let mut ligne … ligne.update(d
 
 Retirer les imports devenus inutiles (`ActiveModel`, `Set`) seulement si plus rien ne les emploie dans le fichier.
 
-- [ ] **Step 2 : vérifier** — gardes rapides ; report dans les deux exemples ; `cargo clippy --all-targets -- -D warnings` dans `newsletter-queue` et `event-hub`.
+- [ ] **Step 2 : vérifier** : gardes rapides ; report dans les deux exemples ; `cargo clippy --all-targets -- -D warnings` dans `newsletter-queue` et `event-hub`.
 
-- [ ] **Step 3 : commit** — `perf(jobs): inscrit le sort d'un job sans relire sa ligne`
+- [ ] **Step 3 : commit** : `perf(jobs): inscrit le sort d'un job sans relire sa ligne`
 
 ### Task 5 : passe finale
 

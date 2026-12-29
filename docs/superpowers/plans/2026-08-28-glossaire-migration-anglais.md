@@ -90,7 +90,7 @@ d'objets, non un système de fichiers.
 | `inscrire` | `register` |
 | `RequireRole`, `Role`, `Claims` | inchangés |
 
-### `rbs-core` — divers publics
+### `rbs-core` · divers publics
 
 | Français | Anglais |
 |---|---|
@@ -168,10 +168,10 @@ tournure.
 | `un_identifiant_inconnu_rend_404` | `an_unknown_id_returns_404` |
 | `hello_crud_est_celui_que_le_cli_produit_aujourd_hui` | `hello_crud_is_what_the_cli_produces_today` |
 
-Le nom reste une phrase — c'est la convention du dépôt, et elle vaut dans les deux
+Le nom reste une phrase : c'est la convention du dépôt, et elle vaut dans les deux
 langues. Un test renommé `test_storage_1` serait une régression.
 
-## 4. Faux amis — ne pas toucher
+## 4. Faux amis · ne pas toucher
 
 Identiques dans les deux langues, ou déjà anglais. Un `sed` sur ces racines casserait
 du code juste :
@@ -199,7 +199,7 @@ Consigné après coup, parce que rien de tout cela ne se voyait avant de le renc
   de français.
 - **serde nomme des fonctions par des chaînes.** `#[serde(default = "url_par_defaut")]`
   est un identifiant malgré ses guillemets. Le protéger comme une chaîne casse la
-  compilation des projets générés — et seule une génération réelle le montre.
+  compilation des projets générés, et seule une génération réelle le montre.
 - **Les variables de rendu vivent des deux côtés.** Ce que `Feature` et `Field`
   sérialisent à la main pour minijinja, et ce que les templates lisent. Renommer un seul
   des deux rend la variable indéfinie, ce que ni `cargo build` ni `cargo test --lib` ne
@@ -209,5 +209,5 @@ Consigné après coup, parce que rien de tout cela ne se voyait avant de le renc
   serde bougent, et alors les six fragments doivent suivre ensemble.
 - **`integration_examples` ne protège pas les marqueurs `// region:`** : il les filtre
   par construction. Un exemple aligné par copie depuis un projet généré les perd sans que
-  rien n'échoue — jusqu'à ce que le site de documentation ne trouve plus ses extraits.
+  rien n'échoue : jusqu'à ce que le site de documentation ne trouve plus ses extraits.
   C'est le seul dégât que la suite de tests n'a pas signalé.

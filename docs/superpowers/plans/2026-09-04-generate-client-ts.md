@@ -1,4 +1,4 @@
-# `rbs generate client --lang ts` — plan d'implémentation
+# `rbs generate client --lang ts` · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -27,7 +27,7 @@ minijinja ; Rust ne calcule que les interfaces et les méthodes.
   `rbs-cli`, les items `pub(crate)` portent tout de même un `///` court, c'est la
   convention du module voisin.
 - **minijinja** : délimiteurs de variables `{@ @}`, blocs `{% %}`. `-%}` mange
-  l'indentation — un blanc perdu n'est vu que par `integration_examples`.
+  l'indentation : un blanc perdu n'est vu que par `integration_examples`.
 - **Bloquant en CI** : `cargo clippy --workspace --all-targets -- -D warnings` et
   `cargo fmt --all --check`.
 - **Ne pas toucher à `IMPROVE.md`.** Le mainteneur coche lui-même.
@@ -116,7 +116,7 @@ fn the_generated_project_carries_a_binary_that_prints_the_openapi_document() {
 ```
 
 Si le nom du constructeur de fixture diffère, reprendre celui qu'emploie le test voisin
-dans le même module — ne pas inventer une API de fixture.
+dans le même module : ne pas inventer une API de fixture.
 
 - [ ] **Step 2 : lancer le test et vérifier qu'il échoue**
 
@@ -299,7 +299,7 @@ et de même `_create`, `_find`, `_update`, `_delete` sur les quatre autres, dans
 où les handlers apparaissent : `list`, `create`, `find`, `update`, `delete`.
 
 Attention à l'indentation : quatre espaces, comme les lignes voisines. Ne pas introduire
-de `{%- ... -%}` ici — le bloc est du texte constant à ceci près.
+de `{%- ... -%}` ici : le bloc est du texte constant à ceci près.
 
 - [ ] **Step 4 : poser le tag de santé**
 
@@ -317,7 +317,7 @@ Dans `crates/rbs-cli/templates/project/src/health/controller.rs.jinja`, dans le 
 cargo test -p rbs-cli --lib
 ```
 
-Attendu : PASS. `integration_examples` échouera à cette étape — c'est normal, la tâche 7
+Attendu : PASS. `integration_examples` échouera à cette étape : c'est normal, la tâche 7
 régénère les exemples. Le noter, ne pas le corriger ici.
 
 - [ ] **Step 6 : fmt, clippy, commit**
@@ -556,11 +556,11 @@ Points d'attention, tous relevés sur la sortie réelle du 2026-09-04 :
   extraire `nullable` de la présence de `"null"`, et le type restant de l'autre entrée.
 - Un `$ref` vaut `#/components/schemas/<Nom>` : ne garder que `<Nom>`.
 - `content` : ne lire que `application/json`. `application/problem+json` décrit le corps
-  d'erreur, que le client ne rend jamais — il le jette dans `ApiError`.
+  d'erreur, que le client ne rend jamais : il le jette dans `ApiError`.
 - `properties` doit garder l'ordre du document : `serde_json` a la feature
   `preserve_order`ou non selon le workspace. **Vérifier** : si `Map` est une
   `BTreeMap`, l'ordre est alphabétique et le test `the_properties_keep_the_order_of_the_document`
-  échouera — dans ce cas, changer ce test en assertion d'ordre alphabétique stable et
+  échouera : dans ce cas, changer ce test en assertion d'ordre alphabétique stable et
   écrire dans le doc-commentaire du champ que l'ordre est celui de `serde_json`, pas celui
   du document. Ne pas ajouter la feature `preserve_order` pour ce seul confort : elle
   change le comportement de tout le CLI.
@@ -817,7 +817,7 @@ un `_` en tête.
 `interfaces` : parcourir `document.schemas`, rendre chacun, et tenir une
 `BTreeMap<String, String>` de l'identifiant vers le nom d'origine pour détecter la
 collision. La vérification des `$ref` se fait par un parcours récursif de chaque schéma
-avant le rendu — un `$ref` pendant doit être une erreur, pas un `unknown` muet.
+avant le rendu : un `$ref` pendant doit être une erreur, pas un `unknown` muet.
 
 Le `description` d'un composant devient un doc-commentaire `/** … */` ; les retours à la
 ligne y sont préfixés de ` * `.
@@ -1267,7 +1267,7 @@ Dans `ts.rs` :
   2. refuse un paramètre dont `location` est `Autre` ;
   3. refuse deux noms de méthode identiques ;
   4. construit l'interface de query, si l'opération a des paramètres de query, et l'ajoute
-     aux interfaces — donc **après** `interfaces(document)`, et dans le même contrôle de
+     aux interfaces, donc **après** `interfaces(document)`, et dans le même contrôle de
      collision ;
   5. rend chaque méthode.
 - Le chemin de la requête est un littéral de gabarit TypeScript : `/articles/{id}` devient
@@ -1314,7 +1314,7 @@ cd "$S/client-ts-tsc" && npx -y typescript@5 tsc --strict --noEmit --target es20
 ```
 
 Attendu : exit 0, aucune sortie. Reporter le résultat dans le message de commit. Ce n'est
-pas une vérification de CI — CI n'a pas de toolchain Node hors de `docs/` — mais c'est la
+pas une vérification de CI (CI n'a pas de toolchain Node hors de `docs/`) mais c'est la
 seule qui prouve le point.
 
 - [ ] **Step 7 : fmt, clippy, commit**
@@ -1510,10 +1510,10 @@ Attendu : erreur de compilation.
 
 Séquence de `plan_for`, dans l'ordre où les échecs restent inoffensifs :
 
-1. `metadata::cible::<Error>(&options.directory)` — donne `root` et les métadonnées ;
+1. `metadata::cible::<Error>(&options.directory)` : donne `root` et les métadonnées ;
 2. `git::garde(&root)` sauf `--force` ;
-3. `root.join("src/lib.rs").exists()` — sinon `Error::SansBibliotheque` ;
-4. `root.join("src/bin/openapi.rs").exists()` — sinon `Error::SansBinaire` ;
+3. `root.join("src/lib.rs").exists()` : sinon `Error::SansBibliotheque` ;
+4. `root.join("src/bin/openapi.rs").exists()` : sinon `Error::SansBinaire` ;
 5. `cargo run --quiet --bin openapi`, `current_dir(&root)`, stdout capturé, **stderr
    hérité** pour que la compilation se voie ;
 6. `document::parse` sur la sortie ;
@@ -1570,7 +1570,7 @@ crate::errors::depuis_la_racine!(Error);
 ```
 
 `remedy()` sur `SansBinaire` rend le fichier complet et la section `[[bin]]`, sur le modèle
-de `seed.rs:93-108` — reprendre sa forme de message. Le nom de crate se lit par
+de `seed.rs:93-108` : reprendre sa forme de message. Le nom de crate se lit par
 `metadonnees.package_name(&root.join("Cargo.toml"))`, tirets remplacés par des soulignés,
 comme `generate/command.rs:253-261` le fait déjà.
 
@@ -1606,7 +1606,7 @@ existant : les deux autres variantes partagent une signature que `Client` ne par
 
 Attention : le `match` existant sur `command` devra recevoir un bras
 `GenerateCommands::Client { .. } => unreachable!(…)`, ou être restructuré. Préférer la
-restructuration à un `unreachable!` — un `match` complet est plus sûr qu'un commentaire.
+restructuration à un `unreachable!` : un `match` complet est plus sûr qu'un commentaire.
 
 `generate_client` suit `generate` de la même façon : plan affiché, `appliquer`, puis
 
@@ -1701,7 +1701,7 @@ mkdir -p "$S"
 ```
 
 Rejouer, dans `$S`, les commandes exactes qu'`examples/README.md` donne pour chacun des
-quatre projets — en remplaçant `mv <projet> examples/<projet>` par un `mv` vers `$S`.
+quatre projets : en remplaçant `mv <projet> examples/<projet>` par un `mv` vers `$S`.
 
 - [ ] **Step 2 : reporter les écarts un par un**
 
@@ -1822,7 +1822,7 @@ grep -n "$S\|/Users/" examples/hello-crud/clients/ts/client.ts; echo "exit=$?"
 
 Attendu : exit 1, aucune ligne.
 
-Y poser ensuite les marqueurs de région que la documentation citera — même convention que
+Y poser ensuite les marqueurs de région que la documentation citera : même convention que
 les autres exemples, `// region: nom` / `// endregion: nom`. Trois régions : `options`
 (l'interface `ApiClientOptions`), `erreur` (la classe `ApiError`), `articles` (les cinq
 méthodes de la ressource).
@@ -1835,7 +1835,7 @@ cd "$S/client-ts-tsc" && npx -y typescript@5 tsc --strict --noEmit \
   --target es2022 --lib es2022,dom client.ts
 ```
 
-Attendu : exit 0, aucune sortie. Vérification locale — CI n'a pas de toolchain Node hors
+Attendu : exit 0, aucune sortie. Vérification locale : CI n'a pas de toolchain Node hors
 de `docs/`. Si `npx` échoue faute de réseau, le dire, et ne pas la présenter comme faite.
 
 - [ ] **Step 7 : lancer les deux suites**
@@ -1894,7 +1894,7 @@ Le même avec `--ignored --no-fail-fast` : 1 passé, 0 échoué.
 - Produces: rien que d'autres tâches lisent.
 
 Ces tests compilent un projet engendré : ils portent tous `#[ignore]`, comme les autres
-tests lents de `crates/rbs-cli/tests/`. Ils n'ont pas besoin de Docker — aucune base n'est
+tests lents de `crates/rbs-cli/tests/`. Ils n'ont pas besoin de Docker : aucune base n'est
 touchée.
 
 - [ ] **Step 1 : écrire les tests**
@@ -2195,7 +2195,7 @@ cd docs && npm run build > "$S/client-ts-docs-build.txt" 2>&1; tail -20 "$S/clie
 ```
 
 Attendu : parité sans écart, build sans erreur. Le build échoue si une inclusion
-`file=…region=…` ne trouve pas sa région — c'est la vérification qui compte. Si les
+`file=…region=…` ne trouve pas sa région : c'est la vérification qui compte. Si les
 dépendances ne sont pas installées et que l'installation échoue, **le dire** plutôt que de
 conclure.
 
@@ -2229,6 +2229,6 @@ cargo test --workspace -- --ignored --no-fail-fast    > "$S/client-ts-tests-igno
 grep -E "^(test result|error)" "$S"/client-ts-*.txt
 ```
 
-Reporter les chiffres exacts — passés, échoués, filtrés — et non « tout est vert ». La
+Reporter les chiffres exacts (passés, échoués, filtrés) et non « tout est vert ». La
 suite `--ignored` exige Docker : si Docker n'est pas là, le dire, et ne pas présenter la
 suite rapide comme si elle prouvait la lente.

@@ -83,14 +83,14 @@ extérieure là où il en existe une, le contenu reste dans la langue du CLI :
   filtrer.
 
 **Les trois statuts sont `ok`, `avertissement`, `echec`.** `ok` est imposé par l'usage
-attendu — `select(.status != "ok")` — et c'est déjà le nom du constructeur `Check::ok`.
+attendu (`select(.status != "ok")`) et c'est déjà le nom du constructeur `Check::ok`.
 `avertissement` et `echec` sont les noms que le code donne aux deux autres états
 (`State::Avertissement`, `State::Echec`) : inventer un troisième mot pour un état que le
 dépôt nomme déjà deux fois créerait un vocabulaire de plus à tenir à jour. Tous trois sont
 en ASCII, donc grepables sans précaution.
 
 **Un en-tête récapitulatif : `sain`.** Un booléen, en tête, qui vaut exactement
-`Report::succeeded()` — c'est-à-dire exactement le sens du code de sortie. Sans lui, un
+`Report::succeeded()` : c'est-à-dire exactement le sens du code de sortie. Sans lui, un
 script qui veut le verdict d'ensemble doit le recalculer en repassant sur le tableau et en
 sachant qu'un avertissement n'y fait pas obstacle, règle qui n'est écrite nulle part dans
 le JSON. Le mot est celui que le rendu texte imprime déjà (« le projet est sain »).
@@ -112,7 +112,7 @@ En JSON, `stdout` ne porte que le document. Les deux lignes de conclusion du mod
 (`ui::success` « le projet est sain », `ui::warn` « le projet demande votre attention »)
 sont tues : `sain` les remplace. L'annonce d'attente de la section 3 est tue également.
 
-Les erreurs de la commande — hors d'un projet rbs, manifeste illisible — continuent de
+Les erreurs de la commande (hors d'un projet rbs, manifeste illisible) continuent de
 partir sur `stderr` par `ui::error`, `stdout` restant vide. Le code de sortie garde
 exactement le sens qu'il a aujourd'hui : 0 projet sain, 1 diagnostic en défaut ou commande
 en échec.
@@ -144,7 +144,7 @@ pub(crate) trait Sortie {
 
 `debut` existe pour une raison précise : la colonne des détails est alignée sur le titre le
 plus long du rapport, largeur qu'un rendu au fil de l'eau ne peut plus découvrir après
-coup. Elle se connaît pourtant sans exécuter quoi que ce soit — les titres des contrôles
+coup. Elle se connaît pourtant sans exécuter quoi que ce soit : les titres des contrôles
 sont des constantes, et la liste des contrôles à jouer se déduit du manifeste. `run`
 construit donc son plan de contrôles d'abord, en annonce les titres, puis les exécute.
 
@@ -156,7 +156,7 @@ Deux implémentations :
 
 `render::report(&Report) -> String` disparaît au profit de `Texte`, qui devient le seul
 rendu texte : deux fonctions produisant les mêmes lignes seraient deux vérités. Les tests
-de rendu écrivent dans un `Vec<u8>` au lieu de comparer une `String` — la forme des lignes
+de rendu écrivent dans un `Vec<u8>` au lieu de comparer une `String` : la forme des lignes
 rendues, elle, ne change pas d'un caractère.
 
 ### Le plan de contrôles
@@ -179,8 +179,8 @@ module devient `pub(crate)` : le titre est écrit une fois, là où le contrôle
 ### Où l'annonce est émise
 
 Dans `doctor/base.rs`, juste avant `migrate::launch`. Pas dans le plan de contrôles : le
-contrôle `base` sort avant d'appeler cargo dans cinq cas — `.env` illisible, URL absente,
-pilote en désaccord avec l'URL, manifeste illisible, hôte injoignable — et annoncer une
+contrôle `base` sort avant d'appeler cargo dans cinq cas (`.env` illisible, URL absente,
+pilote en désaccord avec l'URL, manifeste illisible, hôte injoignable) et annoncer une
 compilation qui n'aura pas lieu serait un mensonge imprimé à chaque diagnostic d'un projet
 dont la base est arrêtée.
 
@@ -201,7 +201,7 @@ sous son constat.
 ### L'ordre d'arrivée
 
 `std::io::Stdout` est tamponné par ligne : un `writeln!` part donc de lui-même. Le puits
-texte appelle malgré tout `flush()` après une annonce — la garantie ne doit pas tenir au
+texte appelle malgré tout `flush()` après une annonce : la garantie ne doit pas tenir au
 choix de tampon d'un appelant qui envelopperait la sortie, et c'est précisément la
 promesse de cette tâche. `crate::ui::waiting` prend déjà cette précaution pour l'attente de
 la base dans `rbs dev`.

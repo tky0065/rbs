@@ -13,7 +13,7 @@ Les chemins `templates/…` s'entendent sous `crates/rbs-cli/templates/`, les au
 | G1 | `improve/p2-doctor-jobs` | 37 → 36 | partagent le validateur cron `src/cron.rs` |
 | G2 | `improve/p2-sante-claude` | 35 → 42 | régénèrent tous deux les cinq `examples/` |
 | G3 | `improve/p2-cli` | 34 → 39 → 38 → 40 | passent tous par `cli.rs` et `lib.rs` |
-| — | `improve/p2-features` | 41 | aucun code Rust : faite par l'orchestrateur |
+| - | `improve/p2-features` | 41 | aucun code Rust : faite par l'orchestrateur |
 
 Chaque groupe part de `improve/p2-features` (qui porte cette spec), jamais de `main`.
 Conflits attendus à la fusion : `cli.rs`/`lib.rs` (G1 ajoute `generate job`, G3 ses
@@ -23,7 +23,7 @@ exemples se résolvent par régénération, `integration_examples` en oracle. Ap
 
 ---
 
-## 37 — Contrôles `doctor` pour les fragments qui n'en ont aucun (Easy, G1)
+## 37 · Contrôles `doctor` pour les fragments qui n'en ont aucun (Easy, G1)
 
 **Problème.** `doctor/mod.rs:303` : `FEATURE_CHECKS: [(&str, Controle); 7]` couvre auth ×2,
 redis, mail, storage, jobs, observability. Rien pour cors, rate-limit, scheduler, webhooks,
@@ -51,7 +51,7 @@ donc le fichier que le fragment pose.
 la fonction `normaliser` de `templates/features/scheduler/mod.rs.jinja` (5 champs → `0 ` en tête, 6 tels quels,
 autre nombre refusé avec le même message), puis `cron::Schedule::from_str`. Nouvelle
 dépendance de `rbs-cli` : `cron = "0.17"`, **la version que le fragment déclare**
-(`scheduler/feature.toml:49-51`) — même crate, même verdict que le démarrage. Un test
+(`scheduler/feature.toml:49-51`) : même crate, même verdict que le démarrage. Un test
 croise les deux : les expressions que les tests du fragment tiennent pour valides ou
 invalides le sont aussi pour `crate::cron`.
 
@@ -60,7 +60,7 @@ invalides le sont aussi pour `crate::cron`.
 fragments (sortie réelle citée dans le commit). Doc : `docs/docs/cli/doctor.md` et sa
 traduction, liste des contrôles.
 
-## 36 — `rbs generate job <nom> [--every "<cron>"]` (Medium, G1)
+## 36 · `rbs generate job <nom> [--every "<cron>"]` (Medium, G1)
 
 **Problème.** `cli.rs:138-206` ne connaît que `crud`, `feature`, `client`. Un job s'écrit
 en copiant `demo.rs`, et `jobs/mod.rs.jinja:1-5` déclare ses `pub mod` en dur.
@@ -76,7 +76,7 @@ rbs generate job <nom> [--every "<cron>"] [--dry-run] [--force]
   `worker`, `tests`) ou un mot-clé Rust.
 - Exige la feature `jobs` installée ; `--every` exige `scheduler`. Sinon refus, remède
   `rbs add jobs` / `rbs add scheduler`.
-- `--every` : l'expression passe par `crate::cron::valider` **avant tout plan** — une
+- `--every` : l'expression passe par `crate::cron::valider` **avant tout plan** : une
   expression illisible est refusée par le CLI plutôt que d'arrêter le démarrage.
 
 **Ce qui est écrit** (séquence lire → planifier → vérifier → afficher → appliquer, comme
@@ -98,7 +98,7 @@ rbs generate job <nom> [--every "<cron>"] [--dry-run] [--force]
 - `job_modules` dans `templates/features/jobs/mod.rs.jinja`, sous les `pub mod` existants.
 - `schedules` dans `templates/features/scheduler/mod.rs.jinja` : `schedules()` est
   **réécrite en instructions** (`let mut calendrier = …; calendrier.push(…); … calendrier`),
-  pour la raison que `registry()` documente déjà — une ancre au milieu d'un `vec![]` ne
+  pour la raison que `registry()` documente déjà : une ancre au milieu d'un `vec![]` ne
   survit pas à rustfmt dès qu'un second élément s'y ajoute.
 - Chacune déclare une ligne d'accroche **unique** du fichier, vérifiée contre la template
   par le test existant des accroches, pour que `doctor --fix` sache la reposer.
@@ -119,7 +119,7 @@ d'une expression illisible, plan attendu, ancre absente → bloc sauté. Test d'
 lent : un projet `--with jobs,scheduler`, `generate job purge --every "0 4 * * *"`, le
 projet compile et ses tests passent (`--include-ignored`). `integration_examples` vert.
 
-## 35 — `/health/live` (Easy, G2)
+## 35 · `/health/live` (Easy, G2)
 
 **Problème.** `templates/project/src/health/controller.rs.jinja:7-22` : une seule route,
 qui sonde la base. Une liveness qui dépend de la base fait redémarrer l'API en boucle
@@ -131,11 +131,11 @@ quand c'est la base qui tombe.
   "health_live"`, documenté `#[utoipa::path]`. Route ajoutée dans
   `templates/project/src/health/mod.rs.jinja`.
 - OpenAPI : `crate::health::controller::live,` inséré **avant** `crate::health::controller::health,`
-  dans `templates/project/src/openapi.rs.jinja` — cette dernière ligne est l'accroche de
+  dans `templates/project/src/openapi.rs.jinja` : cette dernière ligne est l'accroche de
   `<rbs:openapi>` (`anchors.rs:149`) et doit rester immédiatement au-dessus de l'ancre.
 - `/health` inchangée : c'est la readiness. Pas d'alias `/health/ready`.
 - `HEALTHCHECK` dans `templates/features/docker/Dockerfile.jinja` (étage `runtime`), par
-  bash et `/dev/tcp` — l'image `debian:trixie-slim` n'a ni curl ni wget, bash y est :
+  bash et `/dev/tcp` : l'image `debian:trixie-slim` n'a ni curl ni wget, bash y est :
 
   ```dockerfile
   HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \
@@ -144,7 +144,7 @@ quand c'est la base qui tombe.
 
   Commentaire au-dessus : pourquoi bash (pas de client HTTP dans l'image), pourquoi `/live`
   et non `/health`. Dans le Dockerfile plutôt que le compose : il vaut aussi pour un
-  `docker run`. Kubernetes l'ignore et configure ses sondes lui-même — la doc le dit.
+  `docker run`. Kubernetes l'ignore et configure ses sondes lui-même : la doc le dit.
 - `rbs-core` inchangé.
 
 **Preuves.** Test (engendré ou d'intégration) que `/health/live` rend 200 ; le document
@@ -153,7 +153,7 @@ projet engendré `--with docker`, `docker run`, `docker inspect --format '{{.Sta
 → `healthy` (sortie citée). Doc EN+FR : pages qui décrivent `/health` (déploiement,
 `cli/new.md`, getting-started selon ce qu'elles disent). Cinq exemples régénérés.
 
-## 42 — `CLAUDE.md` engendré (Easy, G2)
+## 42 · `CLAUDE.md` engendré (Easy, G2)
 
 **Problème.** `docs/docs/guides/agents.md:15` affirme que Claude Code lit `AGENTS.md` de
 lui-même ; il ne le fait que par l'import `@AGENTS.md` d'un `CLAUDE.md`, qu'aucun
@@ -163,7 +163,7 @@ gabarit ne pose.
 
 - `rbs new` écrit `CLAUDE.md` à la racine, une ligne : `@AGENTS.md`.
 - `rbs upgrade` le crée **s'il est absent**, et ne réécrit jamais un `CLAUDE.md` existant
-  (il appartient à l'utilisateur) — le parc déjà engendré est couvert.
+  (il appartient à l'utilisateur) : le parc déjà engendré est couvert.
 - `guides/agents.md` (EN+FR) : la phrase « rbs n'engendre aucun fichier propre à un outil »
   devient fausse ; dire pourquoi ce fichier d'une ligne existe. `cli/new.md` et
   `cli/upgrade.md` (EN+FR) le listent.
@@ -172,7 +172,7 @@ gabarit ne pose.
 **Preuves.** Test de `new` (le fichier existe, contenu exact) ; test d'`upgrade` (créé si
 absent, intact si présent) ; `integration_examples` vert.
 
-## 34 — `rbs test [FILTRE] [-- <args libtest>]` (Medium, G3)
+## 34 · `rbs test [FILTRE] [-- <args libtest>]` (Medium, G3)
 
 **Problème.** `docs/docs/guides/testing.md:62-64` prescrit trois commandes à la main ;
 `dev/mod.rs:152-176` sait déjà monter le compose, attendre la base et migrer.
@@ -185,7 +185,7 @@ rbs test [FILTRE] [-- <arguments de libtest>]
 
 - Étapes : celles de `dev::plan` **sans** `Step::Server` (compose si `docker-compose.yml`,
   attente de la base si le moteur a un serveur, `migrate up`), puis
-  `cargo test --workspace --no-fail-fast [FILTRE] -- --include-ignored [args…]` — la
+  `cargo test --workspace --no-fail-fast [FILTRE] -- --include-ignored [args…]` : la
   commande même de la CI engendrée (`templates/features/ci/.github/workflows/ci.yml.jinja:80`).
 - Le plan est affiché comme celui de `dev`. Le code de sortie de `cargo test` est propagé
   tel quel : une CI distingue ainsi un test rouge.
@@ -198,7 +198,7 @@ engendré et constate le code 0, puis un code non nul après un test rendu rouge
 `docs/docs/cli/test.md` (EN+FR, et la barre latérale), `guides/testing.md` réécrit autour
 de `rbs test` en gardant l'équivalent manuel (EN+FR).
 
-## 39 — `rbs routes [--json]` et `rbs openapi export [--out FICHIER]` (Easy, G3)
+## 39 · `rbs routes [--json]` et `rbs openapi export [--out FICHIER]` (Easy, G3)
 
 **Problème.** `templates/project/src/bin/openapi.rs.jinja` rend le document sans serveur,
 `client/document.rs` le parse ; aucune commande ne montre les routes.
@@ -216,13 +216,13 @@ de `rbs test` en gardant l'équivalent manuel (EN+FR).
 - `rbs openapi export` : le document sur la sortie standard ; `--out FICHIER` l'écrit dans
   le fichier.
 - Retirer au passage ce que la factorisation rend faux dans `client/document.rs` si
-  l'extension de `parse` y touche — sans déborder sur la tâche 65 (P3).
+  l'extension de `parse` y touche, sans déborder sur la tâche 65 (P3).
 
 **Preuves.** Tests unitaires du rendu (table et JSON) sur un document fixe ; test lent :
 `rbs routes --json` sur un projet engendré avec `auth` rend au moins une route `bearer` et
 `/health` en `public`. Doc : `docs/docs/cli/routes.md` et `cli/openapi.md` (EN+FR).
 
-## 38 — `rbs generate crud --cursor` (Medium, G3)
+## 38 · `rbs generate crud --cursor` (Medium, G3)
 
 **Problème.** `rbs-core/src/pagination.rs` livre `Cursor`/`CursorPage` depuis 1.2.0 ;
 aucun gabarit ne les rend.
@@ -247,7 +247,7 @@ aucun gabarit ne les rend.
 compilé, tests engendrés passés (`--include-ignored`), puis `generate client` sur ce
 projet. Doc : `docs/docs/cli/generate.md` et le guide de pagination/filtrage (EN+FR).
 
-## 40 — `--json` sur les plans et les erreurs (Medium, G3)
+## 40 · `--json` sur les plans et les erreurs (Medium, G3)
 
 **Problème.** `doctor --json` existe (`doctor/json.rs`) ; les plans d'`add`, `generate`,
 `upgrade` ne sortent qu'en texte coloré, un agent parse de l'ANSI.
@@ -291,7 +291,7 @@ d'autre sur stdout ; une erreur d'ancre absente rendue en JSON. Doc : `cli/add.m
 `cli/generate.md`, `cli/upgrade.md`, `guides/agents.md` (EN+FR), exemple tiré d'une
 exécution réelle.
 
-## 41 — Binaires GitHub Releases et `cargo-binstall` (Medium, orchestrateur)
+## 41 · Binaires GitHub Releases et `cargo-binstall` (Medium, orchestrateur)
 
 **Décision.**
 

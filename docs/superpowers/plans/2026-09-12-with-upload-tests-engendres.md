@@ -1,4 +1,4 @@
-# Tests engendrés des routes de contenu — plan d'implémentation
+# Tests engendrés des routes de contenu · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - `examples/file-drop/src/uploads/tests.rs` n'est pas édité à la main : il se remplace par le rendu neuf, `integration_examples` (19 passés) le compare.
-- rustfmt par défaut dans le projet engendré : `max_width` 100, `fn_call_width` 60 — un appel dont les arguments dépassent soixante colonnes s'écrit déjà éclaté.
+- rustfmt par défaut dans le projet engendré : `max_width` 100, `fn_call_width` 60 : un appel dont les arguments dépassent soixante colonnes s'écrit déjà éclaté.
 - Un commentaire dit le *pourquoi* ; le code engendré ne commente que ses points d'extension. Documentation bilingue dans le même commit.
 - Commit Conventional, sujet en français, sans identifiant de tâche ni ligne d'attribution.
 
@@ -105,8 +105,8 @@
     }
 ```
 
-- [ ] **Step 2 : voir le rouge** — `cargo test -p rbs-cli --lib generate::tests_http` : les quatre premiers échouent (le rendu ne porte pas `with_upload`).
-- [ ] **Step 3 : contexte** — dans `render`, après `auth => feature.auth,` : `with_upload => feature.with_upload,`.
+- [ ] **Step 2 : voir le rouge** : `cargo test -p rbs-cli --lib generate::tests_http` : les quatre premiers échouent (le rendu ne porte pas `with_upload`).
+- [ ] **Step 3 : contexte** : dans `render`, après `auth => feature.auth,` : `with_upload => feature.with_upload,`.
 - [ ] **Step 4 : le bloc**, ajouté à la toute fin de `tests.rs.jinja`, après le `{%- endif %}` du bloc `auth` :
 
 ```jinja
@@ -276,8 +276,8 @@ async fn an_anonymous_content_request_returns_401() {
 {%- endif %}
 ```
 
-- [ ] **Step 5 : voir le vert** — `cargo test -p rbs-cli --lib generate::tests_http` ; si `the_content_scenarios_under_auth_are_already_what_rustfmt_would_write` échoue, éclater dans le gabarit les lignes que rustfmt éclate (`fn_call_width` 60).
-- [ ] **Step 6 : `file-drop`** — projet temporaire : `rbs new tmp --yes --core-path <crates/rbs-core> --database-url postgres://rbs:rbs@localhost:5432/file_drop --lang fr`, `rbs add storage`, `rbs generate crud uploads --fields 'title:string,owner_email:string,content_type:string,size:int' --with-upload`, copier `src/uploads/tests.rs` sur `examples/file-drop/src/uploads/tests.rs`. Puis `cd examples/file-drop && cargo test --no-run && cargo clippy --all-targets -- -D warnings && cargo fmt --check`, et `cargo test -p rbs-cli --test integration_examples` (19).
+- [ ] **Step 5 : voir le vert** : `cargo test -p rbs-cli --lib generate::tests_http` ; si `the_content_scenarios_under_auth_are_already_what_rustfmt_would_write` échoue, éclater dans le gabarit les lignes que rustfmt éclate (`fn_call_width` 60).
+- [ ] **Step 6 : `file-drop`** : projet temporaire : `rbs new tmp --yes --core-path <crates/rbs-core> --database-url postgres://rbs:rbs@localhost:5432/file_drop --lang fr`, `rbs add storage`, `rbs generate crud uploads --fields 'title:string,owner_email:string,content_type:string,size:int' --with-upload`, copier `src/uploads/tests.rs` sur `examples/file-drop/src/uploads/tests.rs`. Puis `cd examples/file-drop && cargo test --no-run && cargo clippy --all-targets -- -D warnings && cargo fmt --check`, et `cargo test -p rbs-cli --test integration_examples` (19).
 
 ### Task 2 : les deux bancs Docker exigent les scénarios
 
@@ -285,7 +285,7 @@ async fn an_anonymous_content_request_returns_401() {
 - Modify: `crates/rbs-cli/tests/integration_crud.rs` (`the_deposited_content_round_trips_through_the_running_server`, avant `Serveur::lancer`)
 - Modify: `crates/rbs-cli/tests/integration_auth.rs` (`the_tests_of_a_crud_generated_under_auth_pass`)
 
-- [ ] **Step 1 : `integration_crud`** — après `cargo build`, avant le serveur :
+- [ ] **Step 1 : `integration_crud`** : après `cargo build`, avant le serveur :
 
 ```rust
     // Les scénarios de contenu vivent dans le projet, et s'exigent nommément : un gabarit
@@ -318,8 +318,8 @@ async fn an_anonymous_content_request_returns_401() {
     }
 ```
 
-- [ ] **Step 2 : `integration_auth`** — après `common::commiter(&racine, "auth installée")` : `rbs add storage` dans `racine`, `common::commiter(&racine, "storage installée")`, `"--with-upload"` ajouté aux arguments de `generate`, et deux noms de plus dans la liste : `articles::tests::an_anonymous_content_request_returns_401 ... ok` et `articles::tests::the_content_round_trips_through_put_get_and_head ... ok`. Mettre à jour le commentaire de doc du test.
-- [ ] **Step 3 : Docker** — `cargo test --no-fail-fast -p rbs-cli --test integration_crud -- --ignored the_deposited_content_round_trips_through_the_running_server > …/scratchpad/storage-t20-crud.log 2>&1` puis `cargo test --no-fail-fast -p rbs-cli --test integration_auth -- --ignored the_tests_of_a_crud_generated_under_auth_pass > …/scratchpad/storage-t20-auth.log 2>&1` ; lire les deux fichiers.
+- [ ] **Step 2 : `integration_auth`** : après `common::commiter(&racine, "auth installée")` : `rbs add storage` dans `racine`, `common::commiter(&racine, "storage installée")`, `"--with-upload"` ajouté aux arguments de `generate`, et deux noms de plus dans la liste : `articles::tests::an_anonymous_content_request_returns_401 ... ok` et `articles::tests::the_content_round_trips_through_put_get_and_head ... ok`. Mettre à jour le commentaire de doc du test.
+- [ ] **Step 3 : Docker** : `cargo test --no-fail-fast -p rbs-cli --test integration_crud -- --ignored the_deposited_content_round_trips_through_the_running_server > …/scratchpad/storage-t20-crud.log 2>&1` puis `cargo test --no-fail-fast -p rbs-cli --test integration_auth -- --ignored the_tests_of_a_crud_generated_under_auth_pass > …/scratchpad/storage-t20-auth.log 2>&1` ; lire les deux fichiers.
 
 ### Task 3 : documentation, changelog, finitions
 
@@ -328,8 +328,8 @@ async fn an_anonymous_content_request_returns_401() {
 - Modify: `docs/docs/cli/generate.md:78` et sa version FR `:80` (ligne `--with-upload`)
 - Modify: `CHANGELOG.md`, `CHANGELOG.fr.md` (`## [1.5.0]`, *Fixed* / *Corrigé*)
 
-- [ ] **Step 1 : guide** — après le tableau des trois routes, un paragraphe : le drapeau écrit aussi leurs tests dans `tests.rs` (cycle PUT → GET → HEAD avec remplacement, 404 d'un identifiant inconnu sur les trois verbes, 413 au-delà de `TAILLE_MAX`, 401 sans jeton sous `auth`), tous `#[ignore]` comme les autres.
-- [ ] **Step 2 : page `generate`** — dans la cellule `--with-upload`, une phrase : « It also writes their tests into `tests.rs` — the round trip, the 404s, the 413, and the 401 under `auth`. » / « Il écrit aussi leurs tests dans `tests.rs` — le cycle, les 404, le 413, et le 401 sous `auth`. »
-- [ ] **Step 3 : changelog** — un item par langue.
-- [ ] **Step 4 : vérifier** — `cargo test -p rbs-cli --test integration_docs -- --include-ignored` (14), `cd docs && npm test` (16) et `npm run typecheck` ; `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test -p rbs-cli --lib`.
+- [ ] **Step 1 : guide** : après le tableau des trois routes, un paragraphe : le drapeau écrit aussi leurs tests dans `tests.rs` (cycle PUT → GET → HEAD avec remplacement, 404 d'un identifiant inconnu sur les trois verbes, 413 au-delà de `TAILLE_MAX`, 401 sans jeton sous `auth`), tous `#[ignore]` comme les autres.
+- [ ] **Step 2 : page `generate`** (dans la cellule `--with-upload`, une phrase : « It also writes their tests into `tests.rs`) the round trip, the 404s, the 413, and the 401 under `auth`. » / « Il écrit aussi leurs tests dans `tests.rs` : le cycle, les 404, le 413, et le 401 sous `auth`. »
+- [ ] **Step 3 : changelog** : un item par langue.
+- [ ] **Step 4 : vérifier** : `cargo test -p rbs-cli --test integration_docs -- --include-ignored` (14), `cd docs && npm test` (16) et `npm run typecheck` ; `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test -p rbs-cli --lib`.
 - [ ] **Step 5 : commit** `feat(generate): livre avec --with-upload les tests de ses routes de contenu`.

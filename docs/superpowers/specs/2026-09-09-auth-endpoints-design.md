@@ -6,7 +6,7 @@ Hors portée : `rbs-core`, qui ne change pas.
 
 ## Le problème
 
-Le fragment `auth` couvre cinq routes — `register`, `login`, `refresh`, `logout`, `me` —
+Le fragment `auth` couvre cinq routes (`register`, `login`, `refresh`, `logout`, `me`)
 et deux tables. Un projet engendré sait donc ouvrir un compte et une session, mais rien de
 ce qui arrive ensuite : un mot de passe oublié n'a aucun chemin de retour, un mot de passe
 connu ne se change pas, une adresse déclarée à l'inscription n'est jamais vérifiée, et un
@@ -21,10 +21,10 @@ Huit routes s'ajoutent aux cinq existantes. Aucune route existante ne change de 
 | Route | Auth | Succès | Refus |
 |---|---|---|---|
 | `POST /auth/change-password` | Bearer | 200 + `TokenPair` | 403, 422 |
-| `POST /auth/forgot-password` | — | 202 | 422 |
-| `POST /auth/reset-password` | — | 204 | 401, 422 |
-| `POST /auth/verify-email` | — | 204 | 401 |
-| `POST /auth/resend-verification` | — | 202 | 422 |
+| `POST /auth/forgot-password` | - | 202 | 422 |
+| `POST /auth/reset-password` | - | 204 | 401, 422 |
+| `POST /auth/verify-email` | - | 204 | 401 |
+| `POST /auth/resend-verification` | - | 202 | 422 |
 | `GET /auth/sessions` | Bearer | 200 + `Vec<SessionResponse>` | 401 |
 | `DELETE /auth/sessions/{id}` | Bearer | 204 | 401, 404 |
 | `DELETE /auth/sessions` | Bearer | 204 | 401 |
@@ -33,7 +33,7 @@ Huit routes s'ajoutent aux cinq existantes. Aucune route existante ne change de 
 
 Le changement révoque **toutes** les sessions du compte, celle de l'appelant comprise :
 la requête porte un jeton d'accès, et rien ne le relie à la ligne `refresh_tokens` qui l'a
-émis — la session courante ne peut pas être épargnée faute d'être identifiable. Plutôt que
+émis : la session courante ne peut pas être épargnée faute d'être identifiable. Plutôt que
 de déconnecter quelqu'un qui vient de faire la bonne chose, le service révoque puis
 appelle `issue()`. Le client repart avec une paire valide ; les autres appareils tombent.
 
@@ -48,21 +48,21 @@ deux cas énumère les comptes.
 
 Corollaire non évident : **l'envoi SMTP part dans un `tokio::spawn` détaché**. Attendu dans
 le chemin de réponse, il rendrait par le seul temps de réponse ce que le code de statut
-refuse de dire — quelques centaines de millisecondes séparent une adresse inscrite d'une
+refuse de dire : quelques centaines de millisecondes séparent une adresse inscrite d'une
 autre. L'échec d'envoi est journalisé en `error` et n'atteint pas le client, qui a déjà sa
 202 : le statut décrit exactement ce qui se passe, une demande acceptée dont l'exécution
 suit.
 
 ### `register` envoie désormais le courriel de vérification
 
-Son contrat ne change pas : toujours 201, toujours `UserResponse` — avec un champ
+Son contrat ne change pas : toujours 201, toujours `UserResponse`, avec un champ
 `email_verified_at` de plus, nul à l'inscription. L'envoi suit la même règle que
 `resend-verification`, détaché.
 
 ### Les sessions
 
 `GET /auth/sessions` liste les sessions **ouvertes** du compte : `id`, `created_at`,
-`expires_at`. Jamais `token_hash` — la vue publique d'une session n'a aucune raison de
+`expires_at`. Jamais `token_hash` : la vue publique d'une session n'a aucune raison de
 porter de quoi la présenter.
 
 `DELETE /auth/sessions/{id}` révoque une session nommée, et rend 404 si l'identifiant ne
@@ -71,13 +71,13 @@ requête : lire la ligne puis comparer le propriétaire laisserait la révocatio
 portée d'une course.
 
 `DELETE /auth/sessions` révoque tout, `revoke_sessions_of(user_id)`. C'est le geste du
-titulaire qui doute — il se reconnecte ensuite, sur l'appareil qu'il a en main.
+titulaire qui doute : il se reconnecte ensuite, sur l'appareil qu'il a en main.
 
 ## Le schéma
 
 Une table de plus dans la migration `create_auth_tables`. Cette migration **crée** les
 tables et n'en altère aucune : un projet déjà engendré et migré n'a rien à rattraper, et
-`rbs upgrade` — qui ne retouche jamais le code d'une feature installée — n'a pas à
+`rbs upgrade` (qui ne retouche jamais le code d'une feature installée) n'a pas à
 connaître ce changement.
 
 ```
@@ -99,7 +99,7 @@ s'ajoute dans `model.rs` sans migration.
 
 `consumed_at` et non `revoked_at`, qui nomme la colonne homologue de `refresh_tokens` : ce
 n'est pas le même verbe. Un jeton de rafraîchissement est retiré ; celui-ci s'épuise en
-servant. La ligne survit à son usage — c'est elle qui distingue un jeton déjà joué d'un
+servant. La ligne survit à son usage : c'est elle qui distingue un jeton déjà joué d'un
 jeton jamais émis.
 
 Un index sur `token_hash`, pour la même raison que sur `refresh_tokens` : chaque
@@ -120,7 +120,7 @@ et c'est `rows_affected == 1` qui autorise la suite. La ligne est d'abord retrou
 quoi un jeton de vérification vaudrait comme jeton de réinitialisation. **La péremption,
 elle, est dans la condition de l'`UPDATE` et non dans la lecture qui le précède** : sinon
 deux `reset-password` concurrents portant le même jeton franchissent tous deux la lecture,
-et posent chacun leur mot de passe — le second gagnant sans que le premier le sache.
+et posent chacun leur mot de passe : le second gagnant sans que le premier le sache.
 
 Jeton inconnu, périmé ou déjà consommé rendent la même `Error::Unauthorized`. Les
 distinguer renseignerait sur l'état des demandes en cours.
@@ -135,7 +135,7 @@ valide jusqu'à son terme.
 ### Les lignes mortes
 
 Les jetons consommés et périmés s'accumulent sans borne. Le repository fournit
-`purge_expired()`, non montée, sous un `#[allow(dead_code)]` documenté — le patron de
+`purge_expired()`, non montée, sous un `#[allow(dead_code)]` documenté : le patron de
 `RequireRole` dans `guard.rs`, où le commentaire dit à quelle condition la ligne se retire.
 Le fragment ne branche pas de tâche périodique : `scheduler` n'est pas requis par `auth`, et
 le conditionner sur sa présence ajouterait une fragilité d'ordre d'installation là où une
@@ -149,7 +149,7 @@ requires = ["rate-limit", "mail"]
 
 `mail` devient une dépendance dure. Le coût est réel et assumé : `rbs add auth` installe
 désormais `lettre`, la section `[mail]`, Mailpit dans `docker-compose.yml`, `templates/mail/`
-et `RBS_MAIL__SMTP_PASSWORD` dans `.env.example` — y compris pour un projet qui ne voulait
+et `RBS_MAIL__SMTP_PASSWORD` dans `.env.example` : y compris pour un projet qui ne voulait
 qu'un login. En échange, le reset et la vérification marchent à la sortie de la boîte, sans
 qu'aucun point d'extension reste à remplir.
 
@@ -165,7 +165,7 @@ Ces trois clés se lisent dans le projet, pas dans le noyau. `rbs_core::config::
 est `#[non_exhaustive]` et ignore les clés qu'il ne connaît pas : il continuera de rendre
 `secret`, `access_ttl_secs` et `refresh_ttl_secs` sans rien savoir des trois autres. Le
 fragment dépose donc `src/auth/config.rs`, une `FlowConfig` lue par
-`rbs_core::config::section::<FlowConfig>("auth")` — exactement ce que `mail` fait déjà avec
+`rbs_core::config::section::<FlowConfig>("auth")` : exactement ce que `mail` fait déjà avec
 sa `MailConfig`, qui vit dans le projet et non dans le noyau. Elle est construite une fois
 au démarrage et portée par `AppState`, par les ancres `state_champs` et `state_init` que le
 fragment `auth` ne touchait pas encore. C'est ce qui garde la frontière noyau / généré où
@@ -177,7 +177,7 @@ API, et le lien du courriel mène à l'écran qui postera le jeton. Les gabarits
 
 Deux gabarits déposés dans le projet, à côté du `bienvenue.html` que `mail` y met déjà :
 `templates/mail/reinitialisation.html` et `templates/mail/verification.html`. Déposés et non
-embarqués — c'est du texte que son auteur relit et récrit.
+embarqués : c'est du texte que son auteur relit et récrit.
 
 Deux limites strictes de plus dans la configuration de `rate-limit`, dont le fichier nomme
 déjà `/auth/login` :
@@ -193,7 +193,7 @@ que l'appelant choisit. Sans borne, elles font du projet un relais de harcèleme
 ## La découpe des fichiers
 
 À huit routes de plus, `service.rs` passerait de 177 à ~360 lignes et `controller.rs` de
-107 à ~280 — au-delà des ~200 lignes que le projet donne comme signal, et sans rapport avec
+107 à ~280 : au-delà des ~200 lignes que le projet donne comme signal, et sans rapport avec
 la lisibilité qui fait tenir ce fragment.
 
 **Chaque couche devient un répertoire ; les couches ne bougent pas.**
@@ -220,12 +220,12 @@ de 5 à 13 lignes.
 ## La garde de vérification
 
 `login` ne change pas : un compte dont l'adresse n'est pas vérifiée se connecte. La
-décision appartient au projet, et `guard.rs` lui donne de quoi la prendre —
+décision appartient au projet, et `guard.rs` lui donne de quoi la prendre :
 `VerifiedIdentity`, un extracteur qui rejette en 403 une identité dont
 `email_verified_at` est nul, à poser sur les routes que son auteur juge sensibles.
 
 L'extracteur relit la base : le jeton d'accès porte `sub` et `role`, pas l'état de
-vérification, et l'y mettre figerait cet état pour la durée du jeton — une adresse vérifiée
+vérification, et l'y mettre figerait cet état pour la durée du jeton : une adresse vérifiée
 resterait non vérifiée un quart d'heure.
 
 Comme `RequireRole`, il n'est appelé par aucune route du fragment et porte donc le même
@@ -238,7 +238,7 @@ enchaîner sur `reset-password` : il n'a pas le jeton en clair, et aucune lectur
 rendra.
 
 **`service::request_password_reset()` et `service::request_verification()` rendent le jeton
-en clair.** Le contrôleur le passe au `Mailer`, puis le laisse tomber — il ne traverse
+en clair.** Le contrôleur le passe au `Mailer`, puis le laisse tomber : il ne traverse
 jamais la frontière HTTP. Les tests du projet engendré appellent la couche service et
 tiennent le jeton, ce qui leur permet de dérouler les deux flux entiers sans qu'aucun SMTP
 soit joignable : l'envoi détaché échoue en silence et n'échoue que dans le journal.
@@ -260,7 +260,7 @@ Ce que les tests couvrent, par lot :
 
 1. `examples/blog-auth` se régénère et gagne tout le fragment `mail`. `integration_examples.rs`
    compare octet à octet : il reste rouge tant que l'exemple n'a pas suivi. La régénération
-   se fait par diff entre deux générations, jamais par écrasement — l'exemple porte des
+   se fait par diff entre deux générations, jamais par écrasement : l'exemple porte des
    éditions à la main que `examples/README.md` recense.
 2. Six pages de documentation, bilingues par paires : `guides/auth.md`, `tutorials/auth.md`,
    `cli/add.md` et leurs trois miroirs sous `docs/i18n/fr/`. Toute transcription de sortie
@@ -279,16 +279,16 @@ ce qui s'ajoute est du code que le développeur lira et modifiera.
 
 Quatre lots, dans cet ordre. Chacun compile et se teste seul.
 
-1. **Socle** — la table `one_time_tokens`, la colonne `email_verified_at`, le repository de
+1. **Socle** : la table `one_time_tokens`, la colonne `email_verified_at`, le repository de
    jetons avec sa consommation atomique, la découpe de `auth/` en répertoires par couche,
    l'ajout de `mail` à `requires` et les trois clés de configuration. Aucune route nouvelle : à la
    fin de ce lot le fragment fait exactement ce qu'il faisait, sur une structure qui porte
    la suite.
-2. **Mot de passe** — `change-password`, `forgot-password`, `reset-password`, le gabarit de
+2. **Mot de passe** : `change-password`, `forgot-password`, `reset-password`, le gabarit de
    réinitialisation, les deux limites strictes.
-3. **Vérification** — `verify-email`, `resend-verification`, l'envoi depuis `register`, la
+3. **Vérification** : `verify-email`, `resend-verification`, l'envoi depuis `register`, la
    garde `VerifiedIdentity`, le gabarit de vérification.
-4. **Sessions** — les trois routes de session.
+4. **Sessions** : les trois routes de session.
 
 La régénération de `examples/blog-auth` et les six pages de documentation se font au fil des
 lots, et non à la fin : un exemple périmé fait échouer la suite dès le lot 1, qui change

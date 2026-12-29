@@ -1,8 +1,8 @@
-# Connexion base — plan d'implémentation
+# Connexion base · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** ouvrir le pool SeaORM depuis la configuration avec des timeouts explicites, et échouer au démarrage — pas au premier appel HTTP — sur une URL inexploitable.
+**Goal:** ouvrir le pool SeaORM depuis la configuration avec des timeouts explicites, et échouer au démarrage (pas au premier appel HTTP) sur une URL inexploitable.
 
 **Architecture:** un module `db` exposant une seule fonction `connect(&DatabaseConfig)`. Les six réglages du pool deviennent des champs de `DatabaseConfig` pourvus de défauts, donc invisibles pour qui n'y touche pas et surchargeables par `RBS_DATABASE__*`. L'échec de connexion porte son propre type `ConnectError`, hors de `Error` : une panne au boot ne devient jamais une réponse HTTP (précédent posé par `ConfigError` en A5). Le message nomme le champ à corriger et masque le mot de passe, parce que cette erreur part dans les logs de démarrage.
 
@@ -76,7 +76,7 @@ Six champs `max_connections`, `min_connections`, `connect_timeout_secs`, `acquir
 - [ ] **Step 5 : implémenter `db.rs`**
 
 - `pub enum ConnectError` (thiserror), variante unique portant la `DbErr` source ; le message nomme `database.url` et `RBS_DATABASE__URL`.
-- Une fonction de masquage remplace le mot de passe de l'URL avant qu'il n'entre dans un message. `DbErr` recrache l'URL complète et cette erreur part dans les logs — commenter ce pourquoi.
+- Une fonction de masquage remplace le mot de passe de l'URL avant qu'il n'entre dans un message. `DbErr` recrache l'URL complète et cette erreur part dans les logs : commenter ce pourquoi.
 - `connect` construit un `ConnectOptions` depuis la configuration, pose les six réglages et `sqlx_logging(false)` : sea-orm loguerait via `log`, en doublon du middleware de trace de B4.
 
 - [ ] **Step 6 : lancer les tests, les voir passer**

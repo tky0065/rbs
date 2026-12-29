@@ -1,4 +1,4 @@
-# Pagination par curseur dans `rbs-core` — plan d'implémentation
+# Pagination par curseur dans `rbs-core` · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -32,7 +32,7 @@
 | `CHANGELOG.md` / `CHANGELOG.fr.md` | note `[Unreleased] / Added` | Modifier |
 | `docs/docs/guides/filtering.md` + paire fr | section sur le curseur | Modifier |
 
-Tout tient dans `pagination.rs`, qui passe d'environ 220 à environ 400 lignes — le module reste une seule responsabilité, la pagination, et le scinder séparerait deux types qui partagent leurs constantes et leur doctrine de bornage.
+Tout tient dans `pagination.rs`, qui passe d'environ 220 à environ 400 lignes : le module reste une seule responsabilité, la pagination, et le scinder séparerait deux types qui partagent leurs constantes et leur doctrine de bornage.
 
 ---
 
@@ -47,7 +47,7 @@ Tout tient dans `pagination.rs`, qui passe d'environ 220 à environ 400 lignes �
 - Consomme : `PAR_PAGE_PAR_DEFAUT`, `PAR_PAGE_MAX` (`pagination.rs:19-22`), `crate::Error` (`pagination.rs:13`), le helper de test `query(&str) -> (StatusCode, Value)` (`pagination.rs:139`).
 - Produit : `pub struct Cursor` avec `pub fn after(&self) -> Option<Uuid>` et `pub fn per_page(&self) -> u64`, plus `impl<S> FromRequestParts<S> for Cursor`. La Task 2 s'en sert.
 
-**Pourquoi `sea-orm/with-uuid` et non la crate `uuid` :** `rbs-core` n'a aujourd'hui aucune dépendance UUID — la tâche 73 avait retiré `with-uuid` du workspace au motif exact que la crate n'en faisait aucun usage. Le curseur en fait un. Réactiver la feature sur le seul `rbs-core` donne le **même type** que celui des entités engendrées (sea-orm ré-exporte `uuid`), là où une dépendance directe ouvrirait un écart de version entre les deux `Uuid` du graphe.
+**Pourquoi `sea-orm/with-uuid` et non la crate `uuid` :** `rbs-core` n'a aujourd'hui aucune dépendance UUID : la tâche 73 avait retiré `with-uuid` du workspace au motif exact que la crate n'en faisait aucun usage. Le curseur en fait un. Réactiver la feature sur le seul `rbs-core` donne le **même type** que celui des entités engendrées (sea-orm ré-exporte `uuid`), là où une dépendance directe ouvrirait un écart de version entre les deux `Uuid` du graphe.
 
 - [x] **Step 1: Activer la feature sea-orm**
 
@@ -233,7 +233,7 @@ use crate::Error;
 
 Run: `cargo test -p rbs-core pagination::tests`
 Expected: PASS, 9 tests (les 5 existants plus les 4 nouveaux).
-Obtenu : 11 passés, 0 échec — le module comptait 7 tests existants et non 5.
+Obtenu : 11 passés, 0 échec : le module comptait 7 tests existants et non 5.
 
 - [x] **Step 6: Ré-exporter et vérifier le lint**
 
@@ -290,7 +290,7 @@ EOF
 - Consomme : `Cursor` de la Task 1, notamment `per_page()`.
 - Produit : `pub struct CursorPage<T>` et `pub fn new(data: Vec<T>, cursor: &Cursor, dernier: Option<Uuid>) -> Self`. Rien d'ultérieur n'en dépend dans ce plan.
 
-**La règle que `new` porte, et qui justifie son existence :** `next` vaut `None` dès que la page rendue est **plus courte** que `per_page` — c'est la fin de la marche, lisible sans compter la table. Écrite dans chaque repository, cette règle serait fausse une fois sur deux.
+**La règle que `new` porte, et qui justifie son existence :** `next` vaut `None` dès que la page rendue est **plus courte** que `per_page` : c'est la fin de la marche, lisible sans compter la table. Écrite dans chaque repository, cette règle serait fausse une fois sur deux.
 
 Le troisième paramètre est l'`id` du dernier élément, que `CursorPage` ne peut pas déduire : `T` est un DTO quelconque, dont la crate ignore s'il porte un `id`.
 
@@ -411,7 +411,7 @@ Expected: PASS, 13 tests.
 Obtenu : 15 passés, 0 échec, pour la même raison.
 
 Écart : le dérive de `ToSchema` sur `CursorMeta` ne compile pas sans la feature `uuid`
-d'utoipa, qu'`rbs-core` n'activait pas — utoipa n'a alors aucun schéma pour `Uuid`. Elle
+d'utoipa, qu'`rbs-core` n'activait pas : utoipa n'a alors aucun schéma pour `Uuid`. Elle
 est activée sur la crate, comme les projets engendrés le font déjà
 (`templates/project/Cargo.toml.jinja:37`).
 
@@ -430,7 +430,7 @@ cargo clippy -p rbs-core --all-targets -- -D warnings
 cargo fmt --all --check
 cargo semver-checks -p rbs-core --all-features
 ```
-Expected: tests verts ; clippy et fmt sans sortie ; semver-checks sans rupture signalée — l'ajout est purement additif.
+Expected: tests verts ; clippy et fmt sans sortie ; semver-checks sans rupture signalée : l'ajout est purement additif.
 
 - [x] **Step 6: Commit**
 
@@ -471,7 +471,7 @@ EOF
 - Consomme : `Cursor` et `CursorPage<T>` des Tasks 1 et 2.
 - Produit : rien de logiciel.
 
-**Ce qui rend cette tâche non facultative :** la documentation du projet ne cite aucune ligne écrite à la main, et `docs/scripts/parite.mjs` échoue si une page anglaise change sans sa paire française. Une doc absente n'est pas un oubli rattrapable plus tard — c'est un contrôle rouge.
+**Ce qui rend cette tâche non facultative :** la documentation du projet ne cite aucune ligne écrite à la main, et `docs/scripts/parite.mjs` échoue si une page anglaise change sans sa paire française. Une doc absente n'est pas un oubli rattrapable plus tard : c'est un contrôle rouge.
 
 - [x] **Step 1: Lire la section à prolonger**
 
@@ -509,7 +509,7 @@ The response drops the counts:
 `next` is null once the walk is over. There is no `total`: the `COUNT(*)` it needs is the
 cost the cursor exists to avoid.
 
-The generated CRUD keeps `Pagination` — switching it would drop `total` from every
+The generated CRUD keeps `Pagination` : switching it would drop `total` from every
 response your clients already read. `Cursor` is there for the routes you write yourself:
 
 ```rust
@@ -527,7 +527,7 @@ Ok(Json(CursorPage::new(
 )))
 ```
 
-The cursor only walks `id` descending — the order `list` already applies, and the one a
+The cursor only walks `id` descending : the order `list` already applies, and the one a
 UUIDv7 makes total. It does not follow a `sort` you chose: on a column where two rows share
 a value, the boundary would be ambiguous and the next page would skip or repeat rows.
 ```
@@ -555,7 +555,7 @@ Dans `CHANGELOG.fr.md`, la note française correspondante, au même endroit.
 Run: `cd docs && node scripts/parite.mjs`
 Expected: exit 0, aucune paire signalée.
 
-Si le script signale un écart de niveau de titre ou de langue de bloc, le corriger avant de continuer — c'est exactement ce qu'il est là pour attraper.
+Si le script signale un écart de niveau de titre ou de langue de bloc, le corriger avant de continuer : c'est exactement ce qu'il est là pour attraper.
 
 - [x] **Step 6: Commit**
 
@@ -582,7 +582,7 @@ EOF
 
 ## Self-Review
 
-**Couverture de la spec** — chaque section a sa tâche :
+**Couverture de la spec** : chaque section a sa tâche :
 
 | Section de la spec | Tâche |
 |---|---|
@@ -590,9 +590,9 @@ EOF
 | Curseur en clair, non encodé | Task 1 (le type est `Uuid`, aucun encodage) |
 | `CursorPage<T>`, absence de `total` | Task 2, test `the_cursor_page_never_counts_the_rows` |
 | `next` nul en fin de marche | Task 2, tests `a_short_page_ends_the_walk` et `an_empty_page_ends_the_walk` |
-| Ce que ça ne fait pas — pas de curseur sur `Sort` | Task 3, Step 2, dernier paragraphe |
+| Ce que ça ne fait pas : pas de curseur sur `Sort` | Task 3, Step 2, dernier paragraphe |
 | Le repository appelant, `lt` et non `lte` | Task 1 Step 4 (doc de `after()`) et Task 3 Step 2 |
-| Les cinq tests nommés | Tasks 1 et 2 — noms repris tels quels, plus trois de renfort |
+| Les cinq tests nommés | Tasks 1 et 2 : noms repris tels quels, plus trois de renfort |
 | Version, semver-checks | Task 2, Step 5 |
 | CHANGELOG ×2, guide ×2 | Task 3 |
 

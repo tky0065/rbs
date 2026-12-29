@@ -1,10 +1,10 @@
-# Extracteur JSON validé — plan d'implémentation
+# Extracteur JSON validé · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** qu'un controller généré reçoive un DTO déjà validé, et qu'un corps illisible ou non conforme sorte en réponse RFC 9457 plutôt qu'en 500.
 
-**Architecture:** `ValidatedJson<T>` est un `FromRequest` dont le rejet est directement `Error` : la conversion en réponse est ainsi celle d'A4, sans passe-plat. L'extraction précède la validation — un corps illisible ne peut pas être validé. Une variante `Error::BadRequest` est ajoutée : une requête mal formée n'est pas une erreur métier, et la loger dans `Domain` ferait passer un code du noyau pour un code du projet. La frontière retenue s'écarte d'axum sur un point, assumé et documenté : tout rejet d'extraction devient 400, et 422 reste réservé à l'échec de `validator`, ce qui donne à qui débogue une lecture immédiate — 400 « corps illisible », 422 « corps lu, règles non respectées ».
+**Architecture:** `ValidatedJson<T>` est un `FromRequest` dont le rejet est directement `Error` : la conversion en réponse est ainsi celle d'A4, sans passe-plat. L'extraction précède la validation : un corps illisible ne peut pas être validé. Une variante `Error::BadRequest` est ajoutée : une requête mal formée n'est pas une erreur métier, et la loger dans `Domain` ferait passer un code du noyau pour un code du projet. La frontière retenue s'écarte d'axum sur un point, assumé et documenté : tout rejet d'extraction devient 400, et 422 reste réservé à l'échec de `validator`, ce qui donne à qui débogue une lecture immédiate : 400 « corps illisible », 422 « corps lu, règles non respectées ».
 
 **Tech Stack:** `axum` (`FromRequest`, `Json`, `JsonRejection`), `validator`, `serde`.
 

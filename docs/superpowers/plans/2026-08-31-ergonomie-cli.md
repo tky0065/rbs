@@ -4,7 +4,7 @@
 
 **Goal:** Faire descendre `--yes` et `--template-dir` sur les seules sous-commandes qui les honorent, donner à `rbs doctor` une sortie `--json`, et lui faire annoncer la compilation de la crate `migration` avant qu'elle ne bloque.
 
-**Architecture:** `doctor::run` cesse d'assembler un rapport pour l'afficher d'un bloc : il construit d'abord le plan des contrôles à jouer — leurs titres suffisent à fixer la largeur de la colonne — puis remet chaque constat à un puits `Sortie` au moment où il est fait. Le puits texte écrit et vide la sortie au fil de l'eau, ce qui permet à `doctor/base.rs` d'annoncer sa compilation juste avant de la lancer ; le puits du mode `--json` ne dit rien, et le document est sérialisé à la fin depuis le `Report`.
+**Architecture:** `doctor::run` cesse d'assembler un rapport pour l'afficher d'un bloc : il construit d'abord le plan des contrôles à jouer (leurs titres suffisent à fixer la largeur de la colonne) puis remet chaque constat à un puits `Sortie` au moment où il est fait. Le puits texte écrit et vide la sortie au fil de l'eau, ce qui permet à `doctor/base.rs` d'annoncer sa compilation juste avant de la lancer ; le puits du mode `--json` ne dit rien, et le document est sérialisé à la fin depuis le `Report`.
 
 **Tech Stack:** Rust 2024, clap 4 (derive), serde / serde_json, `console` pour les couleurs, `assert_cmd` + `testcontainers` pour l'intégration.
 
@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Worktree : `/Users/yacoubakone/dev/rs-wt/ergonomie`, branche `fix/p2-ergonomie-cli`. Tous les chemins visent ce répertoire.
-- MSRV `1.94` : les chaînes `let` sont disponibles, et clippy les **exige** — `collapsible_if` échoue sous `-D warnings` sur des `if` imbriqués.
+- MSRV `1.94` : les chaînes `let` sont disponibles, et clippy les **exige** : `collapsible_if` échoue sous `-D warnings` sur des `if` imbriqués.
 - `cargo clippy --workspace --all-targets -- -D warnings` et `cargo fmt --all --check` sont bloquants.
 - Un commentaire explique le *pourquoi*, jamais le *quoi*. Un commentaire qui paraphrase la ligne suivante se supprime.
 - Commits : Conventional Commits, sujet en français à l'impératif, sans majuscule initiale ni point final, **sans identifiant de tâche**, sans renvoi à un fichier de suivi, **sans ligne `Co-Authored-By` ni `Claude-Session`**. Corps : le *pourquoi* technique, puis un intertitre `Vérifications :` portant les commandes lancées et leur résultat réel.
@@ -109,7 +109,7 @@ Dans `crates/rbs-cli/src/cli.rs`, module `tests`, à la suite des tests existant
 - [ ] **Step 2: Run tests to verify they fail**
 
 Run: `cargo test -p rbs-cli --lib cli::tests`
-Expected: FAIL — les trois nouveaux tests échouent (les commandes acceptent encore les drapeaux, et `Commands::New` n'a pas de champ `template_dir`, donc la compilation échoue d'abord).
+Expected: FAIL : les trois nouveaux tests échouent (les commandes acceptent encore les drapeaux, et `Commands::New` n'a pas de champ `template_dir`, donc la compilation échoue d'abord).
 
 - [ ] **Step 3: Déplacer les deux drapeaux**
 
@@ -316,7 +316,7 @@ pub mod json;
 - [ ] **Step 2: Run tests to verify they fail**
 
 Run: `cargo test -p rbs-cli --lib doctor::json`
-Expected: FAIL à la compilation — `report` n'existe pas, et `serde_json` n'est pas une dépendance de la bibliothèque.
+Expected: FAIL à la compilation : `report` n'existe pas, et `serde_json` n'est pas une dépendance de la bibliothèque.
 
 - [ ] **Step 3: Sortir `serde_json` des dev-dependencies**
 
@@ -403,7 +403,7 @@ Remplacer l'import `use super::Report;` posé à l'étape 1 par les deux lignes 
 - [ ] **Step 6: Run tests to verify they pass**
 
 Run: `cargo test -p rbs-cli --lib doctor::`
-Expected: PASS — quatre tests dans `doctor::json::tests`, et les tests existants de `doctor` inchangés.
+Expected: PASS : quatre tests dans `doctor::json::tests`, et les tests existants de `doctor` inchangés.
 
 - [ ] **Step 7: Commit**
 
@@ -655,7 +655,7 @@ mod tests {
 - [ ] **Step 3: Run tests to verify they fail**
 
 Run: `cargo test -p rbs-cli --lib doctor::render`
-Expected: FAIL à la compilation — `Texte` n'existe pas.
+Expected: FAIL à la compilation : `Texte` n'existe pas.
 
 - [ ] **Step 4: Réécrire le rendu**
 
@@ -757,14 +757,14 @@ impl<W: Write> Sortie for Texte<W> {
 }
 ```
 
-Note : `tete` produit exactement le préfixe d'aujourd'hui — deux espaces, le marqueur,
-une espace, le titre complété à `width`, trois espaces —, et `ENTOUR` en est le compte
+Note : `tete` produit exactement le préfixe d'aujourd'hui (deux espaces, le marqueur,
+une espace, le titre complété à `width`, trois espaces), et `ENTOUR` en est le compte
 visible hors titre. Le rendu ne change donc pas d'un caractère.
 
 - [ ] **Step 5: Run tests to verify they pass**
 
 Run: `cargo test -p rbs-cli --lib doctor::`
-Expected: PASS. `doctor::mod` ne compile pas encore si `run` appelle toujours les anciens contrôles — c'est la tâche 4 ; si la compilation casse ici, s'arrêter à la tâche 4 avant de commiter.
+Expected: PASS. `doctor::mod` ne compile pas encore si `run` appelle toujours les anciens contrôles : c'est la tâche 4 ; si la compilation casse ici, s'arrêter à la tâche 4 avant de commiter.
 
 - [ ] **Step 6: Commit**
 
@@ -854,12 +854,12 @@ et remplacer chaque `run(&root)` des tests existants par `run_with(&root, &mut M
 - [ ] **Step 2: Run test to verify it fails**
 
 Run: `cargo test -p rbs-cli --lib doctor::tests`
-Expected: FAIL à la compilation — `run` ne prend qu'un argument.
+Expected: FAIL à la compilation : `run` ne prend qu'un argument.
 
 - [ ] **Step 3: Rendre les titres publics et annoncer dans `base`**
 
 Dans chacun des douze modules de contrôle, `const TITRE: &str = …;` devient
-`pub(crate) const TITRE: &str = …;` — et `relations.rs`, seul à l'avoir nommé `TITLE`,
+`pub(crate) const TITRE: &str = …;`, et `relations.rs`, seul à l'avoir nommé `TITLE`,
 prend le nom des onze autres (renommer la constante et ses trois usages dans le fichier).
 
 Ajouter la documentation de la constante là où elle manque, sur le modèle :
@@ -1190,7 +1190,7 @@ fn the_json_report_is_the_only_thing_on_stdout() {
 - [ ] **Step 2: Run test to verify it fails**
 
 Run: `cargo test -p rbs-cli --test integration_doctor the_json_report_is_the_only_thing_on_stdout`
-Expected : PASS si les tâches 2 à 4 sont faites — le lancer d'abord sur `git stash` n'a pas
+Expected : PASS si les tâches 2 à 4 sont faites : le lancer d'abord sur `git stash` n'a pas
 de sens ici ; ce test garde l'acquis. S'il échoue, lire la sortie et corriger.
 
 - [ ] **Step 3: Écrire le test de l'annonce**
@@ -1267,15 +1267,15 @@ done
 ```
 
 Reporter chaque bloc dans la page anglaise **et** dans la page française
-correspondante — les blocs de terminal sont identiques dans les deux langues, seule la
+correspondante : les blocs de terminal sont identiques dans les deux langues, seule la
 prose autour est traduite.
 
 - [ ] **Step 2: Corriger la prose qui les disait globaux**
 
 Deux passages les présentent comme globaux, à récrire dans les deux langues :
 
-- `docs/docs/cli/new.md` (« `--template-dir` and `--yes` are global — every command
-  accepts them — but … ») : dire désormais que `--yes` n'existe que sur `new`, seule
+- `docs/docs/cli/new.md` (« `--template-dir` and `--yes` are global (every command
+  accepts them) but … ») : dire désormais que `--yes` n'existe que sur `new`, seule
   commande qui pose des questions, et `--template-dir` sur `new` et `add`, les deux qui
   les rendent.
 - `docs/docs/cli/doctor.md` (« No flag of its own. The two global options are accepted
@@ -1293,12 +1293,12 @@ grep -rn "global\|template-dir\|--yes" docs/docs/cli docs/i18n/fr/docusaurus-plu
 Dans `docs/docs/cli/doctor.md` et sa traduction, ajouter deux sections après « A project
 with problems » :
 
-- **`--json`** : le contrat du document — `sain`, `checks[]`, les clés `name`, `status`,
+- **`--json`** : le contrat du document : `sain`, `checks[]`, les clés `name`, `status`,
   `detail`, `remede` ; les trois statuts `ok`, `avertissement`, `echec` ; `remede` omis
   quand il n'y a rien à faire ; le code de sortie inchangé. Un bloc de terminal capturé
   réellement, avec `rbs doctor --json | jq '.checks[] | select(.status != "ok")'`.
-- **L'annonce du contrôle `base`** : pourquoi le diagnostic peut prendre une minute — la
-  version du serveur se demande au binaire de la crate `migration`, que cargo bâtit — et
+- **L'annonce du contrôle `base`** : pourquoi le diagnostic peut prendre une minute (la
+  version du serveur se demande au binaire de la crate `migration`, que cargo bâtit) et
   le bloc capturé montrant la ligne `…` puis le constat.
 
 Mettre à jour le bloc « A healthy project » de la page pour qu'il porte l'annonce, capture

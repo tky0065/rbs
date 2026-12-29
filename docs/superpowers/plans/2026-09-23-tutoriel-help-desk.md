@@ -1,10 +1,10 @@
-# Tutoriel « gestionnaire de tickets » — plan d'implémentation
+# Tutoriel « gestionnaire de tickets » · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal :** un tutoriel de bout en bout, fr et en, qui construit une application de tickets avec son frontend d'administration, adossé à un septième exemple versionné, `examples/help-desk`.
 
-**Architecture :** l'exemple est engendré par le CLI (`new`, `add frontend-admin`, deux `generate crud`), puis retouché à la main en un seul point — l'auteur lu dans le jeton — côté Rust et côté Vue. Le harnais de non-dérive apprend à rejouer plusieurs CRUD. La page cite l'exemple par régions et rejoue les sorties du CLI par transcriptions.
+**Architecture :** l'exemple est engendré par le CLI (`new`, `add frontend-admin`, deux `generate crud`), puis retouché à la main en un seul point (l'auteur lu dans le jeton) côté Rust et côté Vue. Le harnais de non-dérive apprend à rejouer plusieurs CRUD. La page cite l'exemple par régions et rejoue les sorties du CLI par transcriptions.
 
 **Tech Stack :** Rust (axum, SeaORM, utoipa), `rbs-core`, Vue 3 + TypeScript (vue-tsc, Vite), Docusaurus, `assert_cmd`.
 
@@ -21,16 +21,16 @@
 - Les commandes de l'exemple se lancent avec `--lang fr`, et la base `postgres://rbs:rbs@localhost:5432/help_desk`.
 - Champs exacts : tickets = `sujet:string,detail:text,statut:enum(ouvert,en_cours,resolu,ferme),priorite:enum(basse,normale,haute),auteur:references:users` ; commentaires = `corps:text,ticket:references:tickets:cascade,auteur:references:users`.
 - Tests Docker du CLI : toujours `--no-fail-fast`, sortie redirigée vers le scratchpad (une sortie longue en arrière-plan est rognée).
-- Shell zsh : `ls` est un alias d'eza — employer `command ls`.
+- Shell zsh : `ls` est un alias d'eza : employer `command ls`.
 - `$SCRATCH` désigne le scratchpad de la session (`export SCRATCH=<scratchpad>` avant la première commande) ; deux agents en parallèle n'y emploient jamais le même nom de fichier.
 
 ## Review Focus
 
-1. **Un `auteur_id` étranger dans le corps** — un appelant qui envoie l'identifiant d'un *autre compte réel* doit voir le ticket créé à son propre nom, pas un 409/500 ni le nom d'autrui. Épinglé par `the_author_is_the_caller_whatever_the_body_claims` (tâche 3), qui emploie un compte réel pour que la clé étrangère ne masque pas le défaut.
-2. **Un `PATCH` qui tente de réécrire l'auteur** — l'auteur d'un ticket existant ne doit pas bouger. Épinglé par `the_author_survives_an_update_that_names_another` (tâche 3).
-3. **Un commentaire posté au nom d'autrui** — même règle que les tickets. Épinglé par `the_hand_edits_of_help_desk_are_in_place` (tâche 3), qui exige `user_uuid()` dans les deux contrôleurs et aucun `auteur_id` dans les DTO d'entrée des deux features.
-4. **Un fichier en trop dans l'exemple après un build frontend** — `frontend/package-lock.json`, que `.gitignore` ne couvre pas, fait échouer la non-dérive. Épinglé par le passage d'`integration_examples` après nettoyage (tâche 4, étape 7).
-5. **Une région citée qui disparaît** — `integration_examples` ignore les lignes `region`, seul `npm run build` sous `docs/` la voit. Épinglé par le build docs de la tâche 6.
+1. **Un `auteur_id` étranger dans le corps** : un appelant qui envoie l'identifiant d'un *autre compte réel* doit voir le ticket créé à son propre nom, pas un 409/500 ni le nom d'autrui. Épinglé par `the_author_is_the_caller_whatever_the_body_claims` (tâche 3), qui emploie un compte réel pour que la clé étrangère ne masque pas le défaut.
+2. **Un `PATCH` qui tente de réécrire l'auteur** : l'auteur d'un ticket existant ne doit pas bouger. Épinglé par `the_author_survives_an_update_that_names_another` (tâche 3).
+3. **Un commentaire posté au nom d'autrui** : même règle que les tickets. Épinglé par `the_hand_edits_of_help_desk_are_in_place` (tâche 3), qui exige `user_uuid()` dans les deux contrôleurs et aucun `auteur_id` dans les DTO d'entrée des deux features.
+4. **Un fichier en trop dans l'exemple après un build frontend** : `frontend/package-lock.json`, que `.gitignore` ne couvre pas, fait échouer la non-dérive. Épinglé par le passage d'`integration_examples` après nettoyage (tâche 4, étape 7).
+5. **Une région citée qui disparaît** : `integration_examples` ignore les lignes `region`, seul `npm run build` sous `docs/` la voit. Épinglé par le build docs de la tâche 6.
 
 ---
 
@@ -200,7 +200,7 @@ fn help_desk_is_what_the_cli_produces_today() {
 ```
 
 Run : `cargo test -p rbs-cli --test integration_examples help_desk_is_what_the_cli_produces_today`
-Expected : FAIL — `examples/help-desk` n'existe pas.
+Expected : FAIL : `examples/help-desk` n'existe pas.
 
 - [ ] **Step 2 : engendrer le projet, depuis la racine du dépôt**
 
@@ -232,7 +232,7 @@ Puis, dans `examples/help-desk/Cargo.toml` (et `migration/Cargo.toml` s'il nomme
 - [ ] **Step 4 : le test passe**
 
 Run : `cargo test -p rbs-cli --test integration_examples --no-fail-fast > $SCRATCH/t2.log 2>&1; tail -20 $SCRATCH/t2.log`
-Expected : les sept `*_is_what_the_cli_produces_today` verts, et `each_example_file_is_tracked_by_git` **rouge** tant que rien n'est ajouté à l'index — l'ajouter (`git add examples/help-desk`) puis relancer : vert.
+Expected : les sept `*_is_what_the_cli_produces_today` verts, et `each_example_file_is_tracked_by_git` **rouge** tant que rien n'est ajouté à l'index : l'ajouter (`git add examples/help-desk`) puis relancer : vert.
 
 - [ ] **Step 5 : l'exemple compile sans avertissement**
 
@@ -279,7 +279,7 @@ docker run -d --rm --name help-desk-pg -e POSTGRES_USER=rbs -e POSTGRES_PASSWORD
 cd examples/help-desk && cargo run -p migration -- up
 ```
 
-Expected : les migrations `create_tickets` puis `create_commentaires` appliquées. (Si le port 5432 est pris, arrêter le conteneur qui l'occupe plutôt que changer l'URL — elle est versionnée dans `.env`.)
+Expected : les migrations `create_tickets` puis `create_commentaires` appliquées. (Si le port 5432 est pris, arrêter le conteneur qui l'occupe plutôt que changer l'URL : elle est versionnée dans `.env`.)
 
 - [ ] **Step 2 : écrire le test (rouge)**
 
@@ -392,7 +392,7 @@ Vérifier d'abord la méthode de mise à jour que le contrôleur engendré monte
 Dans `examples/help-desk/src/tickets/tests/mod.rs`, ajouter `mod auteur;` en tête de la liste finale des modules (ordre alphabétique : `mod access;` puis `mod auteur;` puis `mod errors;`).
 
 Run : `cd examples/help-desk && cargo test tickets::tests::auteur -- --include-ignored`
-Expected : les deux tests FAIL — le premier sur `auteur_id` (le serveur a pris celui du corps), le second sur la création sans `auteur_id` (422) ou sur l'auteur réécrit.
+Expected : les deux tests FAIL : le premier sur `auteur_id` (le serveur a pris celui du corps), le second sur la création sans `auteur_id` (422) ou sur l'auteur réécrit.
 
 - [ ] **Step 3 : le DTO**
 
@@ -628,7 +628,7 @@ Run : `cd examples/help-desk && cargo run --manifest-path ../../Cargo.toml -p rb
 Expected : `✓ client engendré — frontend/src/api/client.ts porte N opérations`. Noter la sortie exacte : la tâche 6 la transcrit.
 
 Run : `grep -n "auteur_id" frontend/src/api/client.ts`
-Expected : présent seulement dans `TicketResponse`, `CommentaireResponse` et les filtres — absent de `CreateTicket`, `UpdateTicket`, `CreateCommentaire`, `UpdateCommentaire`.
+Expected : présent seulement dans `TicketResponse`, `CommentaireResponse` et les filtres : absent de `CreateTicket`, `UpdateTicket`, `CreateCommentaire`, `UpdateCommentaire`.
 
 - [ ] **Step 2 : constater que rien n'échoue encore**
 
@@ -636,7 +636,7 @@ Expected : présent seulement dans `TicketResponse`, `CommentaireResponse` et le
 cd examples/help-desk/frontend && npm install && npm run typecheck
 ```
 
-Expected : vert, bien que `corps()` envoie encore `auteur_id` — c'est le constat que la page rapporte (`corps()` n'a pas de type de retour déclaré). Si au contraire `vue-tsc` échoue, **s'arrêter** et le signaler : la spec et la page reposent sur ce silence.
+Expected : vert, bien que `corps()` envoie encore `auteur_id` : c'est le constat que la page rapporte (`corps()` n'a pas de type de retour déclaré). Si au contraire `vue-tsc` échoue, **s'arrêter** et le signaler : la spec et la page reposent sur ce silence.
 
 - [ ] **Step 3 : retoucher `Tickets.vue`**
 
@@ -761,7 +761,7 @@ FR :
 - [ ] **Step 2 : la section `### help-desk`**, sous *Regenerating* / *Régénérer*, après `### admin-console`. Contenu, dans chaque langue :
   1. le bloc de commandes exact de la tâche 2, étape 2, suivi de la régénération du client (tâche 4, étape 1) ;
   2. un paragraphe : l'ordre des deux `generate crud` est celui de la clé étrangère, l'inverse est refusé ;
-  3. la liste des fichiers retouchés à la main — ceux d'`edite_a_la_main` — et ce que chacun porte (l'auteur lu dans le jeton ; les deux tests `auteur` ; les deux écrans sans champ auteur), et que `the_hand_edits_of_help_desk_are_in_place` les garde ;
+  3. la liste des fichiers retouchés à la main (ceux d'`edite_a_la_main`) et ce que chacun porte (l'auteur lu dans le jeton ; les deux tests `auteur` ; les deux écrans sans champ auteur), et que `the_hand_edits_of_help_desk_are_in_place` les garde ;
   4. le rappel : après un `npm install` dans `frontend/`, supprimer `package-lock.json`, `node_modules/` et `dist/` ;
   5. le client n'est régénéré par aucun job CI pour cet exemple : il se refait par la commande ci-dessus.
 
@@ -789,7 +789,7 @@ git commit -m "docs(examples): donne la recette de régénération de help-desk"
 **Interfaces :**
 - Consumes : les régions `entree` (`src/tickets/dto.rs`), `create` (`src/tickets/service.rs`, `src/tickets/controller.rs`), `auteur` (`src/tickets/tests/auteur.rs`), `corps` (`frontend/src/admin/vues/Tickets.vue`) ; la sortie de `generate client` notée à la tâche 4.
 
-Modèle de ton et de forme : `docs/docs/tutorials/auth.md` — le lire en entier avant d'écrire. Mêmes intertitres de premier niveau (`## What you need`, `## 1. …`, `## Verify`, `## What was installed`, `## Going further`), phrases qui disent le *pourquoi*, pas de liste à puces là où un paragraphe suffit.
+Modèle de ton et de forme : `docs/docs/tutorials/auth.md` : le lire en entier avant d'écrire. Mêmes intertitres de premier niveau (`## What you need`, `## 1. …`, `## Verify`, `## What was installed`, `## Going further`), phrases qui disent le *pourquoi*, pas de liste à puces là où un paragraphe suffit.
 
 - [ ] **Step 1 : front matter et intro (EN)**
 
@@ -802,9 +802,9 @@ title: Building a help desk
 # Building a help desk
 ```
 
-Intro, deux paragraphes : ce qu'on construit (tickets, commentaires, un espace d'administration servi par le binaire) ; ce qui distingue cette page — un projet neuf, `help-desk`, et non `demo`, qui n'a ni `auth` ni frontend ; la seule ligne écrite à la main est celle qui corrige une faille, et la page la montre. Puis la phrase qui renvoie à l'exemple : tout extrait vient de [`examples/help-desk`](https://github.com/tky0065/rbs/tree/main/examples/help-desk), compilé en CI.
+Intro, deux paragraphes : ce qu'on construit (tickets, commentaires, un espace d'administration servi par le binaire) ; ce qui distingue cette page : un projet neuf, `help-desk`, et non `demo`, qui n'a ni `auth` ni frontend ; la seule ligne écrite à la main est celle qui corrige une faille, et la page la montre. Puis la phrase qui renvoie à l'exemple : tout extrait vient de [`examples/help-desk`](https://github.com/tky0065/rbs/tree/main/examples/help-desk), compilé en CI.
 
-- [ ] **Step 2 : `## What you need`** — Rust, Node 20+, Docker pour PostgreSQL et Mailpit, comme dans [Setting up](./setup.md).
+- [ ] **Step 2 : `## What you need`** : Rust, Node 20+, Docker pour PostgreSQL et Mailpit, comme dans [Setting up](./setup.md).
 
 - [ ] **Step 3 : `## 1. Create the project`**
 
@@ -875,7 +875,7 @@ make dev
 
 Prose : `make dev` lance le binaire et le serveur Vite ; l'écran vit sur `http://localhost:5173`. Les sorties de serveur vivant, s'il en est cité, en `rbs:libre` avec la raison employée par `auth.md`.
 
-- [ ] **Step 9 : `## Verify`** — dans le navigateur : créer un compte (en développement, `login_requires_verification` vaut `false`, cf. `auth.md`), se connecter, ouvrir **Tickets**, créer un ticket : le formulaire ne demande pas d'auteur, la liste affiche le vôtre. Puis la preuve automatisée :
+- [ ] **Step 9 : `## Verify`** : dans le navigateur : créer un compte (en développement, `login_requires_verification` vaut `false`, cf. `auth.md`), se connecter, ouvrir **Tickets**, créer un ticket : le formulaire ne demande pas d'auteur, la liste affiche le vôtre. Puis la preuve automatisée :
 
 ````markdown
 ```bash

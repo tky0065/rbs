@@ -1,10 +1,10 @@
-# Plan d'implémentation — les modules de `rbs add` sous `src/modules/`
+# Plan d'implémentation · les modules de `rbs add` sous `src/modules/`
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Ranger sous `src/modules/` les dix répertoires que `rbs add` dépose dans `src/`, en n'exceptant qu'`auth`, pour que `src/` ne montre plus que le code du développeur.
 
-**Architecture:** Une quatorzième ancre, `<rbs:modules>`, vit dans `src/modules/mod.rs` ; `add` crée ce fichier à la volée au premier fragment qui la vise et inscrit `pub mod modules;` dans `<rbs:features>`. Les manifestes des fragments disent leur nouvelle destination en toutes lettres — aucun préfixe implicite. Les projets existants gardent leur disposition ; `doctor` signale un mélange sans jamais y toucher.
+**Architecture:** Une quatorzième ancre, `<rbs:modules>`, vit dans `src/modules/mod.rs` ; `add` crée ce fichier à la volée au premier fragment qui la vise et inscrit `pub mod modules;` dans `<rbs:features>`. Les manifestes des fragments disent leur nouvelle destination en toutes lettres : aucun préfixe implicite. Les projets existants gardent leur disposition ; `doctor` signale un mélange sans jamais y toucher.
 
 **Tech Stack:** Rust 2024, `minijinja` (délimiteurs alternatifs), `include_dir`, `assert_cmd`, `testcontainers` (PostgreSQL).
 
@@ -20,7 +20,7 @@
 - **Un commentaire explique le *pourquoi*, jamais le *quoi*.** Noms de tests en anglais, commentaires et messages en français.
 - **Les blancs de minijinja sont un piège** : `-%}` mange l'indentation, et un blanc perdu n'est vu que par `integration_examples`. Ne pas reformater une template ; ne changer que les chemins.
 - **Bloquant en CI** à chaque commit : `cargo clippy --workspace --all-targets -- -D warnings` et `cargo fmt --all --check`.
-- **Toolchain** : lancer `rustup update` avant la passe finale — un clippy vert en local ne dit rien de la version que prend `@stable` en CI.
+- **Toolchain** : lancer `rustup update` avant la passe finale : un clippy vert en local ne dit rien de la version que prend `@stable` en CI.
 
 ## Structure des fichiers
 
@@ -32,7 +32,7 @@
 | `crates/rbs-cli/templates/features/{scheduler,webhooks,rate-limit}/*.jinja` | Chemins de crate du code rendu |
 | `crates/rbs-cli/templates/feature/service.rs.jinja` | Le gabarit de `generate crud` importe `crate::modules::storage` |
 | `crates/rbs-cli/src/doctor/agents.rs` | `HORS_FEATURES` accueille `modules` |
-| `crates/rbs-cli/src/doctor/disposition.rs` | **Neuf** — signale une disposition mixte, sans correctif |
+| `crates/rbs-cli/src/doctor/disposition.rs` | **Neuf** : signale une disposition mixte, sans correctif |
 | `crates/rbs-cli/src/doctor/mod.rs` | Enregistre le contrôle de disposition |
 | `examples/{blog-auth,file-drop,newsletter-queue,hello-crud}/` | Régénérés par diff |
 | `docs/docs/**`, `docs/i18n/fr/**` | 9 pages × 2 langues, plus un paragraphe neuf sur la disposition |
@@ -47,7 +47,7 @@
 - Test: `crates/rbs-cli/src/anchors.rs` (module `tests`), `crates/rbs-cli/src/doctor/anchors.rs` (module `tests`)
 
 **Interfaces:**
-- Produces: `anchors::MODULES` — une `Anchor` de nom `"modules"`, fichier `"src/modules/mod.rs"`, `sorted: true`, `optional: true`. `anchors::ANCRES` devient `[Anchor; 14]`.
+- Produces: `anchors::MODULES` : une `Anchor` de nom `"modules"`, fichier `"src/modules/mod.rs"`, `sorted: true`, `optional: true`. `anchors::ANCRES` devient `[Anchor; 14]`.
 
 - [ ] **Step 1 : écrire le test qui échoue**
 
@@ -72,7 +72,7 @@ fn the_modules_anchor_is_optional_and_sorted() {
 - [ ] **Step 2 : lancer le test pour le voir échouer**
 
 Run : `cargo test -p rbs-cli --lib anchors::tests::the_modules_anchor_is_optional_and_sorted`
-Expected : FAIL — panique `le registre porte l'ancre des modules`.
+Expected : FAIL : panique `le registre porte l'ancre des modules`.
 
 - [ ] **Step 3 : déclarer l'ancre**
 
@@ -270,7 +270,7 @@ fn a_second_fragment_does_not_declare_the_mount_point_twice() {
 - [ ] **Step 2 : lancer les tests pour les voir échouer**
 
 Run : `cargo test -p rbs-cli --lib add::tests::the_first_fragment_that_targets_modules_opens_the_mount_point add::tests::a_second_fragment_does_not_declare_the_mount_point_twice`
-Expected : FAIL — le premier sur « le point de montage doit être posé » (`insert` échoue en amont avec `FichierAbsent` pour `src/modules/mod.rs`).
+Expected : FAIL : le premier sur « le point de montage doit être posé » (`insert` échoue en amont avec `FichierAbsent` pour `src/modules/mod.rs`).
 
 - [ ] **Step 3 : ouvrir le point de montage**
 
@@ -325,7 +325,7 @@ fn ouvre_le_point_de_montage(
 }
 ```
 
-Enfin, dans `actions`, l'appeler juste avant la boucle qui interprète les ancres du manifeste — le point de montage doit exister quand `insert` y écrit :
+Enfin, dans `actions`, l'appeler juste avant la boucle qui interprète les ancres du manifeste : le point de montage doit exister quand `insert` y écrit :
 
 ```rust
     ouvre_le_point_de_montage(fragment, builder)?;
@@ -342,7 +342,7 @@ Expected : PASS pour les deux.
 - [ ] **Step 5 : vérifier qu'aucun fragment réel n'a changé de comportement**
 
 Run : `cargo test -p rbs-cli --lib`
-Expected : PASS — aucun manifeste livré ne vise encore `modules`, la suite est donc inchangée.
+Expected : PASS : aucun manifeste livré ne vise encore `modules`, la suite est donc inchangée.
 
 - [ ] **Step 6 : clippy et fmt**
 
@@ -453,7 +453,7 @@ grep -rn 'src/\(audit\|cache\|cors\|jobs\|mail\|observability\|storage\)/\|crate
   crates/rbs-cli/src/add/mod.rs crates/rbs-cli/src/doctor/
 ```
 
-Chaque occurrence trouvée dans un test ou une assertion prend le préfixe `modules/` — ce sont les chaînes figées qui vérifient qu'une sonde atterrit dans `health_probes` ou qu'un layer atterrit dans `layers`. Ne pas toucher aux occurrences de `doctor/agents.rs`, qui relèvent de la Task 5, ni à celles qui citent `auth`.
+Chaque occurrence trouvée dans un test ou une assertion prend le préfixe `modules/` : ce sont les chaînes figées qui vérifient qu'une sonde atterrit dans `health_probes` ou qu'un layer atterrit dans `layers`. Ne pas toucher aux occurrences de `doctor/agents.rs`, qui relèvent de la Task 5, ni à celles qui citent `auth`.
 
 - [ ] **Step 6 : lancer la suite rapide**
 
@@ -615,7 +615,7 @@ cargo fmt --check 2>&1 | tail -20
 cd /Users/yacoubakone/dev/rs
 ```
 
-Expected : `cargo check` compile, `cargo fmt --check` reste silencieux — un blanc perdu par un `-%}` de minijinja se voit ici avant `integration_examples`.
+Expected : `cargo check` compile, `cargo fmt --check` reste silencieux : un blanc perdu par un `-%}` de minijinja se voit ici avant `integration_examples`.
 
 - [ ] **Step 7 : clippy et fmt du dépôt**
 
@@ -661,7 +661,7 @@ MSG
 
 **Interfaces:**
 - Consumes: `doctor::Check::{ok, warned}`, `doctor::Projet`.
-- Produces: `disposition::{TITRE, check}` — `check(root: &Path) -> Check`.
+- Produces: `disposition::{TITRE, check}` : `check(root: &Path) -> Check`.
 
 - [ ] **Step 1 : écrire les tests qui échouent**
 
@@ -775,7 +775,7 @@ mod disposition;
 - [ ] **Step 2 : lancer les tests pour les voir échouer**
 
 Run : `cargo test -p rbs-cli --lib doctor::disposition`
-Expected : FAIL à la compilation — `cannot find function 'check' in this scope`.
+Expected : FAIL à la compilation : `cannot find function 'check' in this scope`.
 
 - [ ] **Step 3 : écrire le contrôle**
 
@@ -820,7 +820,7 @@ Expected : PASS, les quatre.
 
 - [ ] **Step 5 : enregistrer le contrôle au rapport**
 
-Dans `crates/rbs-cli/src/doctor/mod.rs`, fonction `plan`, ajouter à la fin du `vec!` initial — après `base` — un contrôle de plus :
+Dans `crates/rbs-cli/src/doctor/mod.rs`, fonction `plan`, ajouter à la fin du `vec!` initial (après `base`) un contrôle de plus :
 
 ```rust
         Controle {
@@ -921,7 +921,7 @@ MSG
 
 - [ ] **Step 1 : régénérer chaque exemple hors du dépôt**
 
-`file-drop` et `newsletter-queue` portent des éditions manuelles : on ne remplace jamais un exemple par écrasement, on l'amène par diff. Les commandes exactes sont dans `examples/README.fr.md` — les suivre à la lettre, y compris l'ordre d'installation et les retouches que le CLI ne produit pas (suppression du `.git`, `rbs-core` réécrit en `{ path = "../../crates/rbs-core" }`).
+`file-drop` et `newsletter-queue` portent des éditions manuelles : on ne remplace jamais un exemple par écrasement, on l'amène par diff. Les commandes exactes sont dans `examples/README.fr.md` : les suivre à la lettre, y compris l'ordre d'installation et les retouches que le CLI ne produit pas (suppression du `.git`, `rbs-core` réécrit en `{ path = "../../crates/rbs-core" }`).
 
 ```bash
 SCRATCH=/private/tmp/claude-501/-Users-yacoubakone-dev-rs/f383d35c-bc6f-4366-8018-7228bde636bb/scratchpad
@@ -936,7 +936,7 @@ diff -ru examples/<nom> "$SCRATCH/exemples/<nom>" | head -100
 
 - [ ] **Step 2 : reporter le diff, et lui seul**
 
-Pour chaque exemple, n'appliquer au dépôt que les différences dues au rangement : chemins de fichiers déplacés, `use`, `pub mod`, la carte des ancres d'`AGENTS.md`. Toute autre différence est soit une édition manuelle qu'il faut conserver, soit une régression à comprendre avant d'aller plus loin — ne pas la reporter en bloc.
+Pour chaque exemple, n'appliquer au dépôt que les différences dues au rangement : chemins de fichiers déplacés, `use`, `pub mod`, la carte des ancres d'`AGENTS.md`. Toute autre différence est soit une édition manuelle qu'il faut conserver, soit une régression à comprendre avant d'aller plus loin : ne pas la reporter en bloc.
 
 ```bash
 git mv examples/file-drop/src/mail examples/file-drop/src/modules/mail
@@ -956,7 +956,7 @@ Expected : PASS. Ce test régénère les quatre projets et les compare octet à 
 - [ ] **Step 5 : compiler les quatre exemples**
 
 Run : `cargo check --workspace --all-targets`
-Expected : PASS — les exemples sont des membres du workspace.
+Expected : PASS : les exemples sont des membres du workspace.
 
 - [ ] **Step 6 : commit**
 
@@ -1082,7 +1082,7 @@ Dans la page de structure du projet, en anglais et en français, un paragraphe q
 > pose l'entité `User`, que vous étendez comme n'importe laquelle des vôtres.
 >
 > Un projet engendré avant rbs 1.3 garde ses modules là où il les a reçus. `rbs` ne les
-> déplacera pas — réécrire vos `use` reviendrait à toucher à votre code — mais s'il
+> déplacera pas (réécrire vos `use` reviendrait à toucher à votre code) mais s'il
 > reçoit ensuite un module rangé, `rbs doctor` vous signale que le projet porte les deux
 > dispositions.
 

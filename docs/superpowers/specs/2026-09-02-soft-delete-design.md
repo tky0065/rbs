@@ -3,7 +3,7 @@
 **Tâche 74 d'`IMPROVE.md`.** `templates/feature/repository.rs.jinja:92` appelle
 `Entity::delete_by_id(id).exec(db)` : un `DELETE /articles/{id}` reçu par erreur retire la
 ligne définitivement, et rien dans le projet engendré ne permet de la retrouver. Le
-drapeau engendre la variante logique — la ligne reste, marquée d'une date.
+drapeau engendre la variante logique : la ligne reste, marquée d'une date.
 
 ## Ce qui est décidé
 
@@ -26,7 +26,7 @@ ligne vit ; portant l'instant de la suppression ensuite.
 Elle est **injectée par le générateur**, pas déclarée dans `--fields`. Deux conséquences :
 
 - `deleted_at` rejoint `id`, `created_at` et `updated_at` parmi les noms que rbs pose
-  lui-même — mais **seulement quand `--soft-delete` est passé**. Sans le drapeau, rien
+  lui-même, mais **seulement quand `--soft-delete` est passé**. Sans le drapeau, rien
   n'injecte la colonne et `--fields "deleted_at:datetime"` reste une déclaration
   légitime, qu'il serait gratuit de casser.
 - Le refus se fait donc dans `command::plan_for`, après `fields::parse`, et non dans
@@ -34,7 +34,7 @@ Elle est **injectée par le générateur**, pas déclarée dans `--fields`. Deux
   validation `validate_role` et son erreur `RoleSansAuth` (`command.rs:145-152, 345`). Le
   message nomme le drapeau et la colonne.
 
-Un index l'accompagne — `idx_<table>_deleted_at` — puisque désormais **toute** lecture la
+Un index l'accompagne (`idx_<table>_deleted_at`) puisque désormais **toute** lecture la
 filtre.
 
 ## L'unicité, et le moteur qui ne suit pas
@@ -52,7 +52,7 @@ CREATE UNIQUE INDEX uq_users_email ON users (email) WHERE deleted_at IS NULL
 **MySQL ne sait pas le faire, et sea-query ne le protège pas.** Vérifié dans
 `sea-query-1.0.2` : `IndexCreateStatement` porte bien un `r#where`
 (`src/index/create.rs:218`), mais le builder MySQL l'écrit comme les deux autres
-(`src/backend/mysql/index.rs:147`) — le `CREATE UNIQUE INDEX … WHERE …` produit serait une
+(`src/backend/mysql/index.rs:147`) : le `CREATE UNIQUE INDEX … WHERE …` produit serait une
 erreur de syntaxe, et un projet MySQL sous `--soft-delete` ne migrerait pas du tout. Le
 dépôt supporte trois moteurs (`crates/rbs-cli/src/database.rs:23`) et un test les couvre
 (`each_engine_produces_a_project_whose_tests_pass`).
@@ -85,7 +85,7 @@ inconditionnelle, et l'index partiel n'y changerait rien.
 
 ## Le repository, seule couche touchée
 
-Trois points, tous dans `repository.rs.jinja` — le service, le contrôleur, les DTO et les
+Trois points, tous dans `repository.rs.jinja` : le service, le contrôleur, les DTO et les
 seeds ne bougent pas. C'est la règle du projet qui le veut : la couche qui parle à la base
 est la seule à construire une requête.
 
@@ -110,7 +110,7 @@ pub async fn delete(db: &DatabaseConnection, id: Uuid) -> Result<bool> {
 }
 ```
 
-La signature ne change pas — `Result<bool>` — donc `service::delete` et son
+La signature ne change pas (`Result<bool>`) donc `service::delete` et son
 `Error::NotFound` restent tels quels.
 
 Le bloc `use` gagne `ColumnTrait` et `QueryFilter`, ainsi que `super::model::Column` et
@@ -122,26 +122,26 @@ exemples sous `clippy -D warnings`.
 
 L'ordre est celui que la cartographie du pipeline a établi.
 
-1. `cli.rs:136-156` — `#[arg(long)] soft_delete: bool` sur `GenerateCommands::Crud`.
-2. `lib.rs:93-106` — **le tuple de destructuration passe de sept à neuf éléments**. Il est
+1. `cli.rs:136-156` : `#[arg(long)] soft_delete: bool` sur `GenerateCommands::Crud`.
+2. `lib.rs:93-106` : **le tuple de destructuration passe de sept à neuf éléments**. Il est
    déjà à la limite du lisible ; on le remplace par une struct nommée dans le même
    mouvement, plutôt que d'ajouter deux positions anonymes à une fonction qui en compte
    déjà sept (`lib.rs:455-463`). C'est du code que ce lot touche, pas un détour.
-3. `command.rs:24-39` — `soft_delete: bool` sur `Options` ; refus si un champ se nomme
+3. `command.rs:24-39` : `soft_delete: bool` sur `Options` ; refus si un champ se nomme
    `deleted_at` ; report sur `Feature` à l'image de `.guarded(role)`.
-4. `feature.rs:16-23` et son `Serialize` manuel `:222-237` — le champ et sa clé, en
+4. `feature.rs:16-23` et son `Serialize` manuel `:222-237` : le champ et sa clé, en
    **incrémentant le `serialize_struct("Feature", 10)`**.
 5. Templates : `migration.rs.jinja` (colonne, index, index partiel, `DeletedAt` dans
    l'`enum DeriveIden`), `model.rs.jinja` (le champ sur `Model`), `repository.rs.jinja`
    (les trois points ci-dessus).
-6. `tests_http.rs:36-56` — contexte reconstruit : il doit recevoir `soft_delete`
+6. `tests_http.rs:36-56` : contexte reconstruit : il doit recevoir `soft_delete`
    explicitement, les templates tournant en `UndefinedBehavior::Strict`
    (`template.rs:26`). Les contextes de `filter.rs:44` et `seed.rs:30` n'y touchent pas,
    leurs templates n'y faisant aucune référence.
 
 ## Tests
 
-**Unitaires**, dans les `mod tests` des générateurs touchés — le motif du dépôt, un helper
+**Unitaires**, dans les `mod tests` des générateurs touchés : le motif du dépôt, un helper
 qui rend puis des `assert!(rendered.contains(…))` :
 
 | Test | Ce qu'il prouve |
@@ -156,13 +156,13 @@ qui rend puis des `assert!(rendered.contains(…))` :
 | `the_reads_import_only_what_they_use` | pas de `ColumnTrait` sans le drapeau |
 
 **Banc `#[ignore]`** (`bench::Project::fresh()` + `compile()`) : un CRUD `--soft-delete`
-compile, migre contre PostgreSQL, et ses scénarios HTTP passent — le seul test qui prouve
+compile, migre contre PostgreSQL, et ses scénarios HTTP passent : le seul test qui prouve
 que la migration est valide.
 
 La couverture des trois moteurs est **égale, et par exécution** : PostgreSQL prouve la
 branche partielle contre un conteneur ; SQLite la prouve une seconde fois sans conteneur,
 ce qui vaut la peine puisque les deux moteurs n'écrivent pas le même SQL ; et MySQL, dont
-le dépôt porte un conteneur (`common::start_mysql`), prouve l'autre branche —
+le dépôt porte un conteneur (`common::start_mysql`), prouve l'autre branche :
 `a_soft_deleting_crud_keeps_a_global_uniqueness_on_mysql` y applique la migration et exige
 le refus du rebond, l'unicité y restant globale.
 
@@ -180,7 +180,7 @@ les deux templates écrivant elles-mêmes ce que rustfmt écrirait
 
 ## Documentation
 
-- `CHANGELOG.md` et `CHANGELOG.fr.md`, `[Unreleased] / Added`, en disant la limite MySQL —
+- `CHANGELOG.md` et `CHANGELOG.fr.md`, `[Unreleased] / Added`, en disant la limite MySQL :
   c'est le genre de détail qu'on ne découvre pas deux fois avec plaisir.
 - Le guide du CRUD engendré et sa paire française, règle de parité oblige.
 - Aucun exemple d'`examples/` ne passe au drapeau : aucun n'en a besoin, et les y faire

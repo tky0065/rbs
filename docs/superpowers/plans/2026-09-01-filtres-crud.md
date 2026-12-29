@@ -1,4 +1,4 @@
-# Filtres et tri dans le CRUD engendré — plan d'implémentation
+# Filtres et tri dans le CRUD engendré · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -8,7 +8,7 @@ restreigne et trie la liste depuis un corps JSON typé par les colonnes de `--fi
 **Architecture:** `rbs-core` reçoit les opérateurs, qui ne connaissent aucune colonne ;
 le CLI engendre par feature un `filter.rs` qui les compose en un type nommé d'après
 l'entité et les traduit en conditions SeaORM. `repository.rs` est le seul client de ce
-fichier — la règle « seul le repository construit une requête » ne bouge pas.
+fichier : la règle « seul le repository construit une requête » ne bouge pas.
 
 **Tech Stack:** Rust, axum 0.8, SeaORM 2.0, serde, utoipa 5.5, minijinja (délimiteurs
 alternatifs `{@ @}`), `include_dir`.
@@ -117,7 +117,7 @@ mod tests {
 - [ ] **Step 2: Lancer les tests et voir l'échec**
 
 Run: `cargo test -p rbs-core filter`
-Expected: FAIL — `cannot find type Comparison in this scope` (le module n'existe pas).
+Expected: FAIL : `cannot find type Comparison in this scope` (le module n'existe pas).
 
 - [ ] **Step 3: Écrire le module**
 
@@ -207,7 +207,7 @@ impl<'de> Deserialize<'de> for Sort {
 ```
 
 Les deux formes de `Comparison<T>` et de `TextMatch` passent par un `Deserialize` manuel
-sur une énumération `#[serde(untagged)]` privée — `Default` ne suffit pas, et un
+sur une énumération `#[serde(untagged)]` privée : `Default` ne suffit pas, et un
 `#[serde(untagged)]` posé sur le type public exposerait la variante dans l'OpenAPI :
 
 ```rust
@@ -300,7 +300,7 @@ vient à la tâche 3 : un reviewer peut accepter le type et refuser la traductio
 - Consumes: `Comparison`, `TextMatch`, `Sort`, `SortKey` de la tâche 1 ; `Feature` et
   `Field` de `crate::generate::{feature, fields}`.
 - Produces: `pub(crate) fn render(feature: &Feature) -> Result<String, minijinja::Error>`
-  — le contenu de `src/<module>/filter.rs`.
+  : le contenu de `src/<module>/filter.rs`.
 
 - [ ] **Step 1: Écrire les tests qui échouent**
 
@@ -395,7 +395,7 @@ mod tests {
 - [ ] **Step 2: Lancer les tests et voir l'échec**
 
 Run: `cargo test -p rbs-cli --lib generate::filter`
-Expected: FAIL — le module `generate::filter` n'existe pas.
+Expected: FAIL : le module `generate::filter` n'existe pas.
 
 - [ ] **Step 3: Écrire la template et le générateur**
 
@@ -617,7 +617,7 @@ git commit -m "feat(generate): engendre le type de filtre d'une feature"
 - [ ] **Step 2: Lancer le test et voir l'échec**
 
 Run: `cargo test -p rbs-cli --lib generate::filter`
-Expected: FAIL — « `apply` est absent ».
+Expected: FAIL : « `apply` est absent ».
 
 - [ ] **Step 3: Écrire `apply` dans la template**
 
@@ -661,7 +661,7 @@ pub(super) fn apply(select: Select<Entity>, filtre: &{@ entity @}Filter) -> Resu
 }
 ```
 
-Les deux aides, écrites une fois et génériques sur la colonne — elles ne dépendent pas de
+Les deux aides, écrites une fois et génériques sur la colonne : elles ne dépendent pas de
 `--fields`, seuls leurs appels en dépendent :
 
 ```jinja
@@ -823,7 +823,7 @@ Expected: FAIL sur les trois nouveaux tests.
 
 - [ ] **Step 3: Modifier les quatre templates**
 
-`repository.rs.jinja` — `list` devient un appel de `filter` avec un filtre vide, ce qui
+`repository.rs.jinja` : `list` devient un appel de `filter` avec un filtre vide, ce qui
 laisse un seul chemin :
 
 ```jinja
@@ -852,7 +852,7 @@ pub async fn filter(
 }
 ```
 
-`controller.rs.jinja` — le handler et sa déclaration :
+`controller.rs.jinja` : le handler et sa déclaration :
 
 ```jinja
 #[utoipa::path(
@@ -880,7 +880,7 @@ pub async fn filter(
 }
 ```
 
-`mod.rs.jinja` — `pub mod filter;` dans la liste des modules, et la route posée entre la
+`mod.rs.jinja` : `pub mod filter;` dans la liste des modules, et la route posée entre la
 collection et l'identifiant, avec le commentaire qui dit pourquoi :
 
 ```jinja
@@ -889,7 +889,7 @@ collection et l'identifiant, avec le commentaire qui dit pourquoi :
         .route("/{@ module @}/filter", post(controller::filter))
 ```
 
-`command.rs` — ajouter la ligne au `vec!` des fichiers, après `dto.rs` :
+`command.rs` : ajouter la ligne au `vec!` des fichiers, après `dto.rs` :
 
 ```rust
         (dans("filter.rs"), filter::render(feature)),
@@ -984,7 +984,7 @@ Expected: FAIL sur les deux nouveaux tests.
 
 Dans `tests.rs.jinja`, sous `{%- if creatable %}` et derrière le drapeau `filterable` (vrai
 dès qu'un champ est comparable), un scénario qui crée une ligne, la cherche par la valeur
-qu'il vient d'envoyer, et vérifie qu'elle est dans la page — puis la supprime, comme ses
+qu'il vient d'envoyer, et vérifie qu'elle est dans la page, puis la supprime, comme ses
 voisins :
 
 ```jinja
@@ -1022,7 +1022,7 @@ async fn the_filter_narrows_the_list() {
 ```
 
 Le drapeau `filterable` porte le nom du premier champ comparable et non textuel du
-scénario — un texte suffixé au hasard conviendrait aussi, mais un booléen ou un entier
+scénario : un texte suffixé au hasard conviendrait aussi, mais un booléen ou un entier
 donne un critère lisible.
 
 - [ ] **Step 4: Lancer les tests et les voir passer**
@@ -1071,7 +1071,7 @@ lancé sur le projet engendré :
 - [ ] **Step 2: Lancer le test et voir l'échec**
 
 Run: `cargo test -p rbs-cli --test integration_crud -- --ignored`
-Expected: FAIL tant que la template n'engendre pas le scénario — ou PASS directement si
+Expected: FAIL tant que la template n'engendre pas le scénario, ou PASS directement si
 les tâches 1 à 5 sont déjà en place, auquel cas c'est le témoin qui compte.
 
 - [ ] **Step 3: Lancer la suite Docker complète**
@@ -1109,7 +1109,7 @@ reporter **les seuls hunks** dus au filtre sur ce qui est versionné. Ne jamais 
 manuelles qu'`examples/README.md` énumère, et qu'aucune génération ne reproduit.
 
 Run: `cargo test -p rbs-cli --test integration_examples`
-Expected: PASS — c'est l'oracle de la régénération, il compare octet à octet.
+Expected: PASS : c'est l'oracle de la régénération, il compare octet à octet.
 
 - [ ] **Step 2: Écrire la page de documentation, dans les deux langues**
 

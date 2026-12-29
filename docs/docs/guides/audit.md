@@ -7,7 +7,7 @@ title: Audit log
 
 `rbs add audit` installs a write log into an existing project: files under
 `src/modules/audit/`, and a migration for the `audit_log` table. Like the other bricks, it mounts
-no route — and unlike them, it does not even wire itself into the ones you already have.
+no route, and unlike them, it does not even wire itself into the ones you already have.
 Calling it is your service's job, and the reason is [below](#what-the-fragment-does-not-do).
 
 ## What gets installed
@@ -46,7 +46,7 @@ method, the path, the status and the duration of every request that goes through
 does not know is *what* changed, or who changed it, past the retention of your logs.
 
 This is not a replacement for that trace, and it is not a middleware. A layer logging every
-mutating request would cost you nothing to install — and it could never say what changed:
+mutating request would cost you nothing to install, and it could never say what changed:
 it sees a request body, never the before and after of a row. It would also duplicate
 `trace.rs`, which already logs every request.
 
@@ -61,7 +61,7 @@ a `ConnectionTrait`: hand it the one carrying your change, and the trace exists 
 if the change is committed.
 
 The repository `rbs generate` writes takes a `&DatabaseConnection`. Widen the signature of
-the write you want to trace, so that the service can hand it the transaction instead — it
+the write you want to trace, so that the service can hand it the transaction instead: it
 is the one change the fragment asks of your existing code, and
 [`examples/event-hub`](https://github.com/tky0065/rbs/tree/main/examples/event-hub) widens
 the signature of a creation the same way:
@@ -74,7 +74,7 @@ The service then holds the transaction, and decides what deserves a trace:
 ```rust file=examples/event-hub/src/orders/service.rs region=create
 ```
 
-The same transaction also carries `webhooks::emit(&transaction, "order.created", &order)` —
+The same transaction also carries `webhooks::emit(&transaction, "order.created", &order)`:
 see the [webhooks guide](./webhooks.md) for the delivery that shares it.
 
 A log that keeps the trace of a rolled-back `UPDATE` lies. A log that misses the trace of a
@@ -86,11 +86,11 @@ It is the same contract as [`jobs::enqueue`](./jobs.md), for the same reason.
 
 ## The actor
 
-`Entry::new` takes the three fields without which a log line means nothing — the action,
+`Entry::new` takes the three fields without which a log line means nothing: the action,
 the entity, and the identifier of the row. `actor` and `changes` are chained on: what the
 caller has no choice to make, the caller does not have to write.
 
-Under [`auth`](./auth.md), the actor is one line in your handler — passed down to the
+Under [`auth`](./auth.md), the actor is one line in your handler: passed down to the
 service, which builds the `Entry`:
 
 ```rust file=examples/event-hub/src/orders/controller.rs region=create
@@ -100,7 +100,7 @@ Without `auth`, leave it out. `actor_id` is nullable, and `Entry::actor` takes a
 rather than the `Identity` type, which only exists under `rbs-core`'s `auth` feature. Two
 consequences, both deliberate: the fragment installs on an internal service with no JWT at
 all, and **writes made outside a request stay traceable**. A cleanup job, a seed, an admin
-command have no HTTP identity, and a log that demanded an actor would make them invisible —
+command have no HTTP identity, and a log that demanded an actor would make them invisible:
 precisely the writes you are trying to explain after the fact.
 
 A missing actor is stored as `NULL`, never as an empty string. The distinction carries: an
@@ -113,7 +113,7 @@ empty string would say "an anonymous actor", `NULL` says "no HTTP identity".
 ```rust file=examples/event-hub/src/modules/audit/mod.rs region=actions
 ```
 
-Anything else is a legitimate action — `login`, `export`, `impersonate` — and a closed enum
+Anything else is a legitimate action (`login`, `export`, `impersonate`) and a closed enum
 would only force you to work around it. `jobs::Status` *is* an enum, because that set is
 closed; this one is not.
 
@@ -138,7 +138,7 @@ to cite it.
 
 Two indexes: `(entity, entity_id)`, the one that reads the history of a row, and
 `created_at`, the one that reads the history of a day. Without the first, the cost of a
-read grows with the whole log — and a log is meant to grow.
+read grows with the whole log, and a log is meant to grow.
 
 There is no `updated_at`: a log line is not modified.
 
@@ -163,4 +163,4 @@ unpick its wiring. The service that owns the change is the only place that knows
 also the only place holding the transaction the trace has to join.
 
 It also mounts no route to *read* the log. What you expose of it, and to whom, is a
-decision with its own access rules — the query above is all you need to build it.
+decision with its own access rules: the query above is all you need to build it.

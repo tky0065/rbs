@@ -1,10 +1,10 @@
-# Types `date`, `decimal` et `enum(…)` — plan d'implémentation
+# Types `date`, `decimal` et `enum(…)` · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development
 > (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps
 > use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal :** `--fields` accepte `date`, `enum(a,b,c)` et `decimal`, rendus jusqu'au bout —
+**Goal :** `--fields` accepte `date`, `enum(a,b,c)` et `decimal`, rendus jusqu'au bout :
 modèle, migration, DTO, OpenAPI, filtre, seed, tests engendrés, client TypeScript.
 
 **Architecture :** trois livraisons successives, chacune verte et committée : `date`, puis
@@ -79,7 +79,7 @@ sea-query, utoipa 5, chrono, rust_decimal, testcontainers.
 - Modify : `docs/docs/cli/generate.md` (table des types), `docs/docs/guides/filtering.md`
   (table des opérateurs), `src/cli.rs` (aide de `--fields`), et les jumelles françaises
 
-**Interfaces :** Produces `FieldType::Date`, `rbs_core::DateComparisonSchema` — la tâche 3
+**Interfaces :** Produces `FieldType::Date`, `rbs_core::DateComparisonSchema` : la tâche 3
 suit le même chemin pour `Decimal`.
 
 - [ ] **Step 1 :** test rouge dans `fields.rs` : `FieldType::parse("date")` rend
@@ -102,12 +102,12 @@ suit le même chemin pour `Decimal`.
 ### Task 2 : la grammaire `enum(a,b,c)`
 
 **Files :**
-- Modify : `src/generate/fields.rs` — découpage de `--fields` qui ignore une virgule entre
+- Modify : `src/generate/fields.rs` : découpage de `--fields` qui ignore une virgule entre
   parenthèses (`parse` l.352), `FieldType::Enum(Vec<String>)` ou `FieldKind::Enum` selon ce
   que le code rend le plus simple (le type porte ses valeurs), `parse_field` qui lit
   `enum(a,b,c)`, `Serialize for Field` qui expose `enum_variants` (valeurs) et
   `enum_type` (nom PascalCase du champ)
-- Modify : `src/generate/fields/error.rs` — fautes nouvelles, chacune avec son message :
+- Modify : `src/generate/fields/error.rs` : fautes nouvelles, chacune avec son message :
   parenthèse non fermée, liste vide, valeur non snake_case, valeurs en double, nom de champ
   dont la forme PascalCase heurte un type du modèle engendré (`Model`, `ActiveModel`,
   `Entity`, `Column`, `PrimaryKey`, `Relation`)
@@ -161,16 +161,16 @@ suit le même chemin pour `Decimal`.
 - Modify : `src/generate/fields.rs` (variante `Decimal`, `rust_type` → `Decimal`,
   `migration_method` → `decimal_len(19, 4)`), `src/generate/filter.rs`,
   `src/generate/seed.rs`, `src/generate/tests_http.rs`
-- Modify : `src/generate/command.rs` — refus avant toute écriture quand le projet est sous
+- Modify : `src/generate/command.rs` : refus avant toute écriture quand le projet est sous
   SQLite et qu'un champ est `decimal` (`Error` nouvelle, code d'erreur, message nommant le
   champ, la raison et les deux replis `float` ou entier en centimes) ; ajout de la
   dépendance `rust_decimal` et de la feature `with-rust_decimal` de `sea-orm` par
   `plan::PatchToml::AjouterDependance` / `AjouterFeatureADependance` quand un champ est
   `decimal`
 - Modify : `crates/rbs-core/src/filter/schema.rs` (`DecimalComparisonSchema`, documenté
-  comme une chaîne — le noyau ne dépend pas de `rust_decimal`), `filter/mod.rs`
+  comme une chaîne : le noyau ne dépend pas de `rust_decimal`), `filter/mod.rs`
 - Modify : `templates/project/Cargo.toml.jinja` si la feature `with-rust_decimal` doit
-  aussi exister dans un projet neuf — sinon ne rien y toucher et laisser le patch faire
+  aussi exister dans un projet neuf : sinon ne rien y toucher et laisser le patch faire
 
 - [ ] **Step 1 :** tests rouges : `parse("price:decimal")`, rendu du modèle, de la
   migration (`decimal_len(19, 4)`), du filtre, du seed et des tests ; refus sous SQLite
@@ -186,12 +186,12 @@ suit le même chemin pour `Decimal`.
 ### Task 5 : preuve sur les trois moteurs, notes de version, passe finale
 
 **Files :**
-- Modify : `crates/rbs-cli/tests/integration_crud.rs` — un banc qui engendre un CRUD
+- Modify : `crates/rbs-cli/tests/integration_crud.rs` : un banc qui engendre un CRUD
   portant `due:date`, `status:enum(draft,published)` et `price:decimal`, le migre et lance
   ses tests contre PostgreSQL puis MySQL ; le même sans `decimal` sous SQLite ; un banc
   court qui éprouve le refus de `decimal` sous SQLite (sans Docker si possible)
 - Modify : `CHANGELOG.md`, `CHANGELOG.fr.md` (section 1.5.0, « Added »/« Ajouté »),
-  `crates/rbs-cli/notes/1.5.0.md` — les trois types, et la demi-phrase laissée en suspens
+  `crates/rbs-cli/notes/1.5.0.md` : les trois types, et la demi-phrase laissée en suspens
   par la revue précédente : dans la section « La connexion exige une adresse vérifiée », le
   rattrapage de `mark_verified` dans `reset` vaut « ou avec `db` si `reset` n'a pas de
   transaction »

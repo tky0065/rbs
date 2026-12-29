@@ -1,10 +1,10 @@
-# Middleware de trace — plan d'implémentation
+# Middleware de trace · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** un span par requête portant méthode, chemin, statut et latence, dont le `request_id` se propage à tout log émis pendant la requête.
 
-**Architecture:** un `from_fn` maison, symétrique de B3, plutôt que `tower_http::TraceLayer` : le projet a écrit son propre `FormatEvent` parce que celui de `tracing-subscriber` était trop verbeux, et brancher `TraceLayer` réintroduirait un format non contrôlé dont le span ignore le `request_id`. Le span `requete` porte ce qui est connu à l'entrée — `request_id`, `method`, `path` — et les deux formateurs remontant déjà les champs des spans parents (prouvé en A7), tout log du handler hérite du `request_id` sans effort. Statut et latence n'existant qu'à la sortie, ils partent dans un événement `request` final.
+**Architecture:** un `from_fn` maison, symétrique de B3, plutôt que `tower_http::TraceLayer` : le projet a écrit son propre `FormatEvent` parce que celui de `tracing-subscriber` était trop verbeux, et brancher `TraceLayer` réintroduirait un format non contrôlé dont le span ignore le `request_id`. Le span `requete` porte ce qui est connu à l'entrée (`request_id`, `method`, `path`) et les deux formateurs remontant déjà les champs des spans parents (prouvé en A7), tout log du handler hérite du `request_id` sans effort. Statut et latence n'existant qu'à la sortie, ils partent dans un événement `request` final.
 
 **Tech Stack:** `axum` (`middleware::from_fn`), `tracing` (`info_span`, `Instrument`), `tower` (dev).
 

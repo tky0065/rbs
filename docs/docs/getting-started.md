@@ -6,8 +6,8 @@ title: Getting started
 # Getting started
 
 This page goes from an empty directory to a CRUD API answering on `localhost:8080`.
-Every block of output below was copied from a real run — if what
-your terminal prints matches, you have not drifted — timings, identifiers and dates
+Every block of output below was copied from a real run (if what
+your terminal prints matches, you have not drifted) timings, identifiers and dates
 excepted, which are yours. Only one thing was edited out of the blocks: the absolute
 path of the directory the run happened in, written `…/demo` below.
 
@@ -21,7 +21,7 @@ code are the same in every locale.
 - **Docker, with Compose.** `rbs new` writes a `docker-compose.yml` carrying the database
   the project's URL describes; `docker compose up -d` is what starts it, a few sections
   down. An existing server works just as well instead, as long as you can point a URL at
-  it — see [the two cases the compose is not written for](./cli/new.md).
+  it: see [the two cases the compose is not written for](./cli/new.md).
 - **PostgreSQL 14 or later**, whichever way you get one. That floor is the oldest release
   still receiving security fixes: generated models set their own v7 identifier, so nothing
   a project runs asks the server for a `uuidv7()` of its own.
@@ -90,11 +90,11 @@ rbs new demo --yes --database-url postgres://rbs:secret@localhost:5432/demo
 ```
 
 The manifest the command writes depends on `rbs-core` from crates.io, so there is
-nothing to point the project at and nothing to build first — `cargo build` resolves it
+nothing to point the project at and nothing to build first: `cargo build` resolves it
 like any other dependency. The one case that needs more is contributing to the core
 itself, and [`rbs new --core-path`](./cli/new.md) covers it.
 
-`--yes` answers every question with its default — here, the `health` feature and
+`--yes` answers every question with its default: here, the `health` feature and
 nothing else. Drop it and the CLI asks, in order, for the database URL if
 `--database-url` is missing and for the optional features to install. It also refuses to
 run without a terminal to ask in, so `--yes` is what a script or a CI job needs:
@@ -106,23 +106,23 @@ erreur : aucun terminal interactif pour poser les questions : relancez avec `--y
 
 Twenty-three files, and none of them a black box:
 
-- `src/main.rs`, `src/router.rs`, `src/state.rs`, `src/openapi.rs` — the wiring.
-- `src/lib.rs` — the library `src/main.rs` and `src/seeds/main.rs` both build on. They are
+- `src/main.rs`, `src/router.rs`, `src/state.rs`, `src/openapi.rs`: the wiring.
+- `src/lib.rs`: the library `src/main.rs` and `src/seeds/main.rs` both build on. They are
   two separate binaries, so neither can reach into the other's modules directly; the
   library is what they share.
-- `src/health/` — a first feature, so the shape is visible before you generate one.
-- `src/seeds/` — a second binary, `seed`, which `rbs seed` runs.
-- `migration/` — a second crate, holding the migrations.
-- `config/default.toml`, `config/development.toml` and `config/production.toml` — host,
+- `src/health/`: a first feature, so the shape is visible before you generate one.
+- `src/seeds/`: a second binary, `seed`, which `rbs seed` runs.
+- `migration/`: a second crate, holding the migrations.
+- `config/default.toml`, `config/development.toml` and `config/production.toml`: host,
   port, pool sizes.
-- `docker-compose.yml` — the project's database, built from the URL below.
-- `.env` — the database URL and the log settings, kept out of Git.
-- `.env.example` — the same keys with no secrets, committed.
-- `Makefile` — the project's shortcuts: `make dev`, `make migrate`, `make test`. They call
+- `docker-compose.yml`: the project's database, built from the URL below.
+- `.env`: the database URL and the log settings, kept out of Git.
+- `.env.example`: the same keys with no secrets, committed.
+- `Makefile`: the project's shortcuts: `make dev`, `make migrate`, `make test`. They call
   `cargo`, `npm` and `docker compose`, never `rbs`, so a colleague who clones the
   repository runs it without installing the generator. [`rbs new`](./cli/new.md#the-projects-shortcuts)
   lists them.
-- `AGENTS.md` and `CLAUDE.md` — the handbook an agent reads before touching the project,
+- `AGENTS.md` and `CLAUDE.md`: the handbook an agent reads before touching the project,
   and the one-line import through which Claude Code reaches it.
 
 The `.env` the command wrote carries the URL you passed:
@@ -199,11 +199,11 @@ docker compose up -d --wait
  Container demo-db-1  Healthy
 ```
 
-`--wait` is what makes this page's next command — the first migration — safe to run
+`--wait` is what makes this page's next command (the first migration) safe to run
 immediately: without it, `docker compose up -d` returns as soon as the container starts,
 before PostgreSQL is ready to accept a connection.
 
-Nothing is written here for a SQLite project — there is no server to start — nor for a URL
+Nothing is written here for a SQLite project (there is no server to start) nor for a URL
 whose host is not local: the container would only duplicate a database already reachable
 elsewhere. Both cases are covered in [`rbs new`](./cli/new.md).
 
@@ -225,7 +225,7 @@ the ones that matter:
 ✓ migrations appliquées
 ```
 
-There is nothing to migrate yet — the command creates the table SeaORM uses to track
+There is nothing to migrate yet: the command creates the table SeaORM uses to track
 applied migrations. Running it now is how you find out the URL in `.env` is right,
 before any generated code depends on it.
 
@@ -272,7 +272,7 @@ Your migration file will carry a different timestamp: the name is built from the
 you ran the command. Everything else matches.
 
 Two things to notice. The entity and its migration both came from `--fields`, with no
-database running and no introspection — the schema is declared once, in the command.
+database running and no introspection: the schema is declared once, in the command.
 And the `~` lines are edits to files you own: the CLI inserted into comment anchors
 (`// <rbs:features>` in `src/lib.rs`, `<rbs:routes>`, `<rbs:openapi>`, `<rbs:seeds>`,
 `<rbs:migrations>`) rather than rewriting your code. Delete an anchor and the CLI stops
@@ -302,7 +302,7 @@ rbs migrate status
 
 Seven files per feature, plus its tests and its seed, with one direction of dependency:
 controller → service → repository → model. Here is the `POST /articles` handler, read from
-[`examples/hello-crud`](https://github.com/tky0065/rbs/tree/main/examples/hello-crud) —
+[`examples/hello-crud`](https://github.com/tky0065/rbs/tree/main/examples/hello-crud):
 the same feature, generated by the same command:
 
 ```rust file=examples/hello-crud/src/articles/controller.rs region=create
@@ -310,7 +310,7 @@ the same feature, generated by the same command:
 
 The controller hands the request to the service and maps the result to a status code;
 that is all it does. The service never sees a `DatabaseConnection`, and the controller
-never builds a SeaORM query. Nothing here is marked "do not edit" — validation rules,
+never builds a SeaORM query. Nothing here is marked "do not edit": validation rules,
 extra endpoints and business logic all go in these files.
 
 ## Running it
@@ -319,7 +319,7 @@ extra endpoints and business logic all go in these files.
 cargo run
 ```
 
-The first build is long — it is the whole Axum, SeaORM and utoipa tree. When it is
+The first build is long: it is the whole Axum, SeaORM and utoipa tree. When it is
 done:
 
 {/* rbs:libre raison="journal d'un serveur qui tourne : le rejeu ne lance aucun serveur, et l'heure change à chaque démarrage" */}
@@ -351,10 +351,10 @@ date: Sat, 29 Aug 2026 10:06:30 GMT
 
 `/health` came with the project and checks the database, not just the process: it answers
 the readiness question, whether the service can take traffic. Its sibling `/health/live`
-answers the liveness one — is the process up — and checks nothing: tied to the database, it
+answers the liveness one (is the process up) and checks nothing: tied to the database, it
 would have an orchestrator restart the API in a loop over an outage no restart can fix. Every
-fragment that brings a dependency of its own adds a probe beside it — `rbs add redis` puts
-a `cache` key into `checks`, `rbs add storage` a `storage` one — and one silent dependency
+fragment that brings a dependency of its own adds a probe beside it (`rbs add redis` puts
+a `cache` key into `checks`, `rbs add storage` a `storage` one) and one silent dependency
 is enough to turn the whole answer into a `503`, which is what takes the pod out of
 rotation instead of routing to a service whose cache has gone. The `x-request-id` header
 is on every response, and the same value appears in the log line for that request.
@@ -376,7 +376,7 @@ date: Sat, 29 Aug 2026 10:06:30 GMT
 {"id":"01a04cfc-2e37-78a1-bcb1-6599b0c362e2","title":"Premier article","body":"Bonjour","published":true,"created_at":"2026-08-29T10:06:30.457086Z","updated_at":"2026-08-29T10:06:30.457086Z"}
 ```
 
-The identifier and the timestamps are the server's — `id`, `created_at` and
+The identifier and the timestamps are the server's: `id`, `created_at` and
 `updated_at` are not part of the request body.
 
 ```bash
@@ -389,8 +389,8 @@ curl http://127.0.0.1:8080/articles
 ```
 
 Collections are paginated by default, under `data` and `meta`. `?page=` and `?per_page=`
-move through them. The three remaining routes — `GET`, `PATCH` and `DELETE` on
-`/articles/{id}` — were generated at the same time.
+move through them. The three remaining routes (`GET`, `PATCH` and `DELETE` on
+`/articles/{id}`) were generated at the same time.
 
 Meanwhile, the server's terminal has been printing one line per request:
 
@@ -436,10 +436,10 @@ rbs doctor
 ✓ le projet est sain
 ```
 
-The checks: the anchors are still in place — the skeleton's plus the compose's, which
+The checks: the anchors are still in place (the skeleton's plus the compose's, which
 drops out of the count for a project with no `docker-compose.yml`
 (`modules`, `jobs`, `job_modules` and `schedules` drop out too, on a
-project that never installed a fragment) — [`AGENTS.md`](./guides/agents.md)'s guide and inventory still
+project that never installed a fragment)) [`AGENTS.md`](./guides/agents.md)'s guide and inventory still
 match what the project carries, no model has a relation without the two anchors it would
 need to receive one, `.env` holds every key `.env.example` declares, the project and
 `rbs-core` agree with the CLI's version, the database answers, and no fragment sits at
@@ -447,7 +447,7 @@ the root of `src/` alongside `src/modules/`.
 
 ## Where to go next
 
-- [Logs](./guides/logs.md) — the two formatters, and what to put in `RUST_LOG`.
+- [Logs](./guides/logs.md): the two formatters, and what to put in `RUST_LOG`.
 - The generated code is yours: open `src/articles/service.rs` and add a rule.
 - `rbs generate crud --dry-run` prints the plan and writes nothing, which is the
   cheapest way to see what a set of `--fields` produces.

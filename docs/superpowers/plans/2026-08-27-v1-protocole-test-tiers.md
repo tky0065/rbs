@@ -13,14 +13,14 @@ langue.
 
 ---
 
-## Partie 1 — Pour l'observateur
+## Partie 1 · Pour l'observateur
 
 **Ne pas transmettre.**
 
 ### Ce que le test mesure
 
-Une seule chose : ce qu'un tiers ne comprend pas. Les frictions mécaniques — commande qui
-échoue, prérequis absent, contradiction entre deux pages — ont déjà été trouvées par la
+Une seule chose : ce qu'un tiers ne comprend pas. Les frictions mécaniques (commande qui
+échoue, prérequis absent, contradiction entre deux pages) ont déjà été trouvées par la
 répétition à blanc et corrigées. Ce qui reste hors de portée du projet, c'est le moment où
 quelqu'un lit une phrase exacte et en tire la mauvaise conclusion.
 
@@ -32,7 +32,7 @@ laisser de trace. Consignée, elle devient une tâche de documentation.
 
 - N'a jamais lu la documentation de rbs, ni participé à sa conception.
 - Sait faire compiler un projet Rust. Le test porte sur rbs, pas sur l'installation de
-  `rustup` — quelqu'un qui n'a jamais vu Rust produirait un journal illisible où les deux
+  `rustup` : quelqu'un qui n'a jamais vu Rust produirait un journal illisible où les deux
   se mélangent.
 - Peut faire tourner Docker, ou dispose déjà d'un PostgreSQL 18.
 - Accepte de tenir un journal pendant l'essai, ce qui rallonge la session.
@@ -74,7 +74,7 @@ désormais installé sous les deux noms, et un testeur bloqué là n'a plus qu'�
   parcours ; ce qui suit ne mesure plus rien.
 - Le testeur a ouvert `docs/superpowers/`, `TODO.md` ou l'historique Git.
 - Le parcours a été joué en présence de quelqu'un du projet, qui a pu guider sans le
-  vouloir — un regard par-dessus l'épaule au bon moment vaut une réponse.
+  vouloir : un regard par-dessus l'épaule au bon moment vaut une réponse.
 
 Une session interrompue par un blocage, en revanche, reste valide et instructive : c'est
 un résultat, pas un échec du protocole.
@@ -84,7 +84,7 @@ un résultat, pas un échec du protocole.
 Chaque ligne de la colonne « ce que je ne comprends pas » devient une tâche de
 documentation. Sans exception et sans arbitrage sur sa légitimité : le testeur ne
 comprenait pas, c'est le fait mesuré. Une question qui semble tenir à sa méconnaissance de
-Rust plutôt qu'à rbs se note quand même, avec ce constat — la fréquence dira si elle mérite
+Rust plutôt qu'à rbs se note quand même, avec ce constat : la fréquence dira si elle mérite
 une phrase dans le guide.
 
 ### Condition de cochage de V1
@@ -92,7 +92,7 @@ une phrase dans le guide.
 La case se coche si, **et seulement si** :
 
 1. Une session valide a été jouée par une personne répondant au profil.
-2. Le parcours a abouti — la collection répond avec l'article créé.
+2. Le parcours a abouti : la collection répond avec l'article créé.
 3. Toutes les tâches de documentation issues du dépouillement sont faites.
 
 Le point 3 est celui qu'on oublie : le critère dit « avant que la v0.1 ne soit déclarée
@@ -101,7 +101,7 @@ quatre tâches.
 
 ---
 
-## Partie 2 — Consigne au testeur (français)
+## Partie 2 · Consigne au testeur (français)
 
 *Copier à partir d'ici.*
 
@@ -116,7 +116,7 @@ l'exercice.
 
 ### La règle qui compte
 
-**Ne pose aucune question à personne** — ni à l'auteur du projet, ni à un collègue, ni à un
+**Ne pose aucune question à personne** : ni à l'auteur du projet, ni à un collègue, ni à un
 assistant IA. Quand une question te vient, écris-la dans ton journal et débrouille-toi
 avec ce que le projet te donne.
 
@@ -124,7 +124,7 @@ Ce n'est pas une épreuve de solitude. Une question à laquelle on te répond s'
 question écrite devient une correction de la documentation. C'est tout l'objet de la
 séance : ce sur quoi tu butes est le résultat, pas ta capacité à t'en sortir.
 
-Chercher sur le web est autorisé — un vrai utilisateur le fait. Note simplement ce que tu
+Chercher sur le web est autorisé : un vrai utilisateur le fait. Note simplement ce que tu
 es allé chercher, et pourquoi.
 
 ### Deux endroits à ne pas ouvrir
@@ -139,7 +139,7 @@ est à toi.
 
 **Quinze minutes sur une même étape, puis tu notes et tu avances.** Si la suite est
 possible sans avoir résolu le blocage, continue ; sinon, arrête-toi là et dis-le. Une
-séance qui s'arrête à la troisième commande est un résultat utile — souvent plus utile
+séance qui s'arrête à la troisième commande est un résultat utile : souvent plus utile
 qu'une séance qui aboutit.
 
 ### Ce dont tu as besoin
@@ -168,7 +168,7 @@ et **ce que tu n'as toujours pas compris en refermant**.
 
 ---
 
-## Partie 3 — Instructions for the tester (English)
+## Partie 3 · Instructions for the tester (English)
 
 *Copy from here.*
 
@@ -183,7 +183,7 @@ exercise.
 
 ### The rule that matters
 
-**Ask nobody anything** — not the project's author, not a colleague, not an AI assistant.
+**Ask nobody anything**, not the project's author, not a colleague, not an AI assistant.
 When a question comes to you, write it in your log and make do with what the project
 gives you.
 
@@ -191,7 +191,7 @@ This is not an endurance test. A question someone answers evaporates; a question
 down becomes a documentation fix. That is the whole point of the session: what you get
 stuck on is the result, not your ability to get unstuck.
 
-Searching the web is allowed — a real user does. Just note what you went looking for, and
+Searching the web is allowed : a real user does. Just note what you went looking for, and
 why.
 
 ### Two places not to open
@@ -205,7 +205,7 @@ narrate the recent fixes. Everything else in the repository and on the site is y
 
 **Fifteen minutes on one step, then note it and move on.** If the rest is possible without
 resolving the blocker, carry on; otherwise stop there and say so. A session that stops at
-the third command is a useful result — often more useful than one that succeeds.
+the third command is a useful result : often more useful than one that succeeds.
 
 ### What you need
 

@@ -1,4 +1,4 @@
-# Aplatissement des features — plan d'implémentation
+# Aplatissement des features · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -52,7 +52,7 @@ absolu.
 
 **Interfaces:**
 - Consumes: rien.
-- Produces: le squelette dont les tâches 2 et 3 dépendent — l'ancre `<rbs:features>` dans
+- Produces: le squelette dont les tâches 2 et 3 dépendent : l'ancre `<rbs:features>` dans
   `src/main.rs` recevant `mod <nom>;`, l'ancre `<rbs:routes>` recevant
   `.merge(crate::<nom>::routes())`, l'ancre `<rbs:openapi>` recevant
   `crate::<nom>::controller::<handler>,`.
@@ -100,7 +100,7 @@ voit ses deux fichiers de `health` remonter :
 ```
 
 Ajouter dans le module `tests` de `crates/rbs-cli/src/templates.rs` un test qui fixe la
-place de l'ancre — c'est elle qui change, et rien d'autre ne la vérifie :
+place de l'ancre : c'est elle qui change, et rien d'autre ne la vérifie :
 
 ```rust
     #[test]
@@ -125,7 +125,7 @@ place de l'ancre — c'est elle qui change, et rien d'autre ne la vérifie :
 - [ ] **Step 2 : Lancer les tests et les voir échouer**
 
 Run: `cargo test -p rbs-cli templates:: new::tests`
-Expected: FAIL — `ANCRES` pointe sur un fichier qui porte encore l'ancre ailleurs, et
+Expected: FAIL : `ANCRES` pointe sur un fichier qui porte encore l'ancre ailleurs, et
 `src/health/mod.rs` n'existe pas parmi les destinations rendues.
 
 - [ ] **Step 3 : Déplacer les templates de health**
@@ -137,7 +137,7 @@ git rm templates/project/src/features/mod.rs.jinja
 
 - [ ] **Step 4 : Déclarer les modules et l'ancre dans main.rs.jinja**
 
-`templates/project/src/main.rs.jinja` — remplacer les quatre premières lignes :
+`templates/project/src/main.rs.jinja` : remplacer les quatre premières lignes :
 
 ```rust
 mod health;
@@ -152,7 +152,7 @@ Le reste du fichier est inchangé.
 
 - [ ] **Step 5 : Monter health par son chemin dans router.rs.jinja**
 
-`templates/project/src/router.rs.jinja` — `use crate::features;` devient
+`templates/project/src/router.rs.jinja` : `use crate::features;` devient
 `use crate::health;`, et le montage perd son préfixe :
 
 ```rust
@@ -180,7 +180,7 @@ pub fn router(state: AppState) -> Router {
 
 - [ ] **Step 6 : Raccourcir le chemin du handler dans openapi.rs.jinja**
 
-`templates/project/src/openapi.rs.jinja` — dans `paths(...)` :
+`templates/project/src/openapi.rs.jinja` : dans `paths(...)` :
 
 ```rust
         crate::health::controller::sante,
@@ -196,7 +196,7 @@ Expected: PASS
 - [ ] **Step 8 : Vérifier qu'un projet neuf compile encore**
 
 Run: `cargo test -p rbs-cli --test integration_new -- --include-ignored`
-Expected: PASS — le projet créé par le binaire compile avec `src/` aplati.
+Expected: PASS : le projet créé par le binaire compile avec `src/` aplati.
 
 - [ ] **Step 9 : Commit**
 
@@ -230,14 +230,14 @@ ancres avec les chemins absolus.
   non-régression.
 
 **Interfaces:**
-- Consumes: le squelette de la tâche 1 — ancre `<rbs:features>` dans `src/main.rs`.
+- Consumes: le squelette de la tâche 1 : ancre `<rbs:features>` dans `src/main.rs`.
 - Produces: `Projet::poser_feature(&self, module: &str, fichiers: &[(&str, &str)])` écrivant
   dans `src/<module>/` et déclarant `mod <module>;` dans `src/main.rs` ;
   `Projet::monter_feature(&self, module: &str, handlers: &[&str])` inchangée de signature.
 
 - [ ] **Step 1 : Rediriger `poser_feature` vers `src/<module>/`**
 
-`crates/rbs-cli/src/generate/banc.rs` — dans `poser_feature`, le répertoire perd son
+`crates/rbs-cli/src/generate/banc.rs` : dans `poser_feature`, le répertoire perd son
 niveau intermédiaire :
 
 ```rust
@@ -291,12 +291,12 @@ Ligne 1 de chacun des cinq fichiers, `features/<nom>/` devient `<nom>/` :
 - [ ] **Step 4 : Lancer les tests de rendu**
 
 Run: `cargo test -p rbs-cli generate::`
-Expected: PASS — les tests de rendu ne dépendent pas de l'emplacement.
+Expected: PASS : les tests de rendu ne dépendent pas de l'emplacement.
 
 - [ ] **Step 5 : Lancer les tests qui compilent un projet réel**
 
 Run: `cargo test -p rbs-cli generate:: -- --include-ignored`
-Expected: PASS — c'est le seul test qui prouve que la structure aplatie compile avec une
+Expected: PASS : c'est le seul test qui prouve que la structure aplatie compile avec une
 feature complète, ses routes montées et son document OpenAPI. Nécessite Docker.
 
 - [ ] **Step 6 : Commit**
@@ -321,7 +321,7 @@ Vérifications :
 
 Sans `features/`, un nom de feature entre en concurrence avec les modules du squelette :
 `rbs g crud state` écraserait `src/state.rs`. Aucune validation ne portait jusqu'ici sur le
-nom d'une feature — seulement sur ses champs.
+nom d'une feature : seulement sur ses champs.
 
 **Files:**
 - Create: `crates/rbs-cli/src/generate/nom.rs`
@@ -399,7 +399,7 @@ mod tests {
 - [ ] **Step 2 : Lancer les tests et les voir échouer**
 
 Run: `cargo test -p rbs-cli generate::nom`
-Expected: FAIL à la compilation — `valider` n'existe pas.
+Expected: FAIL à la compilation : `valider` n'existe pas.
 
 - [ ] **Step 3 : Implémenter la validation**
 
@@ -535,7 +535,7 @@ pub(crate) mod repository;
 - [ ] **Step 4 : Lancer les tests et les voir passer**
 
 Run: `cargo test -p rbs-cli generate::nom`
-Expected: PASS — 5 tests.
+Expected: PASS : 5 tests.
 
 - [ ] **Step 5 : Vérifier que le reste du CLI est intact**
 

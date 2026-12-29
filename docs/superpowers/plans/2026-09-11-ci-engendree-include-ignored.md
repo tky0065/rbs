@@ -1,4 +1,4 @@
-# CI engendrée : exécuter les tests qui joignent la base — plan d'implémentation
+# CI engendrée : exécuter les tests qui joignent la base · plan d'implémentation
 
 **Goal:** La CI qu'installe `rbs add ci` monte une base et migre, puis lance
 `cargo test --workspace` : tout test d'un CRUD ou d'un fragment étant `#[ignore = "joint la

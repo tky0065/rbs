@@ -1,13 +1,13 @@
-# Affichage du plan — plan d'implémentation
+# Affichage du plan · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:test-driven-development.
 
-**Goal:** Montrer, avant toute écriture, ce que la commande fera au projet — un fichier par
+**Goal:** Montrer, avant toute écriture, ce que la commande fera au projet : un fichier par
 ligne, la racine dite une seule fois.
 
 **Architecture:** Un module `plan::rendu`, du même moule que `migrate::rendu` et
 `doctor::rendu` : il reçoit une valeur déjà calculée et n'en fait qu'une chaîne. Il lit
-`Plan::fichiers()` et non `Plan::actions()` — le TODO demande « fichier par fichier », et
+`Plan::fichiers()` et non `Plan::actions()` : le TODO demande « fichier par fichier », et
 c'est ce qui résout le corollaire relevé à la revue d'E1 : deux insertions de la même ligne
 sont deux actions `AFaire`, mais un seul fichier, dont le statut agrégé dit la vérité.
 
@@ -21,14 +21,14 @@ sont deux actions `AFaire`, mais un seul fichier, dont le statut agrégé dit la
 - **`--dry-run` n'est pas déclaré ici.** Un flag sans effet est le défaut que le lot E vient
   de corriger sur `--force` : il sera déclaré par E6, qui migre `generate` vers le plan et
   lui donne enfin quelque chose à ne pas faire. E5 reste donc `PARTIEL` jusque-là.
-- Le format est validé : puce, chemin aligné, libellé. **Jamais la couleur seule** — la
+- Le format est validé : puce, chemin aligné, libellé. **Jamais la couleur seule** : la
   sortie doit rester lisible dans un `less`, un fichier de log ou une CI.
 - `clippy -D warnings` et `fmt --check` bloquants ; un `///` d'une à trois lignes par item.
 
 ## File Structure
 
 - Create: `crates/rbs-cli/src/plan/rendu.rs`
-- Modify: `crates/rbs-cli/src/plan/mod.rs` — `mod rendu;` et la ré-exportation
+- Modify: `crates/rbs-cli/src/plan/mod.rs` : `mod rendu;` et la ré-exportation
 
 ## Le format retenu
 
@@ -50,8 +50,8 @@ La puce et le libellé se déduisent du couple (`Fichier::avant`, `Fichier::stat
 |---|---|---|---|
 | `None` | `AFaire` | `+` | `créé` |
 | `Some` | `AFaire` | `~` | `modifié` |
-| — | `DejaFait` | `·` | `inchangé` |
-| — | `Conflit` | `!` | `conflit — relancer avec --force` |
+| - | `DejaFait` | `·` | `inchangé` |
+| - | `Conflit` | `!` | `conflit — relancer avec --force` |
 
 ---
 

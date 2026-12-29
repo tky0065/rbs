@@ -1,4 +1,4 @@
-# `rbs add observability` — traces OTLP et `/metrics`
+# `rbs add observability` · traces OTLP et `/metrics`
 
 **Tâche** : `IMPROVE.md` #56. **Date** : 2026-09-01. **Statut** : validé, prêt à planifier.
 
@@ -6,8 +6,8 @@
 
 Une API engendrée par rbs est muette en production au-delà de ses logs. `trace.rs` pose
 bien un span par requête, mais il ne sort jamais du processus : rien ne l'exporte, et
-aucune métrique n'est publiée. Le premier réflexe d'exploitation — « quelle route est
-lente, depuis quand, et sur quel appel en aval » — n'a aucune réponse.
+aucune métrique n'est publiée. Le premier réflexe d'exploitation (« quelle route est
+lente, depuis quand, et sur quel appel en aval ») n'a aucune réponse.
 
 ## Le point dur, et sa résolution
 
@@ -15,7 +15,7 @@ lente, depuis quand, et sur quel appel en aval » — n'a aucune réponse.
 première ligne de `main`. L'ancre `startup` s'exécute après. Or `set_global_default` ne
 s'appelle qu'une fois : un fragment installé ne peut pas y greffer la couche
 `tracing-opentelemetry` depuis `startup`, et le CLI ne réécrit jamais une ligne existante
-de `main.rs` — il n'insère que dans des ancres.
+de `main.rs` : il n'insère que dans des ancres.
 
 **La greffe se fait donc dans le noyau, derrière une feature cargo.** `rbs-core` gagne une
 feature `observability`, désactivée par défaut, que le fragment ajoute au manifeste du
@@ -24,7 +24,7 @@ compose sa couche d'export en même temps que son formateur.
 
 C'est cohérent avec la frontière du projet plutôt qu'une entorse : le critère du noyau est
 « ce qui n'a aucune raison de varier d'un projet à l'autre ». Un exportateur OTLP ne varie
-pas — il lit un endpoint et pousse des spans — et le span qu'il exporte est déjà celui que
+pas (il lit un endpoint et pousse des spans) et le span qu'il exporte est déjà celui que
 `rbs-core::trace` construit. À l'inverse, les métriques métier varient à chaque projet :
 elles restent dans le code engendré.
 
@@ -32,7 +32,7 @@ elles restent dans le code engendré.
 
 | Réglage | Source | Raison |
 |---|---|---|
-| Endpoint OTLP | `OTEL_EXPORTER_OTLP_ENDPOINT` | `logs::init()` s'exécute **avant** `Config::load()` : il n'a pas de configuration à lire. Et ce nom est celui que tout collecteur et tout opérateur connaissent déjà — l'inventer autrement obligerait à traduire. |
+| Endpoint OTLP | `OTEL_EXPORTER_OTLP_ENDPOINT` | `logs::init()` s'exécute **avant** `Config::load()` : il n'a pas de configuration à lire. Et ce nom est celui que tout collecteur et tout opérateur connaissent déjà : l'inventer autrement obligerait à traduire. |
 | Nom du service | `OTEL_SERVICE_NAME` | Idem. À défaut, le nom du paquet. |
 | Port de `/metrics` | `config/default.toml`, section `[observability]` | Le serveur de métriques démarre à l'ancre `startup`, la configuration en main. C'est une décision du projet, pas de son environnement. |
 
@@ -78,11 +78,11 @@ Ancres employées :
 |---|---|
 | `features` | `pub mod observability;` |
 | `layers` | le middleware de comptage |
-| `startup` | `observability::serve(&config);` — le second listener, dans un `tokio::spawn` |
+| `startup` | `observability::serve(&config);` : le second listener, dans un `tokio::spawn` |
 
 Le middleware va à l'ancre `layers`, donc **à l'intérieur** de `trace` et `request_id` :
-il voit l'identifiant de la requête, et les réponses courtes des couches posées avant lui
-— un 429 de `rate-limit`, un préflight refusé par `cors` — entrent dans ses compteurs. Une
+il voit l'identifiant de la requête, et les réponses courtes des couches posées avant lui :
+un 429 de `rate-limit`, un préflight refusé par `cors` : entrent dans ses compteurs. Une
 couche posée plus bas les manquerait.
 
 ### Les métriques
@@ -90,24 +90,24 @@ couche posée plus bas les manquerait.
 Trois séries, celles qui répondent aux questions d'exploitation sans en poser de
 nouvelles :
 
-- `http_requests_total{method, path, status}` — un compteur.
-- `http_request_duration_seconds{method, path}` — un histogramme.
-- `http_requests_in_flight` — une jauge.
+- `http_requests_total{method, path, status}` : un compteur.
+- `http_request_duration_seconds{method, path}` : un histogramme.
+- `http_requests_in_flight` : une jauge.
 
 **`path` est le gabarit de route, jamais l'URL demandée** : il vient de `MatchedPath`
 d'axum. `/articles/{id}` engendre une série ; `/articles/0192f3…` en engendrerait une par
 article, et ferait tomber le collecteur au bout de quelques heures. Une requête qui ne
 correspond à aucune route est comptée sous un `path` constant, faute de gabarit.
 
-Le choix de la crate de registre — `metrics` + `metrics-exporter-prometheus`, ou
-`prometheus-client` — se tranche à l'implémentation sur ce que `cargo add --dry-run`
+Le choix de la crate de registre (`metrics` + `metrics-exporter-prometheus`, ou
+`prometheus-client`) se tranche à l'implémentation sur ce que `cargo add --dry-run`
 montre de leur maintenance, et se justifie en une ligne dans le commit.
 
 ### Le second listener
 
 `/metrics` n'est **jamais** monté sur le routeur public. Un serveur à part, sur
 `observability.metrics_port` (défaut 9090), lancé à l'ancre `startup`. Les métriques
-publient la topologie interne du service — routes, volumétrie, versions ; les exposer sur
+publient la topologie interne du service : routes, volumétrie, versions ; les exposer sur
 le port de l'API demanderait à chaque déploiement une règle de reverse-proxy pour les
 cacher, et un déploiement qui l'oublie fuit sans le savoir.
 
@@ -119,16 +119,16 @@ configuration refusée.
 
 Un contrôle de plus dans `FEATURE_CHECKS`, sous le nom `observability` : la section
 `[observability]` est présente dans `config/default.toml`, et son port diffère de celui du
-serveur. L'endpoint OTLP n'est **pas** contrôlé — son absence est un mode de
+serveur. L'endpoint OTLP n'est **pas** contrôlé : son absence est un mode de
 fonctionnement légitime, pas une faute.
 
 ## Tests
 
-- **Noyau** : sans la feature, `logs::init()` se comporte exactement comme aujourd'hui —
+- **Noyau** : sans la feature, `logs::init()` se comporte exactement comme aujourd'hui :
   les tests existants de `logs` sont la non-régression. Avec la feature et sans variable
   d'environnement, `init()` réussit et n'installe aucun exportateur ; `shutdown()` sans
   `init()` ne panique pas.
-- **Fragment, rendu** : le manifeste énumère ses fichiers — contrairement à `ci`, dont
+- **Fragment, rendu** : le manifeste énumère ses fichiers : contrairement à `ci`, dont
   `IMPROVE.md` #69 reproche le silence ; les trois ancres reçoivent leur contenu ; la
   section de config est déposée.
 - **Métriques, unitaires** : une requête sur une route à paramètre compte sous le gabarit
@@ -138,7 +138,7 @@ fonctionnement légitime, pas une faute.
   s'accordent.
 - **Documentation bilingue** : une page `docs/docs/features/observability.md` et sa
   jumelle française, dans le même commit ; la liste des features de `rbs add` est à
-  reprendre partout où les neuf sont énumérées — `cli.rs`, le site, les `README`.
+  reprendre partout où les neuf sont énumérées : `cli.rs`, le site, les `README`.
 
 ## Hors périmètre
 

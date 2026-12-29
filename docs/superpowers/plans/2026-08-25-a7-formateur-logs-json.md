@@ -1,10 +1,10 @@
-# Formateur de logs `json` et bascule — plan d'implémentation
+# Formateur de logs `json` et bascule · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** émettre un objet JSON par ligne en production, et choisir le formateur par `RBS_LOG_FORMAT` sans perdre le filtrage `RUST_LOG`.
 
-**Architecture:** `JsonFormat` est le symétrique de `PrettyFormat` — un `FormatEvent` qui sert aussi de `FormatFields`. La feature `json` de `tracing-subscriber` n'est pas utilisable : elle impose les clés `timestamp` et `fields.message`, là où la spec demande `ts`, `level`, `msg` à plat. La bascule vit dans `logs::init()`, qui lit `RBS_LOG_FORMAT` et pose un `EnvFilter`. Une valeur inconnue fait échouer le démarrage, comme une configuration invalide en A5.
+**Architecture:** `JsonFormat` est le symétrique de `PrettyFormat` : un `FormatEvent` qui sert aussi de `FormatFields`. La feature `json` de `tracing-subscriber` n'est pas utilisable : elle impose les clés `timestamp` et `fields.message`, là où la spec demande `ts`, `level`, `msg` à plat. La bascule vit dans `logs::init()`, qui lit `RBS_LOG_FORMAT` et pose un `EnvFilter`. Une valeur inconnue fait échouer le démarrage, comme une configuration invalide en A5.
 
 **Tech Stack:** `tracing-subscriber` (features `env-filter`, `json` non utilisée), `serde_json`, `ChronoUtc`.
 
@@ -116,13 +116,13 @@ Points structurants de `json.rs` :
 
 - `pub struct JsonFormat { horodatage: ChronoUtc }`, `ChronoUtc::new("%Y-%m-%dT%H:%M:%S%.3fZ".to_owned())`, plus `new()` et `Default`.
 - Un visiteur `ChampsJson { message: String, champs: Map<String, Value> }` implémentant `record_bool`, `record_i64`, `record_u64`, `record_f64`, `record_str` et `record_debug` : les types JSON sont préservés, `message` est routé à part.
-- `format_event` construit une `Map` — `ts`, `level`, `target`, `msg`, puis les champs de l'événement — et y fusionne ceux des spans parents avant d'écrire l'objet suivi d'un saut de ligne.
+- `format_event` construit une `Map` (`ts`, `level`, `target`, `msg`, puis les champs de l'événement) et y fusionne ceux des spans parents avant d'écrire l'objet suivi d'un saut de ligne.
 - `impl FormatFields for JsonFormat` sérialise les champs d'un span en objet JSON complet ; `format_event` le relit avec `serde_json::from_str` pour le fusionner. Le registry ne conserve les champs d'un span que sous forme de texte déjà formaté : c'est le seul point d'accès sans écrire une `Layer` maison. Commenter ce pourquoi.
 - L'ordre des clés est celui de `serde_json::Map` (alphabétique) : déterministe, et sans conséquence pour un agrégateur de logs.
 
 - [ ] **Step 5 : implémenter la bascule dans `mod.rs`**
 
-- `pub enum LogError` (thiserror) : `FormatInconnu(String)` — message nommant `RBS_LOG_FORMAT`, la valeur fautive et les deux valeurs admises — et `DejaInitialise(#[from] tracing::subscriber::SetGlobalDefaultError)`. Documenter qu'elle est distincte d'`Error` pour la même raison que `ConfigError`.
+- `pub enum LogError` (thiserror) : `FormatInconnu(String)` (message nommant `RBS_LOG_FORMAT`, la valeur fautive et les deux valeurs admises) et `DejaInitialise(#[from] tracing::subscriber::SetGlobalDefaultError)`. Documenter qu'elle est distincte d'`Error` pour la même raison que `ConfigError`.
 - `pub enum LogFormat { #[default] Pretty, Json }` avec `FromStr` insensible à la casse et tolérant aux espaces.
 - `pub fn init() -> Result<(), LogError>` : lit `RBS_LOG_FORMAT` (absente → défaut, valeur non-unicode → `FormatInconnu` via `to_string_lossy`), construit `EnvFilter::try_from_default_env()` avec repli sur `info`, puis pose le subscriber correspondant par `tracing::subscriber::set_global_default`.
 

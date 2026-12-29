@@ -15,7 +15,7 @@ un binaire worker séparé.
 strictement. `config.rs.jinja` n'expose aucune concurrence, et `queue::retry_or_fail` repose
 un job raté à `retry_delay_secs` constants. Une livraison webhook attend jusqu'à dix
 secondes (`webhooks/config.rs.jinja`) : un `emit` vers cent abonnés dont un tiers ne
-répond pas bloque la file plusieurs minutes, mails et échéances du calendrier derrière —
+répond pas bloque la file plusieurs minutes, mails et échéances du calendrier derrière,
 et le receveur en panne est réessayé toutes les trente secondes, cinq fois, sans jamais
 lui laisser plus de répit.
 
@@ -70,18 +70,18 @@ while let Some(fini) = en_cours.join_next().await { dire_si_panique(fini); }
 ```
 
 Un `JoinSet` et non un `Semaphore` : le worker doit *attendre* ses jobs à l'arrêt, et le
-`JoinSet` est ce qui les tient. `execute` garde sa signature — les tests livrés jouent le
-réessai tour par tour avec elle — et s'exécute dans une tâche à elle ; `Registry` passe
+`JoinSet` est ce qui les tient. `execute` garde sa signature (les tests livrés jouent le
+réessai tour par tour avec elle) et s'exécute dans une tâche à elle ; `Registry` passe
 sous `Arc` parce que ses fermetures ne sont pas clonables.
 
 Le `select!` n'a que trois cas et chacun a sa garde : la file pleine attend la fin d'un job ;
 la file vide attend le tour suivant ou la fin d'un job ; l'arrêt sort dans tous les cas.
-La réservation ne se fait jamais avec l'ensemble plein — c'est ce qui borne la
+La réservation ne se fait jamais avec l'ensemble plein : c'est ce qui borne la
 concurrence, et c'est pourquoi la borne est lue à l'entrée de la boucle de remplissage,
 pas au `spawn`.
 
 Une tâche qui panique est un `JoinError` : le worker le dit (`error!`, avec l'identifiant du
-job s'il est connu) et continue. La ligne reste `running` jusqu'au bail, qui la reprend —
+job s'il est connu) et continue. La ligne reste `running` jusqu'au bail, qui la reprend :
 c'est le cas pour lequel le bail existe. Avant, la panique tuait le worker.
 
 ### Le délai de reprise
@@ -100,7 +100,7 @@ multiplication sature (`checked_pow` puis `saturating_mul`) avant d'être borné
 place du délai constant.
 
 `Config` gagne `retry_max_delay_secs: u64`, défaut **3600**. Aux défauts (`30`, cinq
-tentatives) le plafond n'est jamais atteint — 30, 60, 120, 240 secondes ; il compte pour
+tentatives) le plafond n'est jamais atteint : 30, 60, 120, 240 secondes ; il compte pour
 qui monte `max_attempts` à vingt pour réessayer un receveur pendant une journée, et sans
 lui ce réglage attendrait bientôt des semaines. Une heure est le plafond que les
 services de webhooks pratiquent.
@@ -135,7 +135,7 @@ Sans base, dans `tests.rs.jinja` :
   panique ;
 - `a_zero_retry_delay_stays_zero` : `(0 s, 7) → 0`.
 
-Avec la base : `jobs_run_side_by_side_up_to_the_configured_concurrency` — un job `Meet`
+Avec la base : `jobs_run_side_by_side_up_to_the_configured_concurrency` : un job `Meet`
 attend une `Barrier` de deux, deux `Meet` sont enfilés, la boucle tourne avec
 `concurrency = 2` ; les deux passent `done` en moins de dix secondes. Un worker
 strictement séquentiel bloque le premier sur la barrière et le test échoue sur le
@@ -144,6 +144,5 @@ délai : c'est le rouge. Puis `shutdown.wait(10 s) == 0`.
 Docker : `integration_jobs` au complet (les tests livrés sont exigés par nom, dont le
 nouveau), et `integration_examples` pour la non-dérive de `newsletter-queue`.
 
-Ce que ces tests ne prouvent pas : un gain de débit chiffré. Le critère est structurel —
-deux jobs qui doivent se rencontrer se rencontrent — et non une mesure de temps, que la
+Ce que ces tests ne prouvent pas : un gain de débit chiffré. Le critère est structurel (deux jobs qui doivent se rencontrer se rencontrent) et non une mesure de temps, que la
 machine de CI rendrait instable.

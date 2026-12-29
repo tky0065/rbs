@@ -5,7 +5,7 @@ title: rbs generate
 
 # `rbs generate`
 
-Adds a feature to an existing project: the seven files of the feature, plus — for `crud` —
+Adds a feature to an existing project: the seven files of the feature, plus (for `crud`)
 a test file, a SeaORM entity and its migration, written from `--fields` with no database
 running. It is the reverse of `sea-orm-cli generate entity`, which needs a schema first.
 
@@ -74,16 +74,16 @@ Options :
 | Flag | Effect |
 |---|---|
 | `--fields <CHAMPS>` | The entity's columns, in the grammar below. Omitted, the feature is generated with no column of its own. |
-| `--singular <NOM>` | The singular form of the name, when the built-in heuristic gets it wrong. It names the entity, the DTOs and the local variables — `CreateNewsItem` and `let news_item` for `rbs generate crud news --singular news_item` — while the module, the table and the routes keep the plural. The heuristic already leaves `news`, `series` and `species` untouched; for any other invariable or irregular plural, this flag is the fix. Must be snake_case, and neither a Rust keyword nor a skeleton module, checked before anything is written. |
+| `--singular <NOM>` | The singular form of the name, when the built-in heuristic gets it wrong. It names the entity, the DTOs and the local variables (`CreateNewsItem` and `let news_item` for `rbs generate crud news --singular news_item`) while the module, the table and the routes keep the plural. The heuristic already leaves `news`, `series` and `species` untouched; for any other invariable or irregular plural, this flag is the fix. Must be snake_case, and neither a Rust keyword nor a skeleton module, checked before anything is written. |
 | `--force` | Writes even though the Git working tree is dirty, and overwrites files reported as conflicting. |
 | `--dry-run` | Prints the plan and stops. Nothing is written. |
-| `--json` | Prints the plan — or the error — as one JSON document on standard output instead of the coloured text: every action with its effect, the full content of created files, and `applique` to say whether anything was written. Independent of `--dry-run`, and accepted by `generate feature` too. [The agents guide](../guides/agents.md#reading-a-plan-as-json) has the document and the error codes. |
+| `--json` | Prints the plan (or the error) as one JSON document on standard output instead of the coloured text: every action with its effect, the full content of created files, and `applique` to say whether anything was written. Independent of `--dry-run`, and accepted by `generate feature` too. [The agents guide](../guides/agents.md#reading-a-plan-as-json) has the document and the error codes. |
 | `--has-many <ENTITE>` | Repairs the far side of a relation: writes into the model of an already generated feature the `has_many` variant pointing at the named child, and nothing else. Repeatable. [The relations guide](../guides/relations.md) covers when it is needed. |
-| `--role <ROLE>` | Raises the threshold on the writes — `create`, `update`, `delete`, and the `PUT` of the content route when `--with-upload` comes along — to that role instead of the default `Role::User`. It opens nothing and closes nothing: on a project carrying `auth`, *every* generated route already takes an `Identity` and calls `require_role`, and the reads (`list`, `find`, `filter`, and the content route's `GET` and `HEAD`) simply keep the default threshold. Requires the [`auth`](../guides/auth.md) feature, and a role its `Role` enum declares — both are checked before anything is written. [The authentication guide](../guides/auth.md#closed-by-default-at-generation-time) explains what to remove to reopen a route. |
-| `--soft-delete` | Makes `DELETE` logical instead of removing the row. The HTTP contract does not change, and a `unique` field's constraint narrows to live rows — on MySQL it stays global, so a deleted value stays reserved there. [The migrations guide](../guides/migrations.md#soft-delete) has the rest. |
-| `--with-upload` | Mounts three routes on `/<resource>/{id}/content` — `PUT`, `GET`, `HEAD` — against the `storage` fragment's trait. Requires the [`storage`](../guides/storage.md) feature, and the fragment under `src/modules/storage/` where `rbs add` has laid it out since 1.3.0 — both are checked before anything is written, and a project that still carries `src/storage/` is refused until the directory is moved and its `use` statements fixed. With `--role`, the `PUT` joins the writes whose threshold the flag raises; with `--soft-delete`, the content outlives the row that `DELETE` only stamps. It also writes their tests into `tests/content.rs` — the round trip, the 404s, the 413, and the 401 under `auth`. [The storage guide](../guides/storage.md#generated-content-routes) has both. |
-| `--cursor` | Pages `GET /<resource>` by cursor instead of by page number: the route takes `after` and `per_page`, and returns `data` with `meta.next` — the `id` to pass as the next `after`, `null` once the walk is over — and no `total`. `POST /<resource>/filter` keeps its pages, whatever its sort: a cursor on `id` is wrong as soon as the order follows another column. Combines with `--role`, with `--soft-delete` — deleted rows stay out of the walk — and with `--with-upload`. For an entity its tests can create — one without a required reference — the generated tests walk every page until `next` goes out, and check that no row comes back twice. [The filtering guide](../guides/filtering.md#cursor-pagination-for-lists-that-outgrow-an-offset) has the rest. |
-| `--no-admin` | Drops the admin screens this command otherwise emits. On a project carrying `frontend-admin`, `generate crud` also writes `frontend/src/admin/vues/<Entity>.vue` — the table's filtered list, form and detail — and mounts it in the rail and the routing table through the space's two anchors. No flag asks for that, the same way none asks for the closed routes `auth` earns; this one is the way out, for a table nobody should administer from the interface. Without the fragment the command behaves exactly as it did before, and the flag changes nothing. The screen calls the typed client: on a project that already carries one, the command rewrites it from the contract right after the generation — one incremental rebuild, the price of the client having a single source — and on a project without one it prints the `rbs generate client` line to run next rather than inventing a directory.
+| `--role <ROLE>` | Raises the threshold on the writes (`create`, `update`, `delete`, and the `PUT` of the content route when `--with-upload` comes along) to that role instead of the default `Role::User`. It opens nothing and closes nothing: on a project carrying `auth`, *every* generated route already takes an `Identity` and calls `require_role`, and the reads (`list`, `find`, `filter`, and the content route's `GET` and `HEAD`) simply keep the default threshold. Requires the [`auth`](../guides/auth.md) feature, and a role its `Role` enum declares: both are checked before anything is written. [The authentication guide](../guides/auth.md#closed-by-default-at-generation-time) explains what to remove to reopen a route. |
+| `--soft-delete` | Makes `DELETE` logical instead of removing the row. The HTTP contract does not change, and a `unique` field's constraint narrows to live rows: on MySQL it stays global, so a deleted value stays reserved there. [The migrations guide](../guides/migrations.md#soft-delete) has the rest. |
+| `--with-upload` | Mounts three routes on `/<resource>/{id}/content` (`PUT`, `GET`, `HEAD`) against the `storage` fragment's trait. Requires the [`storage`](../guides/storage.md) feature, and the fragment under `src/modules/storage/` where `rbs add` has laid it out since 1.3.0: both are checked before anything is written, and a project that still carries `src/storage/` is refused until the directory is moved and its `use` statements fixed. With `--role`, the `PUT` joins the writes whose threshold the flag raises; with `--soft-delete`, the content outlives the row that `DELETE` only stamps. It also writes their tests into `tests/content.rs`: the round trip, the 404s, the 413, and the 401 under `auth`. [The storage guide](../guides/storage.md#generated-content-routes) has both. |
+| `--cursor` | Pages `GET /<resource>` by cursor instead of by page number: the route takes `after` and `per_page`, and returns `data` with `meta.next` (the `id` to pass as the next `after`, `null` once the walk is over) and no `total`. `POST /<resource>/filter` keeps its pages, whatever its sort: a cursor on `id` is wrong as soon as the order follows another column. Combines with `--role`, with `--soft-delete` (deleted rows stay out of the walk) and with `--with-upload`. For an entity its tests can create (one without a required reference) the generated tests walk every page until `next` goes out, and check that no row comes back twice. [The filtering guide](../guides/filtering.md#cursor-pagination-for-lists-that-outgrow-an-offset) has the rest. |
+| `--no-admin` | Drops the admin screens this command otherwise emits. On a project carrying `frontend-admin`, `generate crud` also writes `frontend/src/admin/vues/<Entity>.vue` (the table's filtered list, form and detail) and mounts it in the rail and the routing table through the space's two anchors. No flag asks for that, the same way none asks for the closed routes `auth` earns; this one is the way out, for a table nobody should administer from the interface. Without the fragment the command behaves exactly as it did before, and the flag changes nothing. The screen calls the typed client: on a project that already carries one, the command rewrites it from the contract right after the generation (one incremental rebuild, the price of the client having a single source) and on a project without one it prints the `rbs generate client` line to run next rather than inventing a directory.
 
 ## `rbs generate feature`
 
@@ -134,16 +134,16 @@ Options :
 
 Neither `--fields` nor an entity: a job is not a CRUD feature, and the manifest never
 records its name. `<NAME>` is both the module under `src/modules/jobs/` and the `KIND` the
-registry looks it up by, which is why it has to be a valid Rust identifier — refused
+registry looks it up by, which is why it has to be a valid Rust identifier (refused
 otherwise, along with a Rust keyword and a name that collides with one of the six files the
 `jobs` fragment itself owns (`config`, `demo`, `model`, `queue`, `worker`, `tests`), or with
-`jobs` — `pub mod jobs;` inside `src/modules/jobs/mod.rs` would name the module after its
+`jobs`) `pub mod jobs;` inside `src/modules/jobs/mod.rs` would name the module after its
 own directory, which `clippy::module_inception` refuses. So is the name of a crate that file
-or the job template reaches for — `std`, `core`, `alloc`, `serde`, `serde_json`, `anyhow`,
+or the job template reaches for: `std`, `core`, `alloc`, `serde`, `serde_json`, `anyhow`,
 `async_trait`, `tracing`: declared there, the module would hide the crate from every
 `serde::…` path of the file.
 
-The command requires the `jobs` feature, and `--every` requires `scheduler` on top of it —
+The command requires the `jobs` feature, and `--every` requires `scheduler` on top of it:
 each refusal names the command that installs what is missing. A project that received
 either before 1.3.0 still carries it under `src/jobs/` or `src/scheduler/`, which
 `rbs upgrade` does not move: the command refuses it as well, naming the move to make by
@@ -164,8 +164,8 @@ plan pour …/demo
 
 Two anchors here, both deposited by the `jobs` fragment and not by the skeleton:
 `// <rbs:job_modules>` declares the module, `// <rbs:jobs>` registers it with the worker.
-On a project that also carries `scheduler`, `--every` adds a third file and a third anchor
-— `// <rbs:schedules>` pushes the job's due date onto the calendar:
+On a project that also carries `scheduler`, `--every` adds a third file and a third anchor:
+`// <rbs:schedules>` pushes the job's due date onto the calendar:
 
 {/* rbs:libre raison="la valeur de --every porte des espaces, que l'attribut cmd du rejeu ne sait pas citer" */}
 ```text
@@ -185,7 +185,7 @@ Rerunning either command changes nothing: a job file that already exists is neve
 rewritten, `--force` included, and the plan reports it unchanged.
 
 On a project generated before 1.5.0, `src/modules/jobs/mod.rs` has no
-`// <rbs:job_modules>`. The job's file is still written, but its declaration is not — nor
+`// <rbs:job_modules>`. The job's file is still written, but its declaration is not: nor
 are the registration and the due date, which name the module and would stop the project
 from compiling without it: the plan prints the three blocks instead. `rbs doctor --fix`
 puts that anchor back, after which rerunning the command writes the rest. A calendar still
@@ -217,12 +217,12 @@ Options :
 ```
 
 The other four subcommands write a feature; this one changes a table that already exists.
-It writes a single file — `migration/src/m<timestamp>_<name>.rs` — declared between
+It writes a single file (`migration/src/m<timestamp>_<name>.rs`) declared between
 `// <rbs:migration_modules>` and registered in `// <rbs:migrations>`, like every migration
 rbs generates. `up` stacks one `alter_table().add_column()` per field, one statement per
 column because SQLite accepts a single alteration per `ALTER TABLE`; `down` undoes them in
 reverse, dropping an index before the column it names, which SQLite also insists on. The
-file declares its own minimal `Iden` — the table, and the columns it adds, and nothing
+file declares its own minimal `Iden`: the table, and the columns it adds, and nothing
 else: the others belong to the migration that created them.
 
 ```bash
@@ -236,12 +236,11 @@ and the same refusals. What differs is what an *added* column may be:
 | Refused | Why |
 |---|---|
 | a column that is not `optional` | The table already holds rows, and they have no value for the new column. SQLite demands a default for a `NOT NULL` column added after the fact; the other two refuse the addition outright. The refusal names the field and the `:optional` that lifts it. A default is not offered: it would apply to the old rows and the new ones alike, and that choice belongs to the schema, not to the CLI. |
-| `unique` | SQLite cannot add a column under a uniqueness constraint. The refusal holds on all three engines, PostgreSQL included — a generated migration is meant to run anywhere, and one rule is one rule — and points at `rbs migrate new` for the unique index written by hand. |
+| `unique` | SQLite cannot add a column under a uniqueness constraint. The refusal holds on all three engines, PostgreSQL included (a generated migration is meant to run anywhere, and one rule is one rule) and points at `rbs migrate new` for the unique index written by hand. |
 | `references` | SQLite cannot add a foreign key to a table that already exists. Add the column as `uuid:optional`, then write the constraint by hand. |
 | `decimal` under SQLite | The refusal `rbs generate crud` prints, word for word: sqlx-sqlite declines to bind an exact decimal, whichever path the column arrives by. |
 
-A table no module declares is refused too, and the message names what was searched —
-`src/*/model.rs` — and the tables the project does declare. The lookup is that inventory
+A table no module declares is refused too, and the message names what was searched (`src/*/model.rs`) and the tables the project does declare. The lookup is that inventory
 rather than a directory: the `users` table of an authenticated project lives under
 `src/auth/model.rs`, not in a `src/users/`.
 
@@ -251,8 +250,8 @@ A `decimal` column still patches the manifest, through the same plan actions as
 ### What it prints rather than writes
 
 The migration teaches the database about the column; the entity and its DTOs still have to
-learn about it. `model.rs` and `dto.rs` carry no anchor, and the CLI never rewrites an AST
-— so the command prints the lines to paste, and writes none of them:
+learn about it. `model.rs` and `dto.rs` carry no anchor, and the CLI never rewrites an AST:
+so the command prints the lines to paste, and writes none of them:
 
 {/* rbs:transcript cmd="rbs generate migration ajoute_statut --add-column articles --fields statut:enum(draft,published):optional,prix:decimal:optional --dry-run" setup="rbs new demo --yes --database-url postgres://rbs:secret@localhost:5432/demo && git add -A && git -c user.email=rbs@example.com -c user.name=rbs commit -q -m init && rbs generate crud articles --fields titre:string && git add -A && git -c user.email=rbs@example.com -c user.name=rbs commit -q -m crud" dans="demo" extrait="oui" */}
 ```text
@@ -310,7 +309,7 @@ plan pour …/demo
   rien n'a été écrit (--dry-run)
 ```
 
-Every added column being optional, the three DTOs take the same `Option<T>` line — a
+Every added column being optional, the three DTOs take the same `Option<T>` line: a
 required column would have told them apart. For an `enum(a,b,c)` field the model block also
 carries the `DeriveActiveEnum` type to paste, exactly as `generate crud` renders it: the
 migration's `CHECK` and the model's variants describe one and the same column, and a model
@@ -318,8 +317,8 @@ that disagreed would either refuse a value the database holds or offer one it re
 
 The blocks are computed against that module's own files rather than printed blindly, so
 that following them to the letter compiles. Only the `use` lines it actually lacks appear:
-the `serde` and `utoipa` imports a `DeriveActiveEnum` needs — the generated model carries
-them only when it already had an enum — and the `sea_orm::prelude` name a `date` or
+the `serde` and `utoipa` imports a `DeriveActiveEnum` needs (the generated model carries
+them only when it already had an enum) and the `sea_orm::prelude` name a `date` or
 `decimal` column needs in the DTOs. The model import is given as an **edit** rather than an
 addition, because that line already exists and the enum type joins it: adding it whole
 would declare it twice. A module that already carries an enum is offered neither import.
@@ -361,17 +360,17 @@ There is no twelfth, and no `email` type: a string format is not a column type.
 | `enum(a,b,c)` | an enum named after the entity and the field | `string_len(n)` under a `CHECK` |
 
 `string` and `text` share a Rust type, so `text` is the only one that also carries an
-explicit column type on the entity — without it SeaORM would infer `varchar`.
+explicit column type on the entity: without it SeaORM would infer `varchar`.
 
 `float` and `decimal` both carry a fractional number, and only the second one carries it
-exactly: `rust_decimal::Decimal`, a `DECIMAL(19, 4)` column — written out, because MySQL
-would otherwise narrow a bare `DECIMAL` to `DECIMAL(10, 0)` — and a JSON string
+exactly: `rust_decimal::Decimal`, a `DECIMAL(19, 4)` column (written out, because MySQL
+would otherwise narrow a bare `DECIMAL` to `DECIMAL(10, 0)`) and a JSON string
 (`"12.5000"`), so that a JavaScript client loses no cent to a float. Declaring one adds
 `rust_decimal` to the project's manifest and sea-orm's `with-rust_decimal` feature; the
 string form is pinned there by `serde-str` rather than left to the crate's default, and a
-JSON number is refused rather than quietly rounded — which is the whole point of the type.
+JSON number is refused rather than quietly rounded, which is the whole point of the type.
 **SQLite refuses it**, before anything is written: sqlx-sqlite deliberately declines to
-bind an exact decimal — its `NUMERIC` affinity keeps only fifteen significant digits — and
+bind an exact decimal (its `NUMERIC` affinity keeps only fifteen significant digits) and
 sea-query binds a `Decimal` for PostgreSQL and MySQL only. The refusal names the field and
 offers the two fallbacks: `float`, or an integer of cents. A project that has already
 pinned `rust_decimal` itself, at another version, gets the whole generation refused before
@@ -380,13 +379,13 @@ both. Align the pin on the version asked for, or drop it and let the generation 
 it.
 
 `enum(a,b,c)` is the only type carrying its own values. They are snake_case, distinct, and
-at least one. The model declares an enum named after the entity and the field in PascalCase
-— `status` on `articles` gives `ArticleStatus` — one variant per value, and the migration
+at least one. The model declares an enum named after the entity and the field in PascalCase:
+`status` on `articles` gives `ArticleStatus`: one variant per value, and the migration
 bounds the column to the longest value under a `CHECK (status IN ('draft', 'published'))`
 that holds on PostgreSQL, MySQL and SQLite alike. The entity is part of the name because
 utoipa derives the OpenAPI component name from the Rust type name: two features each
 declaring `status:enum(…)` would otherwise write both enums to the document under a single
-name, and the document — like the typed client reading it — would keep only one. An
+name, and the document (like the typed client reading it) would keep only one. An
 `optional` column stays nullable: a `NULL` passes a `CHECK`. A field named `response` or
 `filter` is refused before anything is written: its type would then be named like the DTO
 or the filter that the CRUD already declares, in the very file that imports it from the
@@ -401,8 +400,8 @@ instead of giving it a type of its own.
 author:references:users
 ```
 
-The name declared is the *relation*'s, `author`; the column is derived from it, `author_id`
-— which is what lets the SeaORM variant, the foreign key and the DTO field agree on a name
+The name declared is the *relation*'s, `author`; the column is derived from it, `author_id`:
+which is what lets the SeaORM variant, the foreign key and the DTO field agree on a name
 without anyone repeating it. The third segment is the target table, as it exists in the
 project; a table the CLI cannot find is refused, by name, alongside the ones it does know.
 What a reference writes on both ends of the relation, its own three modifiers, and the shape
@@ -412,23 +411,23 @@ of its refusals belong to [Relations](../guides/relations.md), not to this page.
 
 | Modifier | Effect |
 |---|---|
-| `unique` | Unique constraint on the column — on a reference, this is what makes the relation one-to-one. |
+| `unique` | Unique constraint on the column: on a reference, this is what makes the relation one-to-one. |
 | `optional` | The column is nullable and the Rust type becomes `Option<T>`. |
 | `index` | Plain index on the column. |
 | `max=<n>` | Textual field only. Length bound in the generated DTOs, overriding the default. |
 | `cascade` | Reference only. `ON DELETE CASCADE`. |
-| `nullify` | Reference only. `ON DELETE SET NULL` — requires `optional`. |
+| `nullify` | Reference only. `ON DELETE SET NULL`: requires `optional`. |
 | `label=<colonne>` | Reference only. The target column that names a row on the admin screen; defaults to the first textual column. |
 
 Their order is free and each may appear at most once. `unique` and `index` together are
-refused as redundant — a unique constraint already lays down an index — and so is `index`
+refused as redundant (a unique constraint already lays down an index) and so is `index`
 alone on a reference, whose foreign key is indexed without being asked. `cascade` and
 `nullify` contradict each other and are refused together; [Relations](../guides/relations.md)
 has the rest of a reference's grammar, including why the index is never optional.
 
 `label=` and `max=` are the two modifiers that carry a value. `label=` names a `string` or
 `text` column of the target, and is refused when empty, repeated, set on a field that is not
-a reference, or naming a column the target does not declare as text — the refusal lists the
+a reference, or naming a column the target does not declare as text: the refusal lists the
 ones it does. It changes the admin screen alone: the entity, the DTOs, the migration and the
 OpenAPI contract are the same with or without it. On a project without `frontend-admin` it
 has nothing to change yet, and is checked all the same, so that a misspelt column does not
@@ -437,7 +436,7 @@ shows what it names.
 
 Neither `unique` nor `index` applies to a `text` field: MySQL refuses an index on a `TEXT`
 column without a prefix length (error 1170). The refusal holds on every engine, PostgreSQL
-included — a generated migration is meant to run anywhere, and one rule is one rule. An
+included: a generated migration is meant to run anywhere, and one rule is one rule. An
 indexed column of text is a `string`, that is a `varchar(255)`.
 
 ### What a name may be
@@ -447,7 +446,7 @@ lowercase letters, digits and underscores, with no trailing underscore. Four fam
 name are refused outright, because each would produce a project that does not compile or a
 schema that is wrong:
 
-- Rust's 51 strict and reserved keywords, from the 2015 to the 2024 editions — rustc would
+- Rust's 51 strict and reserved keywords, from the 2015 to the 2024 editions: rustc would
   have said so forty seconds later.
 - `id`, `created_at` and `updated_at`, which rbs lays down on every entity.
 - `table`, which collides with the `Table` variant `DeriveIden` reserves for the table name
@@ -461,8 +460,8 @@ only thing available.
 ### The length bound
 
 A `string` field is bounded at 255 characters in the generated DTOs, without anyone asking:
-`#[validate(length(max = 255))]`. Nothing else bounds it — `ColumnDef::string()` renders a
-`varchar` with no length on PostgreSQL — so without that line every public route of a
+`#[validate(length(max = 255))]`. Nothing else bounds it (`ColumnDef::string()` renders a
+`varchar` with no length on PostgreSQL) so without that line every public route of a
 generated project accepts a string of arbitrary length. The value is the one of the
 traditional `varchar(255)`, wide enough for a name, a title or an address.
 
@@ -510,7 +509,7 @@ erreur : champ 2 « table » — « table » entrerait en collision avec l'ident
 erreur : champ 3 « bio » — modificateur « optional » en double
 ```
 
-A field with no type — or a stray separator, such as a trailing comma or `email:string:` —
+A field with no type (or a stray separator, such as a trailing comma or `email:string:`)
 is a shape error rather than an unknown type:
 
 {/* rbs:transcript cmd="rbs generate crud tags --fields titre --dry-run" setup="rbs new blog --yes --lang fr --database-url postgres://rbs:secret@localhost:5432/blog && git add -A && git -c user.email=rbs@example.com -c user.name=rbs commit -q -m init" dans="blog" */}
@@ -522,7 +521,7 @@ erreur : champ 1 « titre » — forme attendue : « nom:type[:modificateur…] 
 
 ## The plan
 
-Every run prints its plan before writing anything — what the command is about to do should
+Every run prints its plan before writing anything: what the command is about to do should
 not be discovered afterwards. `--dry-run` stops there.
 
 {/* rbs:transcript cmd="rbs generate crud articles --fields title:string,body:text,slug:string:unique,published:bool,views:int:optional --dry-run" setup="rbs new blog --yes --lang fr --database-url postgres://rbs:secret@localhost:5432/blog && git add -A && git -c user.email=rbs@example.com -c user.name=rbs commit -q -m init" dans="blog" */}
@@ -631,7 +630,7 @@ plan pour …/blog
 ## A dirty working tree
 
 The generated files are new, but the insertions are edits to files you already have. So
-`rbs generate` refuses to run over uncommitted changes — including under `--dry-run`, since
+`rbs generate` refuses to run over uncommitted changes: including under `--dry-run`, since
 the check happens while planning:
 
 {/* rbs:transcript cmd="rbs generate feature comments" setup="rbs new blog --yes --lang fr --database-url postgres://rbs:secret@localhost:5432/blog && git add -A && git -c user.email=rbs@example.com -c user.name=rbs commit -q -m init && rbs generate feature notes --force" dans="blog" */}
@@ -647,7 +646,7 @@ suggests and what the run above used.
 ## Anchors
 
 `rbs generate` never rewrites an AST. It inserts between comment markers the skeleton
-carries. `rbs generate crud` and `rbs generate feature` use six of them — the two in
+carries. `rbs generate crud` and `rbs generate feature` use six of them: the two in
 `src/state.rs`, `// <rbs:layers>` and `// <rbs:startup>` belong to the fragments
 [`rbs add`](./add.md) installs:
 
@@ -660,7 +659,7 @@ carries. `rbs generate crud` and `rbs generate feature` use six of them — the 
 | `// <rbs:migrations>` | `migration/src/lib.rs` |
 | `// <rbs:seeds>` | `src/seeds/main.rs` |
 
-On a project carrying the client, `rbs generate crud` uses up to three more — the only ones
+On a project carrying the client, `rbs generate crud` uses up to three more: the only ones
 it targets that the skeleton does not carry, and the only ones it *skips* rather than refuses
 on when the anchor is gone: the entity and its migration have nothing to do with it.
 
@@ -670,13 +669,13 @@ on when the anchor is gone: the entity and its migration have nothing to do with
 | `// <rbs:admin_routes>` | `frontend/src/admin/montage.ts` | `frontend-admin` |
 | `// <rbs:admin_rail>` | `frontend/src/admin/rail.ts` | `frontend-admin` |
 
-The first receives the route prefix of the table — `'/articles',` — so that `npm run dev`
+The first receives the route prefix of the table (`'/articles',`) so that `npm run dev`
 relays it to the binary instead of answering with the application; it does not depend on the
 admin shell, and `--no-admin` does not take it away. [The frontend
 guide](../guides/frontend.md#the-generated-screens) has what the other two receive.
 
 `rbs generate job` uses three, none shared with the two commands above and none carried by
-the skeleton either — each lives in a file a fragment deposits, and `// <rbs:jobs>` also
+the skeleton either: each lives in a file a fragment deposits, and `// <rbs:jobs>` also
 receives the `webhooks` fragment's delivery:
 
 | Anchor | File |
@@ -687,12 +686,12 @@ receives the `webhooks` fragment's delivery:
 
 `src/lib.rs` is the library every generated project carries: `src/main.rs` and
 `src/seeds/main.rs` are two separate crate roots, and the library is what lets both reach a
-feature's modules — models included, now that a relation can name one from another. A
+feature's modules: models included, now that a relation can name one from another. A
 project generated before this library existed has none, and on it `// <rbs:features>`
-stays where it always lived, in `src/main.rs` — `rbs generate` and `rbs doctor` resolve the
+stays where it always lived, in `src/main.rs`: `rbs generate` and `rbs doctor` resolve the
 anchor to whichever file is actually present, so an older project keeps working unchanged.
 
-Remove one and the command writes nothing at all — not the feature files either — and
+Remove one and the command writes nothing at all (not the feature files either) and
 prints the block to paste back:
 
 {/* rbs:libre raison="exige de retirer à la main une ancre de src/router.rs, ce que le rejeu ne sait pas faire sans shell" */}
@@ -725,5 +724,5 @@ $ rbs generate crud users --dry-run
 erreur : aucun projet rbs ici : `rbs generate` s'exécute dans un projet créé par `rbs new`
 ```
 
-Both exit with status 2: the call is what needs correcting — another name, or the right
+Both exit with status 2: the call is what needs correcting: another name, or the right
 directory. See [exit codes](./doctor.md#exit-codes).

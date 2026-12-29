@@ -4,7 +4,7 @@
 et le repository engendré le passe à SeaORM (`templates/feature/repository.rs.jinja:67`).
 Un `OFFSET n` fait parcourir au moteur les `n` lignes qu'il va jeter : au-delà de quelques
 milliers de lignes la dernière page coûte le balayage de toute la table. Et entre deux
-requêtes, une insertion décale la fenêtre — la page 2 réaffiche une ligne déjà vue en
+requêtes, une insertion décale la fenêtre : la page 2 réaffiche une ligne déjà vue en
 page 1, ou en saute une.
 
 ## Ce qui est décidé
@@ -14,7 +14,7 @@ page 1, ou en saute une.
 code, et aucun contrat JSON déjà servi ne bouge.
 
 C'est un arbitrage assumé. Basculer le CRUD sur le curseur retirerait `total` et
-`total_pages` des réponses de tout projet engendré — une rupture observable par chaque
+`total_pages` des réponses de tout projet engendré : une rupture observable par chaque
 client déjà écrit, pour un gain qui ne se manifeste qu'au-delà de quelques milliers de
 lignes. Le noyau offre l'outil ; le projet qui en a besoin l'appelle.
 
@@ -22,7 +22,7 @@ lignes. Le noyau offre l'outil ; le projet qui en a besoin l'appelle.
 
 Deux types, dans le module `pagination` où vit déjà leur parenté.
 
-### `Cursor` — l'extracteur
+### `Cursor` · l'extracteur
 
 ```rust
 pub struct Cursor {
@@ -41,7 +41,7 @@ Un `FromRequestParts` frère de `Pagination`, lisant `?after=<uuid>&per_page=<n>
 | `per_page` absent | `PAR_PAGE_PAR_DEFAUT` |
 
 L'asymétrie entre le bornage muet et le refus bruyant n'est pas une inconséquence : elle
-est déjà celle de `Pagination` (`pagination.rs:80-82`), et pour la même raison — ignorer
+est déjà celle de `Pagination` (`pagination.rs:80-82`), et pour la même raison : ignorer
 une valeur illisible ferait débugger au client une pagination qui « ne marche pas ».
 
 Les trois constantes du module (`PAGE_PAR_DEFAUT`, `PAR_PAGE_PAR_DEFAUT`, `PAR_PAGE_MAX`)
@@ -49,11 +49,11 @@ sont partagées, non redéclarées. `PAGE_PAR_DEFAUT` ne concerne pas le curseur
 
 **Le curseur est l'`id` en clair, non encodé.** Il est déjà public dans chaque réponse, et
 un base64 ne cacherait rien qu'un client ne lise à la ligne du dessus. Ce qu'un encodage
-opaque achète — la liberté de changer la forme du curseur sans casser les clients — ne
+opaque achète (la liberté de changer la forme du curseur sans casser les clients) ne
 s'achète pas ici : la forme est un UUIDv7, et c'est la clé primaire de toute entité que rbs
 engendre (`templates/feature/model.rs.jinja`).
 
-### `CursorPage<T>` — la page rendue
+### `CursorPage<T>` · la page rendue
 
 ```json
 {
@@ -80,11 +80,11 @@ pas.
 curseur ne sait avancer que sur une clé totalement ordonnée et stable ; sur `-views`, deux
 lignes à la même valeur rendraient une frontière ambiguë et la page suivante sauterait des
 lignes ou en répéterait. Le faire correctement demande un curseur composite
-`(colonne, id)`, ce qui est un autre sujet — et le prétendre ici engendrerait des pages
+`(colonne, id)`, ce qui est un autre sujet, et le prétendre ici engendrerait des pages
 fausses sans que rien ne le signale.
 
 L'ordre du curseur est donc figé : `id` décroissant. C'est déjà celui que `list` applique
-en dur (`repository.rs.jinja:53`), pour la même raison — l'UUIDv7 est monotone, donc
+en dur (`repository.rs.jinja:53`), pour la même raison : l'UUIDv7 est monotone, donc
 l'`id` décroissant est l'ordre d'insertion inversé.
 
 ## Ce que le repository appelant écrit
@@ -119,7 +119,7 @@ Les deux derniers portent sur `CursorPage::new` et non sur l'extracteur.
 
 ## Version et documentation
 
-`rbs-core` est en `1.2.0`, **non publiée** — crates.io s'arrête à `1.1.0`. L'ajout est
+`rbs-core` est en `1.2.0`, **non publiée** : crates.io s'arrête à `1.1.0`. L'ajout est
 purement additif : il entre dans la version en cours, sans montée ni note de migration.
 `cargo semver-checks -p rbs-core --all-features` en est la preuve.
 
@@ -127,6 +127,6 @@ Trois écritures obligatoires :
 
 - `CHANGELOG.md` et `CHANGELOG.fr.md`, section `[Unreleased] / Added` ;
 - `docs/docs/guides/filtering.md`, sous la section « Pagination stays in the query
-  string » (`:53`), et sa paire française — la règle de parité du projet ne souffre pas
+  string » (`:53`), et sa paire française : la règle de parité du projet ne souffre pas
   d'exception, et `docs/scripts/parite.mjs` la contrôle ;
 - le `///` de chaque item public, `#![warn(missing_docs)]` étant posé sur la crate.

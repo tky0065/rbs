@@ -1,10 +1,10 @@
-# Auth : les parcours à plusieurs écritures passent en transaction — plan d'implémentation
+# Auth : les parcours à plusieurs écritures passent en transaction · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** `change`, `reset`, `refresh`, `verify` et `revoke_sessions` écrivent tout ou rien : leurs écritures passent par une transaction que les dépôts d'`auth` acceptent au même titre que la connexion.
 
-**Architecture:** Les trois dépôts et les deux aides de `service/mod.rs` prennent `&impl ConnectionTrait` ; les cinq services ouvrent `db.begin()`, écrivent avec la transaction, committent — un `?` avant le commit l'abandonne et SeaORM l'annule. La première instruction de chaque transaction est une écriture (verrou SQLite pris d'emblée) ; lectures et Argon2 restent devant.
+**Architecture:** Les trois dépôts et les deux aides de `service/mod.rs` prennent `&impl ConnectionTrait` ; les cinq services ouvrent `db.begin()`, écrivent avec la transaction, committent : un `?` avant le commit l'abandonne et SeaORM l'annule. La première instruction de chaque transaction est une écriture (verrou SQLite pris d'emblée) ; lectures et Argon2 restent devant.
 
 **Tech Stack:** SeaORM 2.0 (`ConnectionTrait`, `TransactionTrait`, `DatabaseTransaction`), tests `#[ignore]` joints à la base, régénération de `examples/blog-auth` par diff.
 
@@ -189,9 +189,9 @@ git commit -m "test(auth): éprouve qu'une transaction annulée ne laisse rien d
 `refresh_token.rs.jinja` : `use sea_orm::{ActiveModelTrait, ColumnTrait, ConnectionTrait, EntityTrait, QueryFilter, QueryOrder, Set};`
 `service/mod.rs.jinja` : `use sea_orm::ConnectionTrait;` à la place de `use sea_orm::DatabaseConnection;`.
 
-- [ ] **Step 2 : les signatures** — `sed -i '' 's/db: &DatabaseConnection/db: \&impl ConnectionTrait/g'` sur les trois dépôts ; puis `rustfmt` à la main sur les signatures qui repassent sous 100 colonnes (`stamp_sessions_revoked`, `open_sessions_of`, `find_refresh_token` tiennent sur une ligne ? vérifier avec `cargo fmt` sur le projet jetable). Dans `service/mod.rs.jinja`, `issue` et `close_every_session`.
+- [ ] **Step 2 : les signatures** : `sed -i '' 's/db: &DatabaseConnection/db: \&impl ConnectionTrait/g'` sur les trois dépôts ; puis `rustfmt` à la main sur les signatures qui repassent sous 100 colonnes (`stamp_sessions_revoked`, `open_sessions_of`, `find_refresh_token` tiennent sur une ligne ? vérifier avec `cargo fmt` sur le projet jetable). Dans `service/mod.rs.jinja`, `issue` et `close_every_session`.
 
-- [ ] **Step 3 : commentaire de tête du dépôt** — dans `repository/mod.rs.jinja`, après le paragraphe existant :
+- [ ] **Step 3 : commentaire de tête du dépôt** : dans `repository/mod.rs.jinja`, après le paragraphe existant :
 
 ```rust
 //!
@@ -200,7 +200,7 @@ git commit -m "test(auth): éprouve qu'une transaction annulée ne laisse rien d
 //! la suite d'un parcours.
 ```
 
-- [ ] **Step 4 : vérifier** — projet jetable : `cargo check --all-targets` vert (les deux tests compilent, les services passent encore la connexion). Le test rapide reste rouge sur les services.
+- [ ] **Step 4 : vérifier** : projet jetable : `cargo check --all-targets` vert (les deux tests compilent, les services passent encore la connexion). Le test rapide reste rouge sur les services.
 
 - [ ] **Step 5 : Commit**
 
@@ -218,7 +218,7 @@ git commit -m "refactor(auth): les dépôts acceptent une transaction comme la c
 - Modify: `service/session.rs.jinja` (`refresh`, `revoke_sessions`)
 - Modify: `service/verification.rs.jinja` (`verify`)
 
-- [ ] **Step 1 : `password.rs.jinja`** — import `use sea_orm::{DatabaseConnection, TransactionTrait};`. `change`, à partir du hachage :
+- [ ] **Step 1 : `password.rs.jinja`** : import `use sea_orm::{DatabaseConnection, TransactionTrait};`. `change`, à partir du hachage :
 
 ```rust
     let nouveau = hash::hash_password(&input.new_password)?;
@@ -252,7 +252,7 @@ git commit -m "refactor(auth): les dépôts acceptent une transaction comme la c
     Ok(paire)
 ```
 
-`reset`, à partir du hachage — déplacer `let nouveau = hash::hash_password(...)` **avant** `consume` :
+`reset`, à partir du hachage : déplacer `let nouveau = hash::hash_password(...)` **avant** `consume` :
 
 ```rust
     let nouveau = hash::hash_password(&input.new_password)?;
@@ -276,7 +276,7 @@ git commit -m "refactor(auth): les dépôts acceptent une transaction comme la c
     transaction.commit().await?;
 ```
 
-- [ ] **Step 2 : `session.rs.jinja`** — import `use sea_orm::{DatabaseConnection, TransactionTrait};`. `refresh` :
+- [ ] **Step 2 : `session.rs.jinja`** : import `use sea_orm::{DatabaseConnection, TransactionTrait};`. `refresh` :
 
 ```rust
     // Tout ou rien : une session tournée sans paire rendue laisserait le client avec un
@@ -322,7 +322,7 @@ pub async fn revoke_sessions(db: &DatabaseConnection, user_id: Uuid) -> Result<(
 }
 ```
 
-- [ ] **Step 3 : `verification.rs.jinja`** — import `use sea_orm::{DatabaseConnection, TransactionTrait};`. `verify` :
+- [ ] **Step 3 : `verification.rs.jinja`** : import `use sea_orm::{DatabaseConnection, TransactionTrait};`. `verify` :
 
 ```rust
     // Tout ou rien : un jeton consommé sans que l'adresse soit datée serait brûlé pour
@@ -339,7 +339,7 @@ pub async fn revoke_sessions(db: &DatabaseConnection, user_id: Uuid) -> Result<(
     Ok(())
 ```
 
-- [ ] **Step 4 : vérifier** — `cargo test -p rbs-cli --test integration_auth the_services_chaining_writes_open_one_transaction` vert ; projet jetable : `cargo check --all-targets` et `cargo clippy --all-targets -- -D warnings` verts, `cargo fmt --check` vert.
+- [ ] **Step 4 : vérifier** : `cargo test -p rbs-cli --test integration_auth the_services_chaining_writes_open_one_transaction` vert ; projet jetable : `cargo check --all-targets` et `cargo clippy --all-targets -- -D warnings` verts, `cargo fmt --check` vert.
 
 - [ ] **Step 5 : Commit**
 
@@ -355,9 +355,9 @@ git commit -m "fix(auth): change, reset, refresh, verify et la révocation écri
 **Files:**
 - Modify: `examples/blog-auth/src/auth/{repository,service,tests}/*.rs`
 
-- [ ] **Step 1 : deux générations** — `git stash`-free : un worktree sur `main` (`git worktree add $SCRATCHPAD/avant main`), `cargo build -p rbs-cli --bin rbs` des deux côtés, générer `blog-auth` deux fois selon `examples/README.md` (dans `$SCRATCHPAD/gen-avant/` et `$SCRATCHPAD/gen-apres/`).
-- [ ] **Step 2 : le diff** — `diff -ruN gen-avant/blog-auth gen-apres/blog-auth -x Cargo.lock -x migration -x .git > auth-txn.patch` ; ne doit toucher que `src/auth/`. Appliquer sur `examples/blog-auth` par `patch -p1 --dry-run` puis `patch -p1`.
-- [ ] **Step 3 : vérifier** — `cargo test -p rbs-cli --test integration_examples` (19 passés) ; dans `examples/blog-auth` : `cargo check --all-targets`, `cargo clippy --all-targets -- -D warnings`, `cargo fmt --check`.
+- [ ] **Step 1 : deux générations** : `git stash`-free : un worktree sur `main` (`git worktree add $SCRATCHPAD/avant main`), `cargo build -p rbs-cli --bin rbs` des deux côtés, générer `blog-auth` deux fois selon `examples/README.md` (dans `$SCRATCHPAD/gen-avant/` et `$SCRATCHPAD/gen-apres/`).
+- [ ] **Step 2 : le diff** : `diff -ruN gen-avant/blog-auth gen-apres/blog-auth -x Cargo.lock -x migration -x .git > auth-txn.patch` ; ne doit toucher que `src/auth/`. Appliquer sur `examples/blog-auth` par `patch -p1 --dry-run` puis `patch -p1`.
+- [ ] **Step 3 : vérifier** : `cargo test -p rbs-cli --test integration_examples` (19 passés) ; dans `examples/blog-auth` : `cargo check --all-targets`, `cargo clippy --all-targets -- -D warnings`, `cargo fmt --check`.
 - [ ] **Step 4 : Commit**
 
 ```bash
@@ -395,7 +395,7 @@ git commit -m "chore(examples): reporte sur blog-auth les transactions du fragme
 ```
 
 - [ ] **Step 2 : l'item français**, même position, même sens.
-- [ ] **Step 3 : vérifications finales** — `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test -p rbs-cli --lib`, `cargo test -p rbs-core --all-features`, `cd docs && npm test && npm run typecheck`.
+- [ ] **Step 3 : vérifications finales** : `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test -p rbs-cli --lib`, `cargo test -p rbs-core --all-features`, `cd docs && npm test && npm run typecheck`.
 - [ ] **Step 4 : Commit**
 
 ```bash

@@ -46,13 +46,13 @@ The shell is the only argument, and it is required. The five values are those
 Each shell reads its completions from its own place. Pick your line, and open a new shell
 afterwards.
 
-Bash — source it from `~/.bashrc`:
+Bash: source it from `~/.bashrc`:
 
 ```bash
 echo 'eval "$(rbs completions bash)"' >> ~/.bashrc
 ```
 
-Zsh — drop the script in a directory of `$fpath`, under the name `_rbs`:
+Zsh: drop the script in a directory of `$fpath`, under the name `_rbs`:
 
 ```bash
 rbs completions zsh > "${fpath[1]}/_rbs"
@@ -64,7 +64,7 @@ Fish:
 rbs completions fish > ~/.config/fish/completions/rbs.fish
 ```
 
-PowerShell — append to the profile that `$PROFILE` names:
+PowerShell: append to the profile that `$PROFILE` names:
 
 ```powershell
 rbs completions powershell | Out-String | Invoke-Expression
@@ -72,7 +72,7 @@ rbs completions powershell | Out-String | Invoke-Expression
 
 Generating the script on every shell start, as the Bash line above does, costs a process
 launch; writing it to a file, as the three others do, costs a regeneration after each
-`cargo install rbs-cli`. Neither is wrong — the second is faster, the first can never go
+`cargo install rbs-cli`. Neither is wrong: the second is faster, the first can never go
 stale.
 
 ## What it completes
@@ -81,7 +81,7 @@ Subcommands, their flags, and the values of every option whose values are known:
 `--database` of [`rbs new`](./new.md), the `--lang`, the shell of this very command.
 
 One list is not in the declaration the parser uses, and is added for the completion
-alone — the features [`rbs add`](./add.md) installs:
+alone: the features [`rbs add`](./add.md) installs:
 
 {/* rbs:transcript cmd="rbs completions bash" extrait="oui" */}
 ```text
@@ -99,8 +99,8 @@ $ rbs completions zsh
 These names come from the fragments embedded in the binary, and are the ones a shell
 has no way of guessing.
 
-They are proposed, not required. `rbs add` itself accepts a name no binary carries — that
-is what `--template-dir` exists for — so the parser keeps no such list, and only the
+They are proposed, not required. `rbs add` itself accepts a name no binary carries (that
+is what `--template-dir` exists for) so the parser keeps no such list, and only the
 `Command` handed to the generator receives it. A completion that refused what the command
 accepts would be worse than no completion at all.
 
@@ -119,5 +119,5 @@ erreur : valeur « nushell » invalide pour « <SHELL> »
 Pour plus d'informations, essayez « --help ».
 ```
 
-Exit status 2, and nothing on standard output — so an `eval` of the command evaluates
+Exit status 2, and nothing on standard output, so an `eval` of the command evaluates
 nothing rather than half a script.

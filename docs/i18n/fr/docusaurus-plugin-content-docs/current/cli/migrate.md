@@ -7,7 +7,7 @@ title: rbs migrate
 
 Pilote les migrations du projet. `up`, `down` et `status` enveloppent le binaire de la crate
 `migration` du projet : le moteur de SeaORM n'est pas réimplémenté, seulement rendu lisible.
-`new` n'a besoin de personne — ni de cargo, ni d'une base démarrée.
+`new` n'a besoin de personne : ni de cargo, ni d'une base démarrée.
 
 :::note
 Les blocs de terminal de cette page sont des sorties réelles, capturées en lançant la
@@ -71,7 +71,7 @@ Options :
 ## Quelle base
 
 `up`, `down` et `status` lisent le `.env` du projet et y prennent la cible dans
-`RBS_DATABASE__URL` — la variable que la configuration du noyau utilise déjà pour alimenter
+`RBS_DATABASE__URL` : la variable que la configuration du noyau utilise déjà pour alimenter
 `database.url`, et non un `DATABASE_URL` que rbs serait seul à connaître. Elles délèguent
 ensuite à `cargo`, ce qui compile la crate `migration` à la première exécution.
 
@@ -169,7 +169,7 @@ erreur : la crate migration a échoué (code 101)
 
 ## `down`
 
-Annule la dernière migration appliquée — une, pas toutes :
+Annule la dernière migration appliquée : une, pas toutes :
 
 {/* rbs:transcript cmd="rbs migrate down" setup="rbs new demo --yes --lang fr --database-url postgres://rbs:secret@localhost:5432/demo && rbs generate crud articles --fields titre:string --force && rbs migrate up && rbs migrate new add_tags_index" dans="demo" base="oui" extrait="oui" */}
 ```text
@@ -188,7 +188,7 @@ $ rbs migrate status
 
 ## Les échecs
 
-Hors d'un projet — la recherche remonte depuis le répertoire courant jusqu'à un `Cargo.toml`
+Hors d'un projet : la recherche remonte depuis le répertoire courant jusqu'à un `Cargo.toml`
 portant `[package.metadata.rbs]`, ce qui empêche aussi une commande lancée depuis
 `migration/src` de viser la mauvaise racine :
 
@@ -219,5 +219,5 @@ erreur : la crate migration a échoué (code 1)
 `rbs migrate new` est insensible aux deux derniers cas : elle ne lit jamais le `.env` et
 n'ouvre jamais de connexion. Elle a toujours besoin d'un projet.
 
-Hors d'un projet, le code de sortie est 2 — un appel à corriger ; les deux autres cas sortent
-en 1 — une faute du projet. Voir les [codes de sortie](./doctor.md#codes-de-sortie).
+Hors d'un projet, le code de sortie est 2 (un appel à corriger ; les deux autres cas sortent
+en 1) une faute du projet. Voir les [codes de sortie](./doctor.md#codes-de-sortie).

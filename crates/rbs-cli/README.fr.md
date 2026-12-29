@@ -12,8 +12,8 @@ et SeaORM. Elle fait partie de [rbs](https://github.com/tky0065/rbs).
 *Enregistré avec rbs 1.10.0 par
 [`regenere.sh`](https://github.com/tky0065/rbs/blob/main/docs/scripts/enregistrement/regenere.sh),
 qui rejoue les deux parts et échoue dès qu'une commande échoue. Ce qui tourne entre les
-commandes — la base, les migrations et le seed, `npm install`, le client typé, la
-compilation, la connexion qui remplit `$TOKEN` — est coupé au montage, pas omis.*
+commandes (la base, les migrations et le seed, `npm install`, le client typé, la
+compilation, la connexion qui remplit `$TOKEN`) est coupé au montage, pas omis.*
 
 ## Installation
 
@@ -29,7 +29,7 @@ Le paquet s'appelle `rbs-cli` ; le binaire installé s'appelle `rbs`.
 La même installation dépose aussi un second binaire, `rbs-cli`, à côté de `rbs`. L'écosystème
 Ruby publie un outil sans rapport, lui aussi nommé `rbs`, et les gestionnaires de paquets le
 placent souvent devant `~/.cargo/bin`. Si `rbs --version` affiche quelque chose comme
-`rbs 3.10.0`, c'est celui-là qui l'emporte sur votre `PATH` — utilisez `rbs-cli`, que
+`rbs 3.10.0`, c'est celui-là qui l'emporte sur votre `PATH` : utilisez `rbs-cli`, que
 personne d'autre ne revendique.
 
 Rust 1.94 ou plus. Un projet engendré tourne sur PostgreSQL 14 ou plus, MySQL 8.0 ou plus, ou
@@ -41,7 +41,7 @@ SQLite 3.35 ou plus.
 |---|---|
 | `rbs new <nom>` | Crée un projet prêt à démarrer : base de données, migrations, route `/health` |
 | `rbs add <feature>` | Installe une feature : `api-keys`, `audit`, `auth`, `ci`, `cors`, `docker`, `jobs`, `mail`, `observability`, `rate-limit`, `redis`, `scheduler`, `storage`, `webhooks` |
-| `rbs generate crud <nom>` | Engendre une feature CRUD complète — entité et migration comprises |
+| `rbs generate crud <nom>` | Engendre une feature CRUD complète : entité et migration comprises |
 | `rbs generate feature <nom>` | Engendre une feature vide, sans champ ni migration |
 | `rbs migrate up\|down\|status\|new` | Pilote les migrations du projet |
 | `rbs seed` | Insère les données de démonstration du projet |
@@ -67,18 +67,18 @@ rbs generate crud articles --fields 'title:string,body:text,published:bool'
 rbs migrate up
 ```
 
-C'est la silhouette de la chose, pas une transcription à coller — le
+C'est la silhouette de la chose, pas une transcription à coller : le
 [guide de démarrage](https://tky0065.github.io/rbs/fr/getting-started) en donne la version
 exécutable, avec la base de données que les commandes attendent et la sortie de chacune
 d'elles.
 
 `rbs generate crud` produit l'entité SeaORM *et* sa migration depuis `--fields`, sans aucune
-base de données démarrée — l'inverse de `sea-orm-cli generate entity`.
+base de données démarrée : l'inverse de `sea-orm-cli generate entity`.
 
 ## La frontière qu'elle trace
 
-[`rbs-core`](https://crates.io/crates/rbs-core) — que `rbs new` inscrit dans le manifeste
-engendré — porte ce qui n'a aucune raison de varier d'un projet à l'autre : erreurs, logs,
+[`rbs-core`](https://crates.io/crates/rbs-core) (que `rbs new` inscrit dans le manifeste
+engendré) porte ce qui n'a aucune raison de varier d'un projet à l'autre : erreurs, logs,
 configuration, état de l'application. Le CLI engendre dans vos propres sources tout ce que
 vous voudrez lire ou modifier : modèle, DTO, repository, service, controller, migration,
 tests, en Rust clair, sans macro à déplier. Ce code engendré vous appartient dès qu'il est
@@ -92,7 +92,7 @@ qu'elle a touché si une étape échoue.
 
 ## Documentation
 
-Le site est à l'adresse <https://tky0065.github.io/rbs/fr/> — démarrage, architecture, une
+Le site est à l'adresse <https://tky0065.github.io/rbs/fr/> : démarrage, architecture, une
 page de référence par commande. La version anglaise vit à <https://tky0065.github.io/rbs/>.
 
 ## Licence

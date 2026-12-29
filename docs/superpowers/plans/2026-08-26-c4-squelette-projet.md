@@ -1,4 +1,4 @@
-# Squelette de projet généré — plan d'implémentation
+# Squelette de projet généré · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -10,7 +10,7 @@ Trois variables seulement : `nom_projet`, `nom_crate`, `rbs_core_dep`. La derni�
 
 Les quatre ancres sont l'interface que consommeront les commandes de génération : `<rbs:features>` dans `src/features/mod.rs`, `<rbs:routes>` dans `src/router.rs`, `<rbs:openapi>` dans `src/openapi.rs`, `<rbs:migrations>` dans `migration/src/lib.rs`. `src/openapi.rs` est un fichier à part plutôt qu'une section de `router.rs` : c'est `router.rs` que le développeur rouvre le plus souvent, et l'alourdir d'un `#[derive(OpenApi)]` le rendrait moins lisible.
 
-Ce que la tâche ne peut pas prouver : que le projet généré compile. Aucun rendu complet n'est possible avant que `rbs new` existe. Le test se limite donc à ce qu'un fichier de template doit garantir en permanence — nommage, ancres, rendu sans variable manquante.
+Ce que la tâche ne peut pas prouver : que le projet généré compile. Aucun rendu complet n'est possible avant que `rbs new` existe. Le test se limite donc à ce qu'un fichier de template doit garantir en permanence : nommage, ancres, rendu sans variable manquante.
 
 **Tech Stack:** minijinja 2 (délimiteurs `{@ @}`), le `Renderer` du CLI.
 
@@ -33,10 +33,10 @@ Ce que la tâche ne peut pas prouver : que le projet généré compile. Aucun re
 
 - [ ] **Step 1 : écrire les tests d'abord**
 
-Quatre tests lisant `templates/project/` depuis `CARGO_MANIFEST_DIR` : chaque fichier porte le suffixe `.jinja` ; chacune des quatre ancres est présente une fois ouverte et une fois refermée, dans le fichier attendu et dans cet ordre ; chaque template se rend avec un contexte portant les trois variables — `UndefinedBehavior::Strict` fait de ce test la preuve qu'aucune variable non déclarée ne traîne ; le rendu du manifeste produit `name = "mon-api"`.
+Quatre tests lisant `templates/project/` depuis `CARGO_MANIFEST_DIR` : chaque fichier porte le suffixe `.jinja` ; chacune des quatre ancres est présente une fois ouverte et une fois refermée, dans le fichier attendu et dans cet ordre ; chaque template se rend avec un contexte portant les trois variables : `UndefinedBehavior::Strict` fait de ce test la preuve qu'aucune variable non déclarée ne traîne ; le rendu du manifeste produit `name = "mon-api"`.
 
 Run: `cargo test -p rbs-cli`
-Expected: échec — le répertoire `templates/project/` n'existe pas.
+Expected: échec : le répertoire `templates/project/` n'existe pas.
 
 ---
 
@@ -60,7 +60,7 @@ Manifeste avec `[workspace] members = ["migration"]`, `[package.metadata.rbs]` p
 
 - [ ] **Step 3 : le corps de l'application**
 
-`main.rs` en une vingtaine de lignes — logs, configuration, base, routeur, écoute, dans cet ordre. `state.rs` porte l'`AppState` du projet, qui délègue à `CoreState`. `router.rs` monte les features puis les deux middlewares. `openapi.rs` porte le document et ne monte Swagger UI et le JSON que si la configuration les autorise.
+`main.rs` en une vingtaine de lignes : logs, configuration, base, routeur, écoute, dans cet ordre. `state.rs` porte l'`AppState` du projet, qui délègue à `CoreState`. `router.rs` monte les features puis les deux middlewares. `openapi.rs` porte le document et ne monte Swagger UI et le JSON que si la configuration les autorise.
 
 - [ ] **Step 4 : la feature vitrine et la crate de migration**
 

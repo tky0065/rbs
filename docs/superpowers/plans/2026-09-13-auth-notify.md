@@ -1,14 +1,14 @@
-# Sortir l'orchestration courriel des contrôleurs `auth` — plan d'implémentation
+# Sortir l'orchestration courriel des contrôleurs `auth` · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal :** aucun contrôleur du fragment `auth` n'enchaîne plus « ouvrir un jeton » puis « envoyer le courriel » : un helper `notify` de la couche service porte le seul envoi, et `register`, `forgot-password` et `resend-verification` n'appellent plus qu'une fonction de service chacun — sans rien changer à ce que voit le client.
+**Goal :** aucun contrôleur du fragment `auth` n'enchaîne plus « ouvrir un jeton » puis « envoyer le courriel » : un helper `notify` de la couche service porte le seul envoi, et `register`, `forgot-password` et `resend-verification` n'appellent plus qu'une fonction de service chacun, sans rien changer à ce que voit le client.
 
 **Architecture :** `service/mod.rs` gagne `notify(mail, destinataire, objet, gabarit, contexte)`, qui appelle `send_template_detached` et journalise l'échec avec `user_id`. `verification::send_link` et `password::send_reset_link` enveloppent `request` / `request_reset` (inchangées : les tests du projet s'en servent pour obtenir le jeton en clair) et appellent `notify`. `session::register` reçoit le client mail et `FlowConfig` et appelle `verification::send_link` une fois le compte créé. Les contrôleurs passent `state.mail()` et `state.flows()` comme ils passent déjà `state.core().db()` et `state.auth()`.
 
-**Tech Stack :** gabarits minijinja (délimiteurs `{@ @}` / `{% %}` — aucun dans les fichiers touchés), Rust/axum/SeaORM dans le projet engendré, `lettre` via le `Mailer` du fragment `mail`.
+**Tech Stack :** gabarits minijinja (délimiteurs `{@ @}` / `{% %}` : aucun dans les fichiers touchés), Rust/axum/SeaORM dans le projet engendré, `lettre` via le `Mailer` du fragment `mail`.
 
-**Spec :** design validé par le mainteneur, transmis avec la tâche — constat du 2026-09-13 : `controller/session.rs.jinja:37-56`, `controller/verification.rs.jinja:30-50`, `controller/password.rs.jinja:56-80`.
+**Spec :** design validé par le mainteneur, transmis avec la tâche : constat du 2026-09-13 : `controller/session.rs.jinja:37-56`, `controller/verification.rs.jinja:30-50`, `controller/password.rs.jinja:56-80`.
 
 ## Global Constraints
 
@@ -43,7 +43,7 @@
   - `fn session_view(session: repository::refresh_token::Model) -> SessionResponse` déplacée de `service/session.rs` vers `service/mod.rs`
   - où `Mailer` = `crate::modules::mail::Mailer`, `FlowConfig` = `super::super::config::FlowConfig` (depuis `service/*`), `Model` = `super::repository::Model`.
 
-`session_view` descend dans `mod.rs` à côté de `profile()`, l'autre passage du modèle vers la réponse — sa doc le cite déjà (« Même règle que `profile()` ») — pour que `service/session.rs`, à 198 lignes, reste sous 200 après avoir reçu les paramètres de `register`. On ne déplace pas `register` : son corps porte `ADRESSE_PRISE`, que l'autre branche touche.
+`session_view` descend dans `mod.rs` à côté de `profile()`, l'autre passage du modèle vers la réponse (sa doc le cite déjà (« Même règle que `profile()` »)) pour que `service/session.rs`, à 198 lignes, reste sous 200 après avoir reçu les paramètres de `register`. On ne déplace pas `register` : son corps porte `ADRESSE_PRISE`, que l'autre branche touche.
 
 - [ ] **Step 1 : écrire le test de structure qui échoue**
 
@@ -91,7 +91,7 @@ Dans `crates/rbs-cli/src/templates.rs`, module `tests`, juste après la fonction
 - [ ] **Step 2 : le lancer, le voir échouer**
 
 Run : `cargo test -p rbs-cli --lib the_auth_mail_leaves_from_the_service_layer_only`
-Expected : FAIL — `controller/session.rs appelle \`send_template_detached\``.
+Expected : FAIL : `controller/session.rs appelle \`send_template_detached\``.
 
 - [ ] **Step 3 : `service/mod.rs.jinja`**
 
@@ -403,14 +403,14 @@ git commit -m "refactor(auth): envoie les courriels depuis la couche service" -m
 ### Task 2 : reporter le changement sur `examples/blog-auth`
 
 **Files :**
-- Modify : `examples/blog-auth/src/auth/{controller,service,tests}/…` — par diff entre deux générations, jamais par écrasement (régions `// region:` à préserver).
+- Modify : `examples/blog-auth/src/auth/{controller,service,tests}/…` : par diff entre deux générations, jamais par écrasement (régions `// region:` à préserver).
 
 - [ ] **Step 1 : génération « avant »** (CLI construit sur la base, avant Task 1) sous `target/regen/avant/`, commandes de `examples/README.md` section `blog-auth`, binaire copié dans le scratchpad (`rbs-avant`).
 - [ ] **Step 2 : génération « après »** avec le CLI reconstruit après Task 1, sous `target/regen/apres/`, mêmes commandes.
-- [ ] **Step 3 : diff** — `diff -ruN -x .git -x target -x migration -x .env avant/blog-auth apres/blog-auth` : attendu, seulement `src/auth/controller/*`, `src/auth/service/*`, `src/auth/tests/{password,verification}.rs`. Les migrations (horodatage) et `.env` (secret tiré) diffèrent par construction et sont exclus.
+- [ ] **Step 3 : diff** : `diff -ruN -x .git -x target -x migration -x .env avant/blog-auth apres/blog-auth` : attendu, seulement `src/auth/controller/*`, `src/auth/service/*`, `src/auth/tests/{password,verification}.rs`. Les migrations (horodatage) et `.env` (secret tiré) diffèrent par construction et sont exclus.
 - [ ] **Step 4 : appliquer** le diff dans `examples/blog-auth` (`patch -p2`), vérifier que les marqueurs `// region:` survivent ; reporter à la main tout hunk rejeté.
-- [ ] **Step 5 : compiler l'exemple** — dans `examples/blog-auth` : `cargo fmt --check`, `cargo check --all-targets`, `cargo clippy --all-targets -- -D warnings`. Si `cargo fmt` reformate, reporter la forme exacte dans les gabarits (Task 1) et régénérer.
-- [ ] **Step 6 : oracle** — `cargo test -p rbs-cli --test integration_examples` vert.
+- [ ] **Step 5 : compiler l'exemple** : dans `examples/blog-auth` : `cargo fmt --check`, `cargo check --all-targets`, `cargo clippy --all-targets -- -D warnings`. Si `cargo fmt` reformate, reporter la forme exacte dans les gabarits (Task 1) et régénérer.
+- [ ] **Step 6 : oracle** : `cargo test -p rbs-cli --test integration_examples` vert.
 - [ ] **Step 7 : `wc -l`** des trois contrôleurs et des quatre services de `examples/blog-auth/src/auth` : `controller/session.rs` < 200, aucun fichier au-delà de ~200.
 - [ ] **Step 8 : commit** `chore(examples): …`.
 
@@ -420,7 +420,7 @@ git commit -m "refactor(auth): envoie les courriels depuis la couche service" -m
 - Modify : `docs/docs/guides/auth.md`, `docs/i18n/fr/docusaurus-plugin-content-docs/current/guides/auth.md`
 - Modify : `examples/blog-auth/src/auth/service/mod.rs` (région `notify`), `examples/blog-auth/src/auth/service/verification.rs` (région `send_link`), `examples/blog-auth/src/auth/controller/session.rs` (région `register` retirée si plus citée)
 
-- [ ] **Step 1 :** le paragraphe qui suit la région `forgot_password` dit « a missing one fails the request » — faux aujourd'hui déjà, le contrôleur avale l'erreur. Le récrire : le contrôleur passe l'adresse à `service::password::send_reset_link`, l'envoi passe par `notify`, seul point d'envoi de la feature ; `send_template_detached` rend le gabarit tout de suite et détache la livraison ; un rendu qui échoue est journalisé avec l'identifiant du compte et n'atteint jamais la réponse. Citer ```` ```rust file=examples/blog-auth/src/auth/service/mod.rs region=notify ````.
+- [ ] **Step 1 :** le paragraphe qui suit la région `forgot_password` dit « a missing one fails the request » : faux aujourd'hui déjà, le contrôleur avale l'erreur. Le récrire : le contrôleur passe l'adresse à `service::password::send_reset_link`, l'envoi passe par `notify`, seul point d'envoi de la feature ; `send_template_detached` rend le gabarit tout de suite et détache la livraison ; un rendu qui échoue est journalisé avec l'identifiant du compte et n'atteint jamais la réponse. Citer ```` ```rust file=examples/blog-auth/src/auth/service/mod.rs region=notify ````.
 - [ ] **Step 2 :** le paragraphe « Registering and resending share one service function… » cite la région `register` du contrôleur, qui ne montre plus le partage. Le récrire autour de `verification::send_link` et citer ```` ```rust file=examples/blog-auth/src/auth/service/verification.rs region=send_link ````. Retirer les marqueurs `register` du contrôleur s'ils ne sont plus cités (`grep -rn 'region=register' docs/`).
 - [ ] **Step 3 :** poser les marqueurs `// region: notify` / `// endregion: notify` et `// region: send_link` / `// endregion: send_link` dans l'exemple (doc comprise).
 - [ ] **Step 4 :** `cd docs && npm ci && npm test && npm run build` ; `cargo test -p rbs-cli --test integration_docs` ; `cargo test -p rbs-cli --test integration_examples`.
@@ -432,5 +432,5 @@ git commit -m "refactor(auth): envoie les courriels depuis la couche service" -m
 - [ ] `cargo clippy --workspace --all-targets -- -D warnings`
 - [ ] `cargo test -p rbs-cli --lib`
 - [ ] `cargo test -p rbs-cli --test integration_examples`
-- [ ] Seule, en arrière-plan, sortie vers le scratchpad : `cargo test -p rbs-cli --test integration_auth --no-fail-fast -- --include-ignored` (~500 s) — les deux tests de caractérisation doivent y apparaître et passer.
+- [ ] Seule, en arrière-plan, sortie vers le scratchpad : `cargo test -p rbs-cli --test integration_auth --no-fail-fast -- --include-ignored` (~500 s) : les deux tests de caractérisation doivent y apparaître et passer.
 - [ ] `wc -l` final des contrôleurs et services de `examples/blog-auth/src/auth`.

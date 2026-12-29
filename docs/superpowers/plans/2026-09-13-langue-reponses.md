@@ -1,11 +1,11 @@
-# Langue des réponses HTTP — plan d'implémentation
+# Langue des réponses HTTP · plan d'implémentation
 
 > **Pour les agents :** sous-skill requis : `superpowers:subagent-driven-development`.
 > Les étapes se suivent en cases `- [ ]`.
 
-**But :** tout ce que voit le client HTTP d'un projet engendré — `title`/`detail` des
+**But :** tout ce que voit le client HTTP d'un projet engendré (`title`/`detail` des
 corps problem+json, messages fournis par les gabarits, descriptions communes du document
-OpenAPI — suit la langue du projet, `fr` (défaut) ou `en`.
+OpenAPI) suit la langue du projet, `fr` (défaut) ou `en`.
 
 **Architecture :** `rbs-core` gagne `rbs_core::Lang` et un global de processus
 (`lang::current()`/`lang::set()`), posé par `Config::load()` et résolu paresseusement pour
@@ -43,11 +43,11 @@ autorité ; la lire avant toute tâche).
 | Statut | `title` en | `title` fr | `detail` en | `detail` fr |
 |---|---|---|---|---|
 | 400 | Bad Request | Requête invalide | message de l'appelant | message de l'appelant |
-| 401 | Unauthorized | Authentification requise | — | — |
-| 403 | Forbidden | Accès interdit | — | — |
+| 401 | Unauthorized | Authentification requise | - | - |
+| 403 | Forbidden | Accès interdit | - | - |
 | 404 | Not Found | Introuvable | `{r} not found` | `{r} introuvable` |
 | 409 | Conflict | Conflit | message de l'appelant | message de l'appelant |
-| 422 | Validation failed | Validation échouée | — | — |
+| 422 | Validation failed | Validation échouée | - | - |
 | 500 | Internal Server Error | Erreur interne | `an internal error occurred` | `une erreur interne est survenue` |
 
 `Domain` : `title = code`, `detail = message`, inchangés. `Display` d'`Error` : inchangé.
@@ -86,7 +86,7 @@ langues : inchangé. `NotFound("{@ singular @}")` : inchangé (dérivé d'un ide
 
 ---
 
-### Tâche 1 : le noyau — `Lang`, `[server] lang`, `Error::parts`, descriptions communes
+### Tâche 1 : le noyau · `Lang`, `[server] lang`, `Error::parts`, descriptions communes
 
 **Fichiers :**
 - Créer : `crates/rbs-core/src/lang.rs`
@@ -96,7 +96,7 @@ langues : inchangé. `NotFound("{@ singular @}")` : inchangé (dérivé d'un ide
   `health.rs:280`, `state.rs:133`
 
 **Interfaces produites :**
-- `pub enum rbs_core::Lang { Fr, En }` — `#[non_exhaustive]`, `Default = Fr`,
+- `pub enum rbs_core::Lang { Fr, En }` : `#[non_exhaustive]`, `Default = Fr`,
   `Deserialize` en minuscules, `Clone, Copy, Debug, PartialEq, Eq`.
 - `pub fn rbs_core::lang::current() -> Lang`, `pub fn rbs_core::lang::set(lang: Lang)`.
 - `ServerConfig::lang: Lang` (`#[serde(default)]`).
@@ -293,12 +293,12 @@ fn resolve() -> Lang {
     }
 ```
 
-  Attention : `DEFAULT_TOML` porte déjà une table `[server]` — une seconde table
+  Attention : `DEFAULT_TOML` porte déjà une table `[server]` : une seconde table
   `[server]` est un TOML invalide. Écrire le fichier en entier :
   `"[server]\nport = 8080\nlang = \"en\"\n\n[database]\nurl = \"postgres://localhost/app\"\n"`.
   Corps du test : `Config::load()` → `assert_eq!(config.server.lang, Lang::En)` et
   `assert_eq!(crate::lang::current(), Lang::En)` ; puis réécrire le fichier sans `lang`,
-  recharger, et `assert_eq!(crate::lang::current(), Lang::Fr)` — le test rend le global
+  recharger, et `assert_eq!(crate::lang::current(), Lang::Fr)` : le test rend le global
   dans l'état où il l'a trouvé et prouve les deux sens.
 - [ ] **Étape 6 :** `cargo test -p rbs-core config::tests` → le second test échoue sur
   `current()` (rien ne pose encore la langue).
@@ -349,7 +349,7 @@ impl Error {
   Écrire **toutes** les lignes (9 variantes × 2 langues), pas seulement `NotFound`.
 - [ ] **Étape 10 :** `cargo test -p rbs-core error::tests` → les deux tests paniquent.
 - [ ] **Étape 11 : implémentation.** `parts` porte le `match` actuel d'`into_response`, les
-  littéraux choisis par langue (`match lang { Lang::En => …, Lang::Fr => … }` — le `match`
+  littéraux choisis par langue (`match lang { Lang::En => …, Lang::Fr => … }` : le `match`
   est exhaustif dans la crate malgré `#[non_exhaustive]`). `into_response` devient :
 
 ```rust
@@ -374,7 +374,7 @@ impl Error {
   Les tests existants passant par `into_response` ne doivent plus rien affirmer de
   dépendant de la langue (le global est partagé entre tests parallèles) : retirer les
   assertions sur `title` `"Not Found"`, `"Validation failed"`, `"Internal Server Error"`,
-  `"Bad Request"` et sur `detail` `"utilisateur introuvable"` — la table les prouve
+  `"Bad Request"` et sur `detail` `"utilisateur introuvable"` : la table les prouve
   désormais par `parts`. Garder statut, content-type, `request_id`, non-divulgation, et
   les `detail` fournis par l'appelant (Conflict, BadRequest, Domain), qui ne dépendent pas
   de la langue.
@@ -422,7 +422,7 @@ impl Error {
 - [ ] **Étape 15 :** `cargo fmt --all --check`, `cargo clippy -p rbs-core --all-targets --all-features -- -D warnings`,
   et si l'outil est présent `cargo semver-checks check-release -p rbs-core` (sinon le noter).
 - [ ] **Étape 16 : commit** `feat(core): rend les réponses d'erreur dans la langue du projet`
-  — corps : pourquoi (global de processus, `load()` pose, résolution paresseuse pour
+  : corps : pourquoi (global de processus, `load()` pose, résolution paresseuse pour
   `bin/openapi.rs`, `parts` pure testée sans le global), puis `Vérifications :`.
 
 ---
@@ -569,7 +569,7 @@ rbs generate crud items --fields 'title:string:unique,size:int' --with-upload --
 - [ ] **Étape 2 :** régénérer chaque exemple avec le CLI d'avant et celui d'après, par les
   commandes exactes d'`examples/README.md` (répertoires du scratchpad, jamais dans
   `examples/`), `diff -r` des deux générations ; reporter **ce diff seul** sur les
-  fichiers versionnés — attendu : `lang = "fr"` après `shutdown_timeout_secs = 30`.
+  fichiers versionnés : attendu : `lang = "fr"` après `shutdown_timeout_secs = 30`.
 - [ ] **Étape 3 :** `cargo test -p rbs-cli --test integration_examples` → vert.
 - [ ] **Étape 4 :** dans chaque exemple : `cargo check --all-targets` puis
   `cargo clippy --all-targets -- -D warnings` (le noyau a changé sous eux).
@@ -601,7 +601,7 @@ Un seul test `#[ignore]` : `an_english_project_answers_its_clients_in_english`.
      présentes (un filtre vide sort aussi en 0).
   5. `cargo run --quiet --bin openapi` : `components.responses.NotFound.description ==
      "resource not found"` et le 500 d'une opération `/articles…` vaut `"internal error"`
-     — c'est la résolution paresseuse, sans `Config::load()`.
+     : c'est la résolution paresseuse, sans `Config::load()`.
   6. `cargo build`, `Serveur::lancer(&racine, "demo-api", "info")`, puis :
      - `POST /auth/register` `{email, password}` → 201 ;
      - le même → 409 : `title == "Conflict"`, `detail == "this address is already registered"` ;
@@ -645,7 +645,7 @@ et leurs pendants sous `docs/i18n/fr/docusaurus-plugin-content-docs/current/`.
   un paragraphe sous la section `AGENTS.md` (ne pas renommer le titre : son ancre est
   peut-être liée) disant que la même valeur s'inscrit sous `[server] lang` et décide de la
   langue des réponses, lien vers `errors.md`.
-- [ ] Tutoriels : corps capturés sur un projet `fr` dont le `title` change —
+- [ ] Tutoriels : corps capturés sur un projet `fr` dont le `title` change :
   `auth.md` (401 → `Authentification requise`, 403 → `Accès interdit`), `storage.md`
   (422 → `Validation échouée`) ; recalculer chaque `content-length` en octets UTF-8
   (`printf '%s' '<corps>' | wc -c`).

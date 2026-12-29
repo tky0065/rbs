@@ -1,10 +1,10 @@
-# Templates embarquées — plan d'implémentation
+# Templates embarquées · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** que le binaire `rbs` porte l'arborescence de `templates/project/` en lui, et sache lui substituer un répertoire du disque quand `--template-dir` est passé.
 
-**Architecture:** un énuméré `Source` à deux variantes — `Embarquees`, adossée à un `Dir` `include_dir!`, et `Repertoire(PathBuf)` — et une seule méthode qui rend un `Vec<Fichier>`, chaque `Fichier` portant sa destination et la source non rendue. Les deux variantes passent par le même point de sortie, donc le développement de rbs et l'installation d'un utilisateur exercent le même code.
+**Architecture:** un énuméré `Source` à deux variantes (`Embarquees`, adossée à un `Dir` `include_dir!`, et `Repertoire(PathBuf)`) et une seule méthode qui rend un `Vec<Fichier>`, chaque `Fichier` portant sa destination et la source non rendue. Les deux variantes passent par le même point de sortie, donc le développement de rbs et l'installation d'un utilisateur exercent le même code.
 
 Le retrait du suffixe `.jinja` vit là, et nulle part ailleurs. C'est le seul endroit du CLI qui parcourt les templates ; l'implémenter chez l'appelant reviendrait à le réimplémenter dans `rbs new`, puis dans `rbs add`, puis dans `rbs generate`. La convention est posée au §1 du design du squelette et elle n'est pas cosmétique : un fichier réellement nommé `.gitignore` sous `templates/project/` retirerait des fichiers du suivi du dépôt rbs lui-même.
 
@@ -36,7 +36,7 @@ Les erreurs sont des `io::Error` dont le message nomme le chemin en cause. Un `-
 Quatre tests : la source embarquée restitue les 14 fichiers du squelette avec leurs chemins de sortie ; aucune destination ne porte le suffixe `.jinja` ; un `--template-dir` pointant sur un répertoire temporaire prend le pas sur l'embarqué ; un `--template-dir` inexistant échoue avec un message nommant le chemin.
 
 Run: `cargo test -p rbs-cli`
-Expected: échec de compilation — `Source` et `Fichier` n'existent pas encore.
+Expected: échec de compilation : `Source` et `Fichier` n'existent pas encore.
 
 - [ ] **Step 2 : embarquer l'arborescence**
 

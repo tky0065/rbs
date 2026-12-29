@@ -1,4 +1,4 @@
-# Métadonnées projet — plan d'implémentation
+# Métadonnées projet · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -8,11 +8,11 @@
 
 L'édition passe par `toml_edit` sur un `DocumentMut`, jamais par une sérialisation complète : un `Cargo.toml` est un fichier que le développeur relit et commente, et `rbs add` s'y ajoute au milieu de ses propres dépendances. Sérialiser reviendrait à lui reformater son manifeste à chaque commande.
 
-`ajouter_feature` sort sans toucher au fichier quand la feature est déjà là. L'idempotence de §4.4 est ici et pas ailleurs : elle porte sur `metadata.rbs`, pas sur la présence des fichiers d'une feature, et une commande qui l'appellerait deux fois ne doit rien produire la seconde fois — pas même une réécriture à contenu identique, qui salirait le working tree.
+`ajouter_feature` sort sans toucher au fichier quand la feature est déjà là. L'idempotence de §4.4 est ici et pas ailleurs : elle porte sur `metadata.rbs`, pas sur la présence des fichiers d'une feature, et une commande qui l'appellerait deux fois ne doit rien produire la seconde fois : pas même une réécriture à contenu identique, qui salirait le working tree.
 
 L'absence de la section est l'erreur « ce répertoire n'est pas un projet rbs ». Elle nomme le manifeste : l'utilisateur qui la déclenche s'est presque toujours trompé de répertoire, et c'est le chemin qui le lui dit.
 
-**Ce que la tâche ne peut pas prouver :** que les métadonnées d'un projet *généré* se relisent. `rbs new` n'existe pas avant C7. Le plus proche est de rendre `templates/project/Cargo.toml.jinja` avec le `Renderer` et d'écrire le résultat dans un répertoire temporaire — même contenu, même chemin de code de lecture, seul le déroulement complet du squelette manque.
+**Ce que la tâche ne peut pas prouver :** que les métadonnées d'un projet *généré* se relisent. `rbs new` n'existe pas avant C7. Le plus proche est de rendre `templates/project/Cargo.toml.jinja` avec le `Renderer` et d'écrire le résultat dans un répertoire temporaire : même contenu, même chemin de code de lecture, seul le déroulement complet du squelette manque.
 
 **Tech Stack:** toml_edit 0.25, thiserror 2, tempfile en dev.
 
@@ -38,7 +38,7 @@ L'absence de la section est l'erreur « ce répertoire n'est pas un projet rbs �
 Quatre tests, contre le seul module qu'ils décrivent : les métadonnées d'un manifeste obtenu en rendant `templates/project/Cargo.toml.jinja` puis en l'écrivant dans un répertoire temporaire donnent la version `0.1.0` et la feature `health` ; deux appels de `ajouter_feature` avec la même feature ne laissent qu'une entrée ; un manifeste sans `[package.metadata.rbs]` échoue avec un message portant le chemin du fichier ; l'écriture laisse intacts les commentaires et l'ordre des autres sections.
 
 Run: `cargo test -p rbs-cli`
-Expected: échec — le module `metadata` n'existe pas.
+Expected: échec : le module `metadata` n'existe pas.
 
 ---
 

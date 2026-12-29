@@ -1,4 +1,4 @@
-# Y1 — Page `cli/upgrade`, FR et EN
+# Y1 · Page `cli/upgrade`, FR et EN
 
 **Conception.** La dernière commande du CLI est la seule sans page. Elle en a d'autant plus
 besoin qu'elle est celle qu'on cherche au pire moment : quand un projet ne compile plus
@@ -7,17 +7,17 @@ après une montée de version.
 La page suit le plan de `cli/doctor.md`, qui est le modèle du répertoire : synopsis avec le
 `--help` capturé, ce que la commande touche, la séquence qu'elle déroule, puis les refus.
 
-**Aucun extrait ne s'écrit à la main** — c'est le second critère, et c'est la règle du
+**Aucun extrait ne s'écrit à la main** : c'est le second critère, et c'est la règle du
 dépôt depuis `J3` : les blocs de terminal sont capturés en lançant la commande. Cinq
 sorties à prendre sur le binaire :
 
 1. `rbs upgrade --help` ;
-2. un saut portant une note — celui vers 1.0.0, qui affiche le gel ;
-3. un saut sans note — message neutre, sortie 0 ;
+2. un saut portant une note : celui vers 1.0.0, qui affiche le gel ;
+3. un saut sans note : message neutre, sortie 0 ;
 4. le refus d'un projet postérieur au binaire, qui nomme les deux versions ;
 5. le refus d'un arbre de travail sale, qui nomme les fichiers.
 
-Plus le `git diff --name-only` d'un projet mis à niveau, qui ne rend que `Cargo.toml` —
+Plus le `git diff --name-only` d'un projet mis à niveau, qui ne rend que `Cargo.toml` :
 c'est la propriété que la page doit rendre vérifiable par son lecteur.
 
 **Les deux premières sorties exigent un binaire en 1.0.0**, que le workspace ne porte pas

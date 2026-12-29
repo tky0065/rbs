@@ -5,7 +5,7 @@ title: rbs routes
 
 # `rbs routes`
 
-Lists the project's routes — method, path, `operation_id` and guard — in one command, as a
+Lists the project's routes (method, path, `operation_id` and guard) in one command, as a
 table for a human or as JSON for a script or an agent.
 
 :::note
@@ -60,15 +60,15 @@ Rows are sorted by path, then by method in the order GET, POST, PUT, PATCH, DELE
 other verb comes after them. An operation without an `operation_id` shows `-` in that
 column.
 
-`GARDE` is `bearer` when the operation declares a non-empty `security` — or, when it
-declares none, when the document declares one globally — and `public` otherwise. An
+`GARDE` is `bearer` when the operation declares a non-empty `security` (or, when it
+declares none, when the document declares one globally) and `public` otherwise. An
 explicit empty `security` on an operation makes it public even under a global requirement,
 as OpenAPI specifies. A handler generated under [`auth`](../guides/auth.md) carries
 `security(("bearer" = []))` in its annotation, which is what this column reads.
 
 ## `--json`
 
-An array of objects with four keys, always present — `operation_id` is `null` when the
+An array of objects with four keys, always present: `operation_id` is `null` when the
 operation has none. It is the only thing on standard output: the project's compilation
 goes to standard error.
 
@@ -99,7 +99,7 @@ The block is cut after two entries; the command prints them all.
 Reads a contract already exported by
 [`rbs openapi export --out openapi.json`](./openapi.md) instead of compiling the project.
 The file is relative to the directory the command runs from, and with it `rbs routes` asks
-for nothing else — not even an rbs project around it:
+for nothing else, not even an rbs project around it:
 
 ```bash
 rbs routes --from openapi.json
@@ -111,14 +111,14 @@ toolchain, and the way out when the memorised contract is wrong.
 ## Where the routes come from
 
 From the OpenAPI document, not from the router: the document carries, for every operation,
-its `operation_id` and the token requirement its annotation declares — what the router does
+its `operation_id` and the token requirement its annotation declares: what the router does
 not say. The document is obtained the way [`rbs openapi export`](./openapi.md) and
-[`rbs generate client`](./client.md) obtain it, by running the project's `openapi` binary
-— or by reading what [the memorised contract](./openapi.md#the-memorised-contract) holds
+[`rbs generate client`](./client.md) obtain it, by running the project's `openapi` binary:
+or by reading what [the memorised contract](./openapi.md#the-memorised-contract) holds
 when nothing has moved, which is what makes a second run instant. A route mounted without
 an `#[utoipa::path]` does not show up. It is missing from the document too, and from every
 client generated from it.
 
 The failures are those of `rbs openapi export`, word for word. Under `--json`, the error and
 its remedy both go to standard error. The exit code is 1 for each refusal listed there, a
-fault of the project, and 2 outside a project — see [exit codes](./doctor.md#exit-codes).
+fault of the project, and 2 outside a project: see [exit codes](./doctor.md#exit-codes).

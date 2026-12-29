@@ -18,7 +18,7 @@ Un `#[derive(OpenApi)]`, une liste d'opérations, un modificateur :
 
 L'ancre `// <rbs:openapi>` est l'endroit où `rbs generate crud` écrit. Le CLI ne réécrit
 jamais d'AST : il insère entre des marqueurs en commentaires. Supprimez l'ancre et le CLI
-n'écrit rien — il affiche le bloc à coller plutôt que de deviner où il va.
+n'écrit rien : il affiche le bloc à coller plutôt que de deviner où il va.
 
 Ajouter une opération à la main est le même geste : annoter le handler d'un
 `#[utoipa::path(...)]`, puis le nommer dans `paths(...)`.
@@ -28,7 +28,7 @@ Ajouter une opération à la main est le même geste : annoter le handler d'un
 `modifiers(&CommonResponses)` porte à lui seul toute la documentation des erreurs. Il
 parcourt le document fini et fait trois choses :
 
-- il enregistre le schéma `ProblemDetails` — le type même qui produit les corps d'erreur à
+- il enregistre le schéma `ProblemDetails` : le type même qui produit les corps d'erreur à
   l'exécution, de sorte que le schéma et la réponse ne peuvent pas diverger ;
 - il ajoute une **422** et une **500** à toute opération qui n'en déclare pas déjà une. Ce
   sont les deux seules réponses que *toute* opération peut produire : le runtime valide
@@ -53,14 +53,14 @@ qui est exactement le genre de chose qui cesse d'être vrai à la troisième fea
 | `/docs` | Swagger UI |
 | `/api-docs/openapi.json` | le document lui-même |
 
-`docs.swagger_ui` et `docs.openapi_json` valent `true` par défaut — la documentation doit
+`docs.swagger_ui` et `docs.openapi_json` valent `true` par défaut : la documentation doit
 exister dès la génération du projet ; la couper est un geste de mise en production, pas
 l'état initial. Le [guide de configuration](./configuration.md) dit où les écrire.
 
 Une asymétrie mérite d'être connue, et elle se lit dans le code ci-dessus : Swagger UI
 charge le document par HTTP et monte lui-même cette route. Afficher l'interface implique
 donc d'exposer le document, et le router une seconde fois ferait paniquer Axum au
-démarrage. **Pour n'exposer que le document, coupez `docs.swagger_ui`** — c'est la
+démarrage. **Pour n'exposer que le document, coupez `docs.swagger_ui`** : c'est la
 combinaison qui sert à vérifier un contrat depuis la CI. La combinaison inverse n'existe
 pas, et la demander ne change rien.
 

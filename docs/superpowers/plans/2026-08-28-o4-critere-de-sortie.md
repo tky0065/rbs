@@ -1,16 +1,16 @@
-# O4 — Critère de sortie du jalon
+# O4 · Critère de sortie du jalon
 
 ## Décision
 
 Le premier critère, pris à la lettre, n'est pas rempli : `git diff` depuis la fin du
 second tour du moule rend 18 fichiers et 666 lignes sur `crates/rbs-core/`. Un seul commit
-les porte — la migration des identifiants vers l'anglais du 2026-08-28, qui n'appartient à
+les porte : la migration des identifiants vers l'anglais du 2026-08-28, qui n'appartient à
 aucun lot et que l'encadré de tête du backlog acte déjà.
 
 **Le repère est donc déplacé à ce commit, sur arbitrage demandé.** C'est un changement de
 critère et non une preuve, et il se consigne comme tel, à la manière du premier critère de
-l'exemple compilé en CI. Ce que le critère voulait établir — qu'aucun lot d'intégration n'a
-touché le noyau — reste mesuré, et vaut `0 ligne`.
+l'exemple compilé en CI. Ce que le critère voulait établir (qu'aucun lot d'intégration n'a
+touché le noyau) reste mesuré, et vaut `0 ligne`.
 
 ## Constat
 

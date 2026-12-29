@@ -9,7 +9,7 @@ Deux fragments posent une application Vue 3 dans un projet existant. `rbs add fr
 installe le **socle** : l'application, son routeur, un thème Tailwind v4, quatorze
 composants shadcn-vue vendorisés, et un accueil public. `rbs add frontend-admin` y ajoute le
 **shell d'administration** : quatre écrans de compte et de santé derrière une garde de
-route, et les quatre pages publiques qui y mènent — et, dès lors,
+route, et les quatre pages publiques qui y mènent, et, dès lors,
 [`rbs generate crud`](../cli/generate.md) écrit les écrans d'administration de la table en
 même temps que son entité.
 
@@ -70,13 +70,13 @@ plan pour …/demo
 ```
 
 L'ordre de ces gestes n'est pas décoratif. **Le socle importe le client typé, et ce client
-n'est pas livré** — il est engendré depuis le document OpenAPI de *votre* projet par
+n'est pas livré** : il est engendré depuis le document OpenAPI de *votre* projet par
 [`rbs generate client`](../cli/client.md), parce que le contrat d'un projet n'est pas celui
 d'un autre et qu'un client figé mentirait dès la première route ajoutée. Sautez cette
 commande et `npm run typecheck` s'arrête sur un import que rien n'a écrit. Pas de `--out` :
 sur un projet qui porte `frontend`, la commande écrit déjà là où le socle lit.
 
-La couche de transport appartient au socle et non au shell d'administration — un socle qui
+La couche de transport appartient au socle et non au shell d'administration : un socle qui
 ne saurait pas appeler sa propre API serait une vitrine. La sonde de l'accueil passe par
 elle. Une instance, un endroit ; les seuls `fetch` qui restent dans l'application sont les
 deux routes de documentation que l'accueil interroge, qui ne sont pas des opérations du
@@ -89,20 +89,19 @@ Deux autres lignes comptent au-delà du décompte. `.gitignore` reçoit
 `frontend/node_modules/` et `frontend/dist/`, si bien que le premier `npm install` ne vous
 propose pas trente mille fichiers à commiter. Et `Cargo.toml` ne reçoit rien qui réclame
 Node : **`cargo build` réussit sur une machine qui n'en a pas**, ce qui est la contrepartie
-d'un mécanisme de fragments purement déclaratif — le CLI ne lance aucune commande, donc
+d'un mécanisme de fragments purement déclaratif : le CLI ne lance aucune commande, donc
 jamais `npm`.
 
 ## Le service statique est un module
 
-Le socle ne jette pas un repli dans l'ancre du routeur. Il installe un module — sur la forme
-qu'emploie le fragment `cors` — qui porte sa configuration, ses routes et ses tests, et
+Le socle ne jette pas un repli dans l'ancre du routeur. Il installe un module (sur la forme
+qu'emploie le fragment `cors`) qui porte sa configuration, ses routes et ses tests, et
 l'ancre ne reçoit qu'un appel.
 
 ```rust file=examples/admin-console/src/modules/frontend/mod.rs region=repli
 ```
 
-Un repli plutôt que des routes nommées est tout le mécanisme : ce qui est monté ailleurs —
-votre API, `/health`, le document OpenAPI — est trouvé avant lui, et il ne peut donc masquer
+Un repli plutôt que des routes nommées est tout le mécanisme : ce qui est monté ailleurs (votre API, `/health`, le document OpenAPI) est trouvé avant lui, et il ne peut donc masquer
 aucune route du service. C'est aussi ce qui rend l'application sur un rechargement en route
 profonde, au lieu d'un 404.
 
@@ -117,8 +116,8 @@ basculer ni serveur à relancer. Le coût est un appel système, sur le seul che
 
 Le mécanisme des fragments est déclaratif : aucun hook, aucune exécution de commande. Le CLI
 ne peut donc pas installer les dépendances du client pour vous, et le build est absent au
-premier `cargo run`. Plutôt qu'un 404, le module sert alors une page autonome — sans
-dépendance, sur des polices système, composée dans le monde visuel du projet — qui imprime le
+premier `cargo run`. Plutôt qu'un 404, le module sert alors une page autonome (sans
+dépendance, sur des polices système, composée dans le monde visuel du projet) qui imprime le
 nom du projet, l'état réel de sa base et les commandes qu'il reste à taper.
 
 C'est la contrainte transformée en premier contact. Elle disparaît d'elle-même.
@@ -130,7 +129,7 @@ C'est la contrainte transformée en premier contact. Elle disparaît d'elle-mêm
 
 `dir` est l'endroit où le build atterrit, `index` le fichier que le repli sert pour une route
 profonde. Les deux suivent le mécanisme de configuration du projet, si bien que
-`RBS_FRONTEND__DIR` remplace `dir` sans toucher au fichier — voir
+`RBS_FRONTEND__DIR` remplace `dir` sans toucher au fichier : voir
 [Configuration](./configuration.md).
 
 ## L'accueil
@@ -141,15 +140,15 @@ OpenAPI que le service sert déjà, et montre une commande `curl` qui marche. Au
 remplissage, aucune affirmation inventée : rien sur la page n'a besoin d'être vidé avant
 qu'on s'en serve.
 
-Sa structure est celle d'une vitrine — sonde, essai, routes, documentation, composants — pour
+Sa structure est celle d'une vitrine (sonde, essai, routes, documentation, composants) pour
 qu'on la remplace section par section vers une vraie page produit. Elle reste lisible sur
 téléphone, et respecte `prefers-reduced-motion`.
 
 ## Le monde visuel
 
 Le monde est celui des **bandes de listing** : papier en continu, marge perforée, encre de
-ruban d'impact. C'est un refus délibéré du standard de la catégorie — fond charbon, dégradé
-maillé, accent néon — et
+ruban d'impact. C'est un refus délibéré du standard de la catégorie (fond charbon, dégradé
+maillé, accent néon) et
 [ADR-0002](https://github.com/tky0065/rbs/blob/main/docs/adr/0002-monde-visuel-bandes-de-listing.md)
 consigne les trois directions écartées avec lui.
 
@@ -158,8 +157,7 @@ non un fond, donc aucun contenu ne repose sur du blanc indifférencié ; la hié
 par contraste d'échelle seul, sans niveau intermédiaire ; et tout élément graphique est un
 caractère, un filet ou une perforation.
 
-**Aucun emoji.** Les icônes vectorielles sont admises là où elles sont une affordance —
-chevron d'un menu, croix d'une boîte de dialogue, flèche de tri — jamais comme ornement. Sur
+**Aucun emoji.** Les icônes vectorielles sont admises là où elles sont une affordance (chevron d'un menu, croix d'une boîte de dialogue, flèche de tri) jamais comme ornement. Sur
 la page d'amorçage, qui n'a pas accès au registre npm, elles sont en SVG écrit à la main.
 
 Le monde est entièrement tokenisé. Le remplacer revient à réécrire le bloc de thème, `@theme`
@@ -169,12 +167,12 @@ connaissent que les rôles que ce bloc définit.
 **Deux jeux de valeurs, un seul interrupteur.** Un second bloc, `:root.sombre`, donne aux
 mêmes rôles leurs valeurs de papier carbone ; `frontend/src/lib/theme.ts` pose cette classe
 sur la racine du document au démarrage, à partir du choix retenu ou, à défaut, de la
-préférence du système. La variante sombre s'allume donc sur un projet à socle seul — le
+préférence du système. La variante sombre s'allume donc sur un projet à socle seul : le
 shell d'administration n'ajoute que l'interrupteur qui la bascule.
 
 ## Ce que le shell d'administration ajoute
 
-Vingt et un fichiers, dans l'arbre que le socle a posé — une application, deux régimes de route.
+Vingt et un fichiers, dans l'arbre que le socle a posé : une application, deux régimes de route.
 Le shell exige [`auth`](./auth.md), qui tire à son tour `mail` et `rate-limit` : tous
 descendent d'un seul plan, nommés avant que rien ne soit écrit.
 
@@ -231,7 +229,7 @@ l'instanciant, et les gestes du socle s'affichent avant les siens.
 
 Tout ce que le shell ajoute à la couche de transport est un en-tête.
 `frontend/src/api/entetes.ts` lit le jeton d'accès et rend un en-tête `authorization`, et
-le `src/api/index.ts` du socle le découvre comme le routeur découvre un montage — un
+le `src/api/index.ts` du socle le découvre comme le routeur découvre un montage : un
 fragment ne peut pas redéposer un fichier qu'un autre a posé.
 
 ### Huit écrans, chacun adossé à une vraie route
@@ -239,33 +237,33 @@ fragment ne peut pas redéposer un fichier qu'un autre a posé.
 Quatre vivent derrière la garde : un tableau de bord qui montre les sondes réelles, la
 version et le nombre de routes montées lu dans le document OpenAPI ; les sessions ouvertes
 avec leur révocation unitaire et globale ; et le profil, qui *écrit* désormais autant qu'il
-lit — `PATCH /auth/me` change l'adresse qu'il montre, retire la preuve qui portait sur
+lit : `PATCH /auth/me` change l'adresse qu'il montre, retire la preuve qui portait sur
 l'ancienne, et envoie un lien de vérification neuf.
 
 Quatre sont publiques, parce qu'une garde sans autre page que la connexion enfermerait
 dehors qui n'a pas encore de compte, qui a perdu son mot de passe, ou dont l'adresse attend
 sa preuve : la connexion avec son dialogue de réinitialisation, l'inscription, l'écran du
 nouveau mot de passe, et l'écran de preuve d'adresse avec son renvoi. Les deux derniers
-lisent le jeton que porte le lien du courriel — dans le *fragment* de l'URL, qu'un
-navigateur n'envoie jamais au serveur — par un seul module qu'ils partagent.
+lisent le jeton que porte le lien du courriel (dans le *fragment* de l'URL, qu'un
+navigateur n'envoie jamais au serveur) par un seul module qu'ils partagent.
 
 Elles vivent hors du shell, et hors du rail : le rail est la navigation d'un espace
 authentifié, et la connexion n'y a jamais figuré non plus. Les trois chemins qu'`auth` met
-dans ses courriels — `/forgot-password`, `/reset-password`, `/verify-email` — sont les alias
+dans ses courriels (`/forgot-password`, `/reset-password`, `/verify-email`) sont les alias
 de trois d'entre elles : le fragment les compose depuis `app_url` sans rien savoir d'un
 shell posé à côté, c'est donc au shell de les servir, et un alias les sert sans redirection,
 qui aurait perdu le jeton.
 
 L'inscription demande `GET /auth/registration` avant de montrer son formulaire, et affiche
 le refus à la place quand `registration_enabled` vaut `false` ; la connexion retire dans le
-même cas le lien qui y mène. Chaque écran est adossé à une route qu'`auth` expose réellement
-— aucun ne montre un chiffre que personne ne sert, et aucune route qu'`auth` expose ne reste
+même cas le lien qui y mène. Chaque écran est adossé à une route qu'`auth` expose réellement :
+aucun ne montre un chiffre que personne ne sert, et aucune route qu'`auth` expose ne reste
 sans appelant.
 
 ### Le transport des jetons, et ce qu'il coûte
 
-`auth` rend une paire en JSON — un jeton d'accès signé de courte durée, un jeton de
-rafraîchissement opaque de longue durée — présentée en en-tête `Authorization`, sans cookie
+`auth` rend une paire en JSON (un jeton d'accès signé de courte durée, un jeton de
+rafraîchissement opaque de longue durée) présentée en en-tête `Authorization`, sans cookie
 ni session côté serveur. Le client conserve donc **le jeton d'accès en mémoire et le jeton de
 rafraîchissement dans le stockage local** :
 
@@ -275,7 +273,7 @@ rafraîchissement dans le stockage local** :
 Le prix est réel et il est assumé : un script injecté dans cette application lit le stockage
 local et repart avec une session de longue durée, là où le jeton d'accès, lui, n'aurait pas
 survécu à l'onglet. L'alternative sûre est un flux par cookie `HttpOnly`, qui demande de
-modifier le fragment `auth` côté serveur — un autre chantier, pas un réglage d'ici. En
+modifier le fragment `auth` côté serveur : un autre chantier, pas un réglage d'ici. En
 attendant, `POST /auth/logout` révoque la session côté serveur, et l'écran des sessions coupe
 un accès qu'on ne reconnaît pas.
 
@@ -290,7 +288,7 @@ nouveau.
 ## Les écrans engendrés
 
 Sur un projet qui porte le shell, `rbs generate crud` écrit l'écran d'administration de la
-table — liste filtrée, formulaire, détail — en plus de l'entité, de sa migration et de ses
+table (liste filtrée, formulaire, détail) en plus de l'entité, de sa migration et de ses
 routes fermées. **Aucun drapeau ne le demande** : la commande lit les fragments installés et
 adapte sa sortie, exactement comme elle écrit des routes fermées dès qu'`auth` est là.
 `--no-admin` est la sortie de secours, pour une table que personne ne doit administrer depuis
@@ -301,7 +299,7 @@ l'origine dans le hors-périmètre de la feuille de route ;
 [ADR-0003](https://github.com/tky0065/rbs/blob/main/docs/adr/0003-ecrans-d-administration-engendres.md)
 le renverse et abroge
 [ADR-0001](https://github.com/tky0065/rbs/blob/main/docs/adr/0001-squelette-admin-plutot-qu-interface-engendree.md),
-dont l'analyse du coût reste juste — seul l'arbitrage a changé. Ce qui reste hors périmètre
+dont l'analyse du coût reste juste : seul l'arbitrage a changé. Ce qui reste hors périmètre
 est le moteur générique piloté par le document OpenAPI à l'exécution : des écrans qu'on ne
 personnalise pas sans forker le moteur contredisent la règle selon laquelle le code engendré
 est fait pour être modifié. Un écran engendré appartient à son auteur dès qu'il est écrit.
@@ -311,7 +309,7 @@ L'écran se monte par **deux ancres, et deux seulement**. La table de routage :
 ```ts file=examples/admin-console/frontend/src/admin/montage.ts region=montage
 ```
 
-Et le rail, dont le shell parcourt les entrées deux fois — un rail à demeure au-delà de la
+Et le rail, dont le shell parcourt les entrées deux fois : un rail à demeure au-delà de la
 largeur d'un ordinateur portable, un panneau latéral en deçà :
 
 ```ts file=examples/admin-console/frontend/src/admin/rail.ts
@@ -319,14 +317,14 @@ largeur d'un ordinateur portable, un panneau latéral en deçà :
 
 Il n'y a pas de troisième ancre pour déclarer le module : en TypeScript, l'import qui donne
 son composant à la route *est* la déclaration, là où Rust demande un `pub mod` distinct du
-montage. Les deux entrées ci-dessus sont de la même forme — la première est l'écran de
+montage. Les deux entrées ci-dessus sont de la même forme : la première est l'écran de
 démonstration que le fragment dépose, la seconde celui que la commande a engendré.
 
 ### Une seule template, deux producteurs
 
 L'écran de démonstration et chaque écran engendré sortent de la **même template**. Le
 fragment la rend une fois pour une entité de démonstration ; la commande la rend pour chaque
-table réelle. Ce qu'on voit à l'installation est donc exactement ce qu'on obtiendra ensuite —
+table réelle. Ce qu'on voit à l'installation est donc exactement ce qu'on obtiendra ensuite,
 ce qui n'était vrai dans aucune des deux autres options : un shell sans écran de
 démonstration ouvre sur un espace vide et muet, et un écran de démonstration distinct du
 gabarit en diverge.
@@ -338,7 +336,7 @@ commande les rend sur le client typé :
 ```ts file=examples/admin-console/frontend/src/admin/vues/Incidents.vue region=source
 ```
 
-Tout ce qui suit — filtre, tri, pagination, formulaire, détail, rendu — ne connaît que
+Tout ce qui suit (filtre, tri, pagination, formulaire, détail, rendu) ne connaît que
 `Ligne`, `Requete` et `Formulaire`, et ne change pas d'une table à l'autre.
 
 ### Ce que porte le formulaire
@@ -347,7 +345,7 @@ Un contrôle par colonne déclarée : un champ texte pour une chaîne, un texte 
 UUID ; un sélecteur pour une référence, décrit plus bas ; le champ numérique du navigateur pour un entier ou un flottant ; un champ
 texte pour un décimal, que le contrat porte en chaîne afin qu'un nombre JavaScript n'en perde
 pas les centimes ; une case à cocher pour un booléen ; les contrôles natifs de date et
-d'instant, dont la sortie est exactement le format que le contrat attend — le fuseau de
+d'instant, dont la sortie est exactement le format que le contrat attend : le fuseau de
 l'instant se repose à l'envoi ; et une liste pour une énumération, typée comme l'union des
 valeurs qu'elle déclare.
 
@@ -372,12 +370,12 @@ autre, se lit dans [Relations](./relations.md#sur-lécran-dadministration).
 
 Le libellé se résout dans l'écran, pas sur le serveur : l'API engendrée garde son contrat.
 Après chaque page chargée, l'écran demande une fois à chaque cible les libellés des
-identifiants qu'il montre, par `{ "id": { "in": [...] } }` — l'opérateur que décrit
-[Filtrage](./filtering.md) —, et les fusionne avec ceux qu'il connaît déjà, si bien
+identifiants qu'il montre, par `{ "id": { "in": [...] } }` (l'opérateur que décrit
+[Filtrage](./filtering.md)), et les fusionne avec ceux qu'il connaît déjà, si bien
 qu'ouvrir un détail ne fait pas oublier au reste de la page ses libellés. Tant qu'un libellé
 n'est pas arrivé, ou s'il ne peut pas se lire, la cellule montre l'identifiant raccourci,
 `01a0ce7c…` : une panne n'arrête jamais la table et ne lève aucune notification. Une colonne
-référence ne se trie pas — trier des UUID ne veut rien dire, et trier par libellé
+référence ne se trie pas : trier des UUID ne veut rien dire, et trier par libellé
 demanderait une jointure que le serveur ne fait pas.
 
 Les deux pièces sont génériques, une par projet, sous `frontend/src/admin/references/` :
@@ -389,7 +387,7 @@ porte que les deux fonctions qui les lient à ses cibles :
 ```
 
 Une référence à `users` passe par `POST /users/filter`, que seul un administrateur peut
-appeler — les adresses de tous les comptes sont une donnée personnelle, et l'espace
+appeler : les adresses de tous les comptes sont une donnée personnelle, et l'espace
 d'administration lui-même est ouvert à toute session. Un compte de rôle `user` voit donc des
 identifiants raccourcis dans la colonne de l'auteur, et le sélecteur affiche « Réservé aux
 administrateurs » à la place des résultats. La route et ses droits sont dans
@@ -399,7 +397,7 @@ administrateurs » à la place des résultats. La route et ses droits sont dans
 
 L'écran est du code ordinaire, qui vous appartient. Régénérer une table dont les colonnes ont
 changé passe par la porte habituelle : le plan signale l'écran en conflit, et seul `--force`
-l'écrase — le même contrat qu'offre [`rbs generate client`](../cli/client.md). Les deux
+l'écrase : le même contrat qu'offre [`rbs generate client`](../cli/client.md). Les deux
 ancres sont idempotentes, si bien qu'une régénération n'ajoute ni seconde route ni seconde
 entrée de rail.
 
@@ -413,7 +411,7 @@ Le fragment écrit ses raccourcis dans le
 [`Makefile`](../cli/new.md#les-raccourcis-du-projet) en s'installant : `make front` pour le
 serveur de développement, `make front-build` pour le build que sert le binaire, `make
 typecheck` pour `vue-tsc`. Il y ajoute aussi sa moitié de `make dev`, qui mène dès lors le
-binaire et Vite de front, dans un même groupe de processus — un seul Ctrl-C arrête les deux.
+binaire et Vite de front, dans un même groupe de processus : un seul Ctrl-C arrête les deux.
 
 En production, le binaire sert le build lui-même : ni second serveur, ni reverse proxy. En
 développement, `npm run dev` sert le client sur le port de Vite avec son rechargement à
@@ -424,7 +422,7 @@ chaud, et relaie au binaire ce qu'il ne sert pas lui-même :
 
 Une route que votre projet ajoute se déclare là aussi, faute de quoi elle ne répondra qu'une
 fois le build en place. `rbs generate crud` y inscrit lui-même la sienne, dans l'ancre
-`// <rbs:vite_proxy>` — `'/articles',` pour une table nommée `articles` — si bien qu'un écran
+`// <rbs:vite_proxy>` (`'/articles',` pour une table nommée `articles`) si bien qu'un écran
 engendré fonctionne sous `npm run dev` sans une ligne à ajouter ; une route que vous écrivez
 vous-même se déclare à côté, à la main. Le relais est aussi la raison pour laquelle
 l'installation par défaut n'a pas besoin de CORS : le navigateur ne voit qu'une origine. [`rbs add cors`](../cli/add.md#les-features) vise le cas où le client est
@@ -444,7 +442,7 @@ cargo test --workspace modules::frontend
 Node n'y est pour rien : ce sont des tests Rust sur le repli, et ils passent sur une machine
 qui n'a jamais vu `npm`.
 
-Du côté de rbs lui-même, `examples/admin-console` est le seul exemple construit deux fois —
+Du côté de rbs lui-même, `examples/admin-console` est le seul exemple construit deux fois :
 en Rust comme les quatre autres, et côté client par un job de CI dédié qui régénère le client
 typé, installe les dépendances, vérifie les types et construit. Sans lui, plusieurs centaines
 de lignes de TypeScript ne seraient compilées nulle part.
@@ -458,5 +456,5 @@ propriétaire sera de réécrire les textes. Les réécrire, c'est éditer les f
 
 L'embarquement du build dans le binaire Rust est hors périmètre : il rendrait `cargo build`
 dépendant d'une construction npm préalable. Tenir à jour les composants vendorisés est une
-tâche de maintenance récurrente, et non un mécanisme — le thème est inliné à la main
+tâche de maintenance récurrente, et non un mécanisme : le thème est inliné à la main
 précisément pour que l'installation ne dépende d'aucun générateur tiers.

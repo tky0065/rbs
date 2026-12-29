@@ -1,4 +1,4 @@
-# W1 — `cargo-semver-checks` en CI
+# W1 · `cargo-semver-checks` en CI
 
 **Conception.** L'outil répond à une question qu'aucun instantané textuel ne pose : *ce
 changement est-il une rupture ?* Un diff d'API répond « l'API a-t-elle changé ? », question
@@ -21,7 +21,7 @@ plus.
 plus `auth`, et sa surface publique change avec eux : les features par défaut ratent `auth`,
 `--all-features` analyse des combinaisons qu'aucun projet réel n'active. Le manifeste
 déclare déjà `[package.metadata.docs.rs] all-features = true`, ce qui penche pour la
-surface complète — à confirmer en lançant les deux et en comparant ce que chacun voit.
+surface complète : à confirmer en lançant les deux et en comparant ce que chacun voit.
 
 **L'instrument se prouve en le mordant**, comme `V2`, `J3`, `O2` et la garde de version :
 une variante retirée d'`Error` doit rendre un verdict rouge **nommant l'item**. Un

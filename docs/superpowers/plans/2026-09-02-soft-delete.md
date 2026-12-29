@@ -1,10 +1,10 @@
-# `rbs generate crud --soft-delete` — plan d'implémentation
+# `rbs generate crud --soft-delete` · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Un drapeau `--soft-delete` sur `rbs generate crud` qui rend le `DELETE` logique — la ligne reste, marquée d'une date — sans que le contrat HTTP du projet engendré change d'un octet.
+**Goal:** Un drapeau `--soft-delete` sur `rbs generate crud` qui rend le `DELETE` logique (la ligne reste, marquée d'une date) sans que le contrat HTTP du projet engendré change d'un octet.
 
-**Architecture:** Le drapeau descend jusqu'à `Feature`, que les templates lisent. Trois templates changent : la migration (colonne, index, unicité déplacée dans un index partiel branché sur le moteur), le modèle (le champ), et le repository — seule couche autorisée à construire une requête, donc seule à filtrer les lignes supprimées et à réécrire le `delete`.
+**Architecture:** Le drapeau descend jusqu'à `Feature`, que les templates lisent. Trois templates changent : la migration (colonne, index, unicité déplacée dans un index partiel branché sur le moteur), le modèle (le champ), et le repository : seule couche autorisée à construire une requête, donc seule à filtrer les lignes supprimées et à réécrire le `delete`.
 
 **Tech Stack:** Rust 2024, clap (dérive), minijinja aux délimiteurs `{@ @}`, SeaORM 2.0.2 / sea-query 1.0.2, `assert_cmd` + `testcontainers` pour les bancs.
 
@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - **Délimiteurs minijinja alternatifs** : les expressions s'écrivent `{@ variable @}`, jamais `{{ }}` (`crates/rbs-cli/src/template.rs:19-22`). Les blocs `{% %}` et commentaires `{# #}` gardent la syntaxe Jinja.
-- **`UndefinedBehavior::Strict`** (`template.rs:26`) : une variable référencée par une template et absente du contexte **fait échouer le rendu**. Trois générateurs reconstruisent leur contexte au lieu de sérialiser `Feature` — `filter.rs:44`, `tests_http.rs:36`, `seed.rs:30` — et ne recevront `soft_delete` que si leur template le référence. Aucune ne le référencera dans ce plan.
+- **`UndefinedBehavior::Strict`** (`template.rs:26`) : une variable référencée par une template et absente du contexte **fait échouer le rendu**. Trois générateurs reconstruisent leur contexte au lieu de sérialiser `Feature` (`filter.rs:44`, `tests_http.rs:36`, `seed.rs:30`) et ne recevront `soft_delete` que si leur template le référence. Aucune ne le référencera dans ce plan.
 - **Les templates écrivent ce que rustfmt écrirait**, elles ne le laissent pas rattraper : seuils de 100 colonnes (`max_width`), 98 pour un `use`, 60 pour une chaîne (`chain_width`) et pour les arguments d'un appel (`fn_call_width`). Les macros `entete` et `chaine` de `repository.rs.jinja:7-36` sont là pour ça.
 - **Un commentaire explique le *pourquoi*, jamais le *quoi*.** Le code engendré ne commente que ses points d'extension et ses pièges ; pas de bandeau « généré, ne pas modifier ».
 - Un fichier de feature au-delà de ~200 lignes signale une feature à scinder.
@@ -45,7 +45,7 @@
 
 **Files:**
 - Modify: `crates/rbs-cli/src/lib.rs:93-115` (le `match command` et l'appel), `:455-478` (la fonction `generate`)
-- Test: `crates/rbs-cli/src/lib.rs` — aucun test nouveau ; les tests existants sont le filet.
+- Test: `crates/rbs-cli/src/lib.rs` : aucun test nouveau ; les tests existants sont le filet.
 
 **Interfaces:**
 - Consomme : `generate::command::Options` (`command.rs:24-39`), déjà une struct.
@@ -58,7 +58,7 @@
 - [ ] **Step 1: Établir le vert de départ**
 
 Run: `cargo test -p rbs-cli --lib 2>&1 | tail -5`
-Expected: PASS. **Noter le nombre exact de tests** — il doit être identique à la fin de la tâche.
+Expected: PASS. **Noter le nombre exact de tests** : il doit être identique à la fin de la tâche.
 
 - [ ] **Step 2: Écrire la struct et la fonction**
 
@@ -239,7 +239,7 @@ Dans `crates/rbs-cli/src/cli.rs`, `mod tests`, à côté des tests de drapeaux e
 - [ ] **Step 2: Lancer les tests pour les voir échouer**
 
 Run: `cargo test -p rbs-cli --lib soft_delet 2>&1 | tail -20`
-Expected: FAIL à la compilation — `no method named 'soft_deleting'` et `struct 'Crud' has no field named 'soft_delete'`.
+Expected: FAIL à la compilation : `no method named 'soft_deleting'` et `struct 'Crud' has no field named 'soft_delete'`.
 
 - [ ] **Step 3: Déclarer le drapeau**
 
@@ -399,7 +399,7 @@ EOF
 
 - [ ] **Step 1: Écrire les tests qui échouent**
 
-Dans `crates/rbs-cli/src/generate/entity.rs`, `mod tests` — reprendre le helper local du module (celui qui parse les champs et appelle `render`) et ajouter :
+Dans `crates/rbs-cli/src/generate/entity.rs`, `mod tests` : reprendre le helper local du module (celui qui parse les champs et appelle `render`) et ajouter :
 
 ```rust
     #[test]
@@ -426,7 +426,7 @@ Dans `crates/rbs-cli/src/generate/entity.rs`, `mod tests` — reprendre le helpe
     }
 ```
 
-Dans `crates/rbs-cli/src/generate/migration.rs`, `mod tests` — reprendre le helper local du module :
+Dans `crates/rbs-cli/src/generate/migration.rs`, `mod tests` : reprendre le helper local du module :
 
 ```rust
     #[test]
@@ -601,7 +601,7 @@ et, dans la forme longue de la même boucle, remplacer
 {%- endif %}
 ```
 
-**Note sur les imports du code engendré :** `sea_orm_migration::prelude::*` met `Index`, `Expr`, `ConditionalStatement` (qui porte `and_where`) et `sea_orm` à portée — vérifié dans `sea-orm-migration-2.0.2/src/prelude.rs`. `DbBackend` n'y est pas ré-exporté nu, d'où le chemin qualifié `sea_orm::DbBackend::MySql`. `matches!` évite de dépendre d'un `PartialEq` sur l'énumération.
+**Note sur les imports du code engendré :** `sea_orm_migration::prelude::*` met `Index`, `Expr`, `ConditionalStatement` (qui porte `and_where`) et `sea_orm` à portée : vérifié dans `sea-orm-migration-2.0.2/src/prelude.rs`. `DbBackend` n'y est pas ré-exporté nu, d'où le chemin qualifié `sea_orm::DbBackend::MySql`. `matches!` évite de dépendre d'un `PartialEq` sur l'énumération.
 
 - [ ] **Step 5: Lancer les tests pour les voir passer**
 
@@ -611,7 +611,7 @@ Expected: PASS.
 - [ ] **Step 6: Vérifier la conformité rustfmt du rendu**
 
 Run: `cargo test -p rbs-cli --lib -- migration::tests::the_render_is_already_what_rustfmt_would_write --exact` (ou le nom exact du test de divergence du module).
-Expected: PASS. Si la plage de divergence a bougé, **ajuster la template**, pas le test — c'est la template qui doit écrire ce que rustfmt écrirait. Un blanc perdu par un `-%}` n'est vu que par `integration_examples` : le rattraper ici.
+Expected: PASS. Si la plage de divergence a bougé, **ajuster la template**, pas le test : c'est la template qui doit écrire ce que rustfmt écrirait. Un blanc perdu par un `-%}` n'est vu que par `integration_examples` : le rattraper ici.
 
 - [ ] **Step 7: Commit**
 
@@ -646,7 +646,7 @@ EOF
 
 **Interfaces:**
 - Consomme : la clé `soft_delete`, la colonne `DeletedAt` de la Task 3.
-- Produit : un `repository.rs` engendré dont `list`, `filter` et `find` écartent les lignes supprimées et dont `delete` les marque. La signature `delete(db, id) -> Result<bool>` **ne change pas** — `service.rs.jinja` et son `Error::NotFound` restent intacts.
+- Produit : un `repository.rs` engendré dont `list`, `filter` et `find` écartent les lignes supprimées et dont `delete` les marque. La signature `delete(db, id) -> Result<bool>` **ne change pas** : `service.rs.jinja` et son `Error::NotFound` restent intacts.
 
 - [ ] **Step 1: Écrire les tests qui échouent**
 
@@ -845,7 +845,7 @@ EOF
 - Consomme : rien de nouveau.
 - Produit : une assertion supplémentaire dans les scénarios HTTP engendrés, **inconditionnelle**.
 
-**Pourquoi inconditionnelle, contre ce que la spec annonçait :** la spec prévoyait de passer `soft_delete` au contexte reconstruit de `tests_http.rs:36-56`. C'est inutile — « un second DELETE répond 404 » est vrai des deux côtés du drapeau (en suppression physique, `rows_affected` vaut 0). L'assertion renforce donc la suite existante au lieu de se dédoubler, et un contexte de moins est à tenir en cohérence.
+**Pourquoi inconditionnelle, contre ce que la spec annonçait :** la spec prévoyait de passer `soft_delete` au contexte reconstruit de `tests_http.rs:36-56`. C'est inutile : « un second DELETE répond 404 » est vrai des deux côtés du drapeau (en suppression physique, `rows_affected` vaut 0). L'assertion renforce donc la suite existante au lieu de se dédoubler, et un contexte de moins est à tenir en cohérence.
 
 - [ ] **Step 1: Écrire le test qui échoue**
 
@@ -902,7 +902,7 @@ Expected: PASS.
 La template des tests a changé : les quatre projets d'`examples/` portent chacun ce fichier, et `integration_examples` compare octet à octet.
 
 Run: `cat examples/README.md | grep -n "generate crud" -B 6 | head -40`
-Puis rejouer, **par diff entre deux générations et jamais par écrasement**, la commande de régénération de chaque exemple, en reportant le seul écart attendu — les quatre lignes ajoutées au scénario de suppression.
+Puis rejouer, **par diff entre deux générations et jamais par écrasement**, la commande de régénération de chaque exemple, en reportant le seul écart attendu : les quatre lignes ajoutées au scénario de suppression.
 
 Run: `cargo test -p rbs-cli --test integration_examples -- --include-ignored 2>&1 | tail -20`
 Expected: 17 passés, aucune dérive.
@@ -930,7 +930,7 @@ EOF
 
 ---
 
-### Task 6: Le banc — la migration s'applique vraiment
+### Task 6: Le banc · la migration s'applique vraiment
 
 **Files:**
 - Create: un test `#[ignore]` dans `crates/rbs-cli/tests/integration_crud.rs`
@@ -940,7 +940,7 @@ EOF
 - Consomme : tout ce qui précède ; `bench::Project::fresh()`, `bench::TestDatabase::start()`, `Project::migrate(url)`, `Project::compile()`, `Project::test_of(...)` (`crates/rbs-cli/src/generate/bench.rs:36, 137, 291, 374, 464`).
 - Produit : la seule preuve que la migration engendrée est du SQL valide. Les tests unitaires ne lisent qu'une chaîne de caractères.
 
-**Nom de feature et de migration :** utiliser `soft_articles`, jamais `articles` — `static CARGO: Mutex<()>` sérialise les invocations mais les projets partagent `target/rbs-integration`, et deux bancs de même nom de migration se marcheraient dessus.
+**Nom de feature et de migration :** utiliser `soft_articles`, jamais `articles` : `static CARGO: Mutex<()>` sérialise les invocations mais les projets partagent `target/rbs-integration`, et deux bancs de même nom de migration se marcheraient dessus.
 
 - [ ] **Step 1: Écrire le test**
 
@@ -1043,7 +1043,7 @@ Dans `CHANGELOG.fr.md`, la note française correspondante, au même endroit.
 
 - [ ] **Step 3: Écrire les deux sections de guide**
 
-Une section dans chaque langue couvrant : ce que le drapeau change (rien, vu du client), la colonne, l'index partiel et sa limite MySQL, et ce que le drapeau **ne fait pas** — ni route de restauration, ni `?include_deleted`, ni purge. Restaurer se fait en SQL.
+Une section dans chaque langue couvrant : ce que le drapeau change (rien, vu du client), la colonne, l'index partiel et sa limite MySQL, et ce que le drapeau **ne fait pas** : ni route de restauration, ni `?include_deleted`, ni purge. Restaurer se fait en SQL.
 
 - [ ] **Step 4: Vérifier la parité**
 
@@ -1119,7 +1119,7 @@ Dans `IMPROVE.md`, cocher la ligne 74 : `- [x]` et, en fin de ligne, ` — Fait 
 | Imports conditionnés | Task 4, test `an_ordinary_repository_imports_only_what_it_uses` |
 | Le tuple devient une struct | Task 1 |
 | `serialize_struct` incrémenté | Task 2, Step 5 |
-| Les huit tests unitaires nommés | Tasks 2 à 4 — noms repris tels quels |
+| Les huit tests unitaires nommés | Tasks 2 à 4 : noms repris tels quels |
 | Bancs PostgreSQL et SQLite, aveu MySQL | Task 6 |
 | CHANGELOG ×2, guide ×2 | Task 7 |
 
@@ -1128,4 +1128,4 @@ Dans `IMPROVE.md`, cocher la ligne 74 : `- [x]` et, en fin de ligne, ` — Fait 
 1. **`tests_http.rs` ne reçoit pas `soft_delete`** (Task 5). L'assertion utile vaut des deux côtés du drapeau : la conditionner la dédoublerait pour rien, et un contexte reconstruit de moins reste à tenir en cohérence.
 2. **Le test `every_read_hides_the_deleted_rows` compte trois occurrences** de `is_null()`, là où la spec en décrivait deux lectures : le `delete` en porte une troisième, et c'est elle qui tient le 404 du second appel.
 
-**Cohérence des types :** `Feature::soft_deleting()` (Task 2) → clé `soft_delete` (Task 2) → lue par les trois templates (Tasks 3-4). `Error::SoftDeleteColonneReservee { colonne }` défini et testé en Task 2, nulle part ailleurs. `delete(db, id) -> Result<bool>` inchangée, donc `service.rs.jinja` n'apparaît dans aucune tâche — c'est voulu, et le banc de la Task 6 le vérifie en compilant.
+**Cohérence des types :** `Feature::soft_deleting()` (Task 2) → clé `soft_delete` (Task 2) → lue par les trois templates (Tasks 3-4). `Error::SoftDeleteColonneReservee { colonne }` défini et testé en Task 2, nulle part ailleurs. `delete(db, id) -> Result<bool>` inchangée, donc `service.rs.jinja` n'apparaît dans aucune tâche : c'est voulu, et le banc de la Task 6 le vérifie en compilant.

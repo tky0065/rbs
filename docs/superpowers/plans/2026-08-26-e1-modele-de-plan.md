@@ -1,4 +1,4 @@
-# Modèle de plan — plan d'implémentation
+# Modèle de plan · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -42,7 +42,7 @@
 
 **Interfaces:**
 - Consumes: `metadata::Erreur`, `metadata::charger` (privée, inchangée)
-- Produces: `pub fn inscrire_feature(texte: &str, feature: &str, nom: &str) -> Result<Option<String>, Erreur>` — `Ok(None)` si la feature est déjà inscrite, `Ok(Some(texte))` sinon. `nom` ne sert qu'à nommer le fichier dans les messages d'erreur, la fonction ne touchant pas au disque.
+- Produces: `pub fn inscrire_feature(texte: &str, feature: &str, nom: &str) -> Result<Option<String>, Erreur>` : `Ok(None)` si la feature est déjà inscrite, `Ok(Some(texte))` sinon. `nom` ne sert qu'à nommer le fichier dans les messages d'erreur, la fonction ne touchant pas au disque.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -88,7 +88,7 @@ features = ["health"]
 - [ ] **Step 2: Run tests to verify they fail**
 
 Run: `cargo test -p rbs-cli metadata::tests::une_feature -- --nocapture`
-Expected: FAIL — `cannot find function 'inscrire_feature' in this scope`
+Expected: FAIL : `cannot find function 'inscrire_feature' in this scope`
 
 - [ ] **Step 3: Write the implementation**
 
@@ -158,7 +158,7 @@ pub fn ajouter_feature(cargo_toml: &Path, feature: &str) -> Result<(), Erreur> {
 - [ ] **Step 4: Run the whole crate's tests**
 
 Run: `cargo test -p rbs-cli --bins` puis `cargo test -p rbs-cli --bins`
-Expected: PASS, y compris les tests existants de `metadata` — `ajouter_feature` garde son contrat pour `generate/commande.rs:124`.
+Expected: PASS, y compris les tests existants de `metadata` : `ajouter_feature` garde son contrat pour `generate/commande.rs:124`.
 
 - [ ] **Step 5: Commit**
 
@@ -240,7 +240,7 @@ pub(crate) enum Statut {
 
 - [ ] **Step 2: Write the failing tests in `mod.rs`**
 
-Créer `crates/rbs-cli/src/plan/mod.rs` avec l'en-tête, `mod action;`, et ce module de tests — la déclaration des types et fonctions vient à l'étape 4 :
+Créer `crates/rbs-cli/src/plan/mod.rs` avec l'en-tête, `mod action;`, et ce module de tests : la déclaration des types et fonctions vient à l'étape 4 :
 
 ```rust
 #[cfg(test)]
@@ -310,10 +310,10 @@ mod tests {
 
 - [ ] **Step 3: Run tests to verify they fail**
 
-Ajouter `mod plan;` à `crates/rbs-cli/src/main.rs`, juste après `mod new;` (ligne 8) — les modules y sont dans l'ordre alphabétique.
+Ajouter `mod plan;` à `crates/rbs-cli/src/main.rs`, juste après `mod new;` (ligne 8) : les modules y sont dans l'ordre alphabétique.
 
 Run: `cargo test -p rbs-cli plan::`
-Expected: FAIL — `cannot find struct 'Constructeur'`
+Expected: FAIL : `cannot find struct 'Constructeur'`
 
 - [ ] **Step 4: Write the implementation**
 
@@ -472,7 +472,7 @@ impl Constructeur {
 }
 ```
 
-Note : `projeter` reçoit l'`avant` que `etat_courant` a calculé ; quand le fichier est déjà projeté, cet `avant` est le contenu projeté et non l'original — mais la branche `Some` de `projeter` ne s'en sert pas, et l'`avant` d'origine reste celui du premier passage. C'est l'invariant qui rend le rollback correct.
+Note : `projeter` reçoit l'`avant` que `etat_courant` a calculé ; quand le fichier est déjà projeté, cet `avant` est le contenu projeté et non l'original, mais la branche `Some` de `projeter` ne s'en sert pas, et l'`avant` d'origine reste celui du premier passage. C'est l'invariant qui rend le rollback correct.
 
 - [ ] **Step 5: Run tests to verify they pass**
 
@@ -592,7 +592,7 @@ Ajouter au module `tests` de `plan/mod.rs` :
 - [ ] **Step 2: Run tests to verify they fail**
 
 Run: `cargo test -p rbs-cli plan::tests::inserer`
-Expected: FAIL — `no method named 'inserer' found`
+Expected: FAIL : `no method named 'inserer' found`
 
 - [ ] **Step 3: Write the implementation**
 
@@ -729,7 +729,7 @@ Le fichier visé est toujours le `Cargo.toml` de la racine : `PatchToml` ne déc
 - [ ] **Step 2: Run tests to verify they fail**
 
 Run: `cargo test -p rbs-cli plan::tests::patcher`
-Expected: FAIL — `no method named 'patcher' found`
+Expected: FAIL : `no method named 'patcher' found`
 
 - [ ] **Step 3: Write the implementation**
 
@@ -804,7 +804,7 @@ C'est le critère de la tâche. Un test qui vérifie l'absence d'un fichier atte
 
 **Interfaces:**
 - Consumes: tout le module.
-- Produces: rien — c'est un test.
+- Produces: rien : c'est un test.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -863,7 +863,7 @@ C'est le critère de la tâche. Un test qui vérifie l'absence d'un fichier atte
 
 - [ ] **Step 2: Run test to verify it passes**
 
-Ce test doit passer du premier coup : il ne demande rien de neuf au code, il prouve une propriété. S'il échoue, c'est un vrai défaut du module — corriger le module, pas le test.
+Ce test doit passer du premier coup : il ne demande rien de neuf au code, il prouve une propriété. S'il échoue, c'est un vrai défaut du module : corriger le module, pas le test.
 
 Run: `cargo test -p rbs-cli plan::tests::planifier_ne_modifie_pas`
 Expected: PASS

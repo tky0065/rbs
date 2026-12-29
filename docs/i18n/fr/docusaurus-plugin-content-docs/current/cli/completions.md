@@ -49,13 +49,13 @@ ci-dessous.
 Chaque shell lit ses complétions à un endroit qui lui est propre. Prenez votre ligne, puis
 ouvrez un nouveau shell.
 
-Bash — à sourcer depuis `~/.bashrc` :
+Bash : à sourcer depuis `~/.bashrc` :
 
 ```bash
 echo 'eval "$(rbs completions bash)"' >> ~/.bashrc
 ```
 
-Zsh — le script se dépose dans un répertoire de `$fpath`, sous le nom `_rbs` :
+Zsh : le script se dépose dans un répertoire de `$fpath`, sous le nom `_rbs` :
 
 ```bash
 rbs completions zsh > "${fpath[1]}/_rbs"
@@ -67,7 +67,7 @@ Fish :
 rbs completions fish > ~/.config/fish/completions/rbs.fish
 ```
 
-PowerShell — à ajouter au profil que `$PROFILE` désigne :
+PowerShell : à ajouter au profil que `$PROFILE` désigne :
 
 ```powershell
 rbs completions powershell | Out-String | Invoke-Expression
@@ -75,8 +75,8 @@ rbs completions powershell | Out-String | Invoke-Expression
 
 Engendrer le script à chaque démarrage de shell, comme le fait la ligne Bash ci-dessus,
 coûte le lancement d'un processus ; l'écrire dans un fichier, comme font les trois autres,
-coûte une régénération après chaque `cargo install rbs-cli`. Aucune des deux n'est fautive
-— la seconde est plus rapide, la première ne peut jamais se périmer.
+coûte une régénération après chaque `cargo install rbs-cli`. Aucune des deux n'est fautive :
+la seconde est plus rapide, la première ne peut jamais se périmer.
 
 ## Ce qu'il complète
 
@@ -85,7 +85,7 @@ connues : le `--database` de [`rbs new`](./new.md), le `--lang`, le shell de cet
 commande-ci.
 
 Une liste ne figure pas dans la déclaration dont le parseur se sert, et n'est ajoutée que
-pour la complétion — les features qu'installe [`rbs add`](./add.md) :
+pour la complétion : les features qu'installe [`rbs add`](./add.md) :
 
 {/* rbs:transcript cmd="rbs completions bash" extrait="oui" */}
 ```text
@@ -104,7 +104,7 @@ Ces noms viennent des fragments embarqués dans le binaire, et sont ceux qu'un s
 n'a aucun moyen de deviner.
 
 Ils sont proposés, non exigés. `rbs add` accepte lui-même un nom qu'aucun binaire ne
-porte — c'est la raison d'être de `--template-dir` — si bien que le parseur ne garde
+porte (c'est la raison d'être de `--template-dir`) si bien que le parseur ne garde
 aucune liste de ce genre, et que seule la `Command` remise au générateur la reçoit. Une
 complétion qui refuserait ce que la commande accepte vaudrait moins que pas de complétion
 du tout.
@@ -124,5 +124,5 @@ erreur : valeur « nushell » invalide pour « <SHELL> »
 Pour plus d'informations, essayez « --help ».
 ```
 
-Code de sortie 2, et rien sur la sortie standard — un `eval` de la commande n'évalue donc
+Code de sortie 2, et rien sur la sortie standard : un `eval` de la commande n'évalue donc
 rien, plutôt qu'un demi-script.

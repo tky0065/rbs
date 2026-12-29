@@ -13,7 +13,7 @@ that to work.
 ## The command line writes the schema, not the other way around
 
 `sea-orm-cli generate entity` reads an existing database and produces Rust from it. That
-assumes the schema already exists — written by hand, or by a migration you also wrote by
+assumes the schema already exists: written by hand, or by a migration you also wrote by
 hand.
 
 `rbs generate crud` goes the other way:
@@ -41,7 +41,7 @@ A field is `name:type`, optionally followed by modifiers:
 |---|---|
 | `unique` | unique index on the column |
 | `optional` | nullable column, `Option<T>` in the entity |
-| `index` | plain index — refused together with `unique`, which already indexes |
+| `index` | plain index: refused together with `unique`, which already indexes |
 
 ## What comes out
 
@@ -52,7 +52,7 @@ The migration for `articles` above, exactly as generated:
 
 Three columns are added to the ones you named. `id` is a UUID with no column default:
 **the generated model sets it**, with `Uuid::now_v7()`, just before the insert. Identifiers
-still sort by creation time, and no engine is ever asked for a `uuidv7()` of its own — which
+still sort by creation time, and no engine is ever asked for a `uuidv7()` of its own, which
 is what lets the same migration run on PostgreSQL, MySQL and SQLite alike. `created_at` and
 `updated_at` both default to the transaction timestamp.
 
@@ -62,8 +62,8 @@ what the SeaORM query builder refers to:
 ```rust file=examples/hello-crud/migration/src/m20260826_205243_create_articles.rs region=colonnes
 ```
 
-The file name carries the date and time of its creation — `m20260826_205243_create_articles.rs`
-— and that is what orders the migrations. It is also where `DeriveMigrationName` takes
+The file name carries the date and time of its creation: `m20260826_205243_create_articles.rs`:
+and that is what orders the migrations. It is also where `DeriveMigrationName` takes
 the name recorded in the database, so renaming an applied migration file makes the
 migrator believe it has never run.
 
@@ -84,7 +84,7 @@ rbs generate crud articles --fields "title:string,slug:string:unique" --soft-del
 
 The HTTP contract does not move: `DELETE` still answers 204, a second one still 404, `GET`
 on a deleted row still 404, and the row is gone from `list` and `filter` alike. What
-`--soft-delete` changes is what `DELETE` does underneath — the row stays, its `deleted_at`
+`--soft-delete` changes is what `DELETE` does underneath: the row stays, its `deleted_at`
 column dated, and every read filters it out.
 
 The column is nullable, carries no default, and the flag injects it: it is not a field you
@@ -96,7 +96,7 @@ $ rbs generate crud comments --fields body:text,deleted_at:datetime --soft-delet
 erreur : `--soft-delete` pose lui-même la colonne `deleted_at` : retirez-la de `--fields`, ou renoncez au drapeau
 ```
 
-Outside `--soft-delete`, `deleted_at` is an ordinary name — nothing reserves it project-wide.
+Outside `--soft-delete`, `deleted_at` is an ordinary name: nothing reserves it project-wide.
 
 Every read filters on the column, so the migration lays down the column and an index on it:
 
@@ -122,7 +122,7 @@ manager
 ```
 
 A `unique` field moves its constraint off the column and onto an index restricted to live
-rows — `WHERE deleted_at IS NULL` — rather than the whole table. That is what lets a value a
+rows (`WHERE deleted_at IS NULL`) rather than the whole table. That is what lets a value a
 deleted row held come back into use: someone can re-register with the address they had
 before deleting their account. Proven by running the generated migration on both
 PostgreSQL and SQLite.
@@ -147,7 +147,7 @@ if !matches!(manager.get_database_backend(), sea_orm::DbBackend::MySql) {
 ```
 
 The comment states the limit outright: MySQL has no partial index, so the migration keeps a
-global uniqueness there instead of restricting it — on MySQL, a value a deleted row held
+global uniqueness there instead of restricting it: on MySQL, a value a deleted row held
 stays reserved.
 
 ### What it changes for the neighbouring features
@@ -158,7 +158,7 @@ SetNull`, and a logical delete triggers none of them: the row is never removed, 
 engine has nothing to react to. Seen from a client:
 
 - a parent deleted logically leaves its children pointing at a row that now answers 404,
-  and those children stay listable through their own API — where `Cascade` would have
+  and those children stay listable through their own API, where `Cascade` would have
   removed them and `SetNull` untied them;
 - `Restrict`, the default, used to make `DELETE /parents/{id}` fail as long as a child
   existed. It now answers 204;
@@ -166,12 +166,12 @@ engine has nothing to react to. Seen from a client:
   being satisfied, where it used to be refused.
 
 Put the flag on a feature others reference, and what a deleted parent means for them is a
-decision the flag leaves to you — in the service of the child feature, or in a `deleted_at`
+decision the flag leaves to you: in the service of the child feature, or in a `deleted_at`
 of its own.
 
 The flag stops there. It writes no restoration route, no `?include_deleted` query
 parameter, and no purge job. Restoring a row is a SQL `UPDATE`, for as long as no real need
-has said what shape that route should take — a restoration route raises a question the flag
+has said what shape that route should take: a restoration route raises a question the flag
 does not settle on its own: who is allowed to restore.
 
 ## Running them
@@ -186,7 +186,7 @@ rbs migrate new add_slug_to_articles
 `up`, `down` and `status` wrap `cargo run -p migration -- <command>` inside your project:
 the SeaORM engine is not reimplemented, only made readable. They need to know which
 database to talk to, and they read it from the project's `.env` under
-`RBS_DATABASE__URL` — the same variable the runtime configuration uses, not a
+`RBS_DATABASE__URL`: the same variable the runtime configuration uses, not a
 `DATABASE_URL` that only rbs would know about. The caller's environment wins, so
 
 ```bash
@@ -197,7 +197,7 @@ targets another database without editing the file.
 
 `new` is the exception: it creates an empty migration and mounts it in the crate, without
 cargo and without a running database. Use it for anything `generate crud` does not
-produce — an added column, an index, a backfill.
+produce: an added column, an index, a backfill.
 
 ## Judge for yourself
 

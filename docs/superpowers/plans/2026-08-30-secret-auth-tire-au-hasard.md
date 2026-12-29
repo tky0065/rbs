@@ -4,7 +4,7 @@
 
 **Goal:** `rbs add auth` (et `rbs new --with auth`) écrit dans le `.env` du projet un secret HS256 tiré au hasard, au lieu de conseiller de recopier celui que la crate publie.
 
-**Architecture:** le manifeste de fragment gagne un champ `secret` sur ses `[[env]]`. Une variable ainsi marquée continue d'aller dans `.env.example` avec son placeholder — le fichier versionné reste la référence de `doctor` — et reçoit **en plus** une valeur tirée au hasard dans `.env`, qui est gitignoré. `installation.rs` ne connaît toujours aucune feature par son nom.
+**Architecture:** le manifeste de fragment gagne un champ `secret` sur ses `[[env]]`. Une variable ainsi marquée continue d'aller dans `.env.example` avec son placeholder (le fichier versionné reste la référence de `doctor`) et reçoit **en plus** une valeur tirée au hasard dans `.env`, qui est gitignoré. `installation.rs` ne connaît toujours aucune feature par son nom.
 
 **Tech Stack:** Rust, `rand` 0.10 (déjà épinglé au workspace, API `SysRng` + `TryRng` telle que `rbs-core/src/token.rs:23` l'emploie), `serde`/`toml_edit` pour le manifeste.
 
@@ -28,7 +28,7 @@
 - Modify: `crates/rbs-cli/Cargo.toml` (bloc `[dependencies]`), `crates/rbs-cli/src/lib.rs` (déclaration du module, à ranger dans l'ordre alphabétique des `mod`)
 
 **Interfaces:**
-- Produces: `pub(crate) fn secret::tire_au_hasard() -> String` — 32 octets tirés du générateur système, rendus en 64 caractères hexadécimaux minuscules.
+- Produces: `pub(crate) fn secret::tire_au_hasard() -> String` : 32 octets tirés du générateur système, rendus en 64 caractères hexadécimaux minuscules.
 
 - [x] **Step 1: écrire le test qui échoue**
 
@@ -61,7 +61,7 @@ mod tests {
 - [x] **Step 2: lancer le test et le voir échouer**
 
 Run: `cargo test -p rbs-cli secret::`
-Expected: FAIL — le module `secret` n'existe pas encore / `tire_au_hasard` introuvable.
+Expected: FAIL : le module `secret` n'existe pas encore / `tire_au_hasard` introuvable.
 
 - [x] **Step 3: ajouter la dépendance**
 
@@ -133,7 +133,7 @@ git commit -m "feat(cli): tire un secret hexadécimal du générateur du systèm
 
 **Interfaces:**
 - Consumes: `secret::tire_au_hasard()` de la Task 1.
-- Produces: `manifest::DeclaredVariable.secret: bool` — `false` par défaut, donc les six autres fragments sont inchangés.
+- Produces: `manifest::DeclaredVariable.secret: bool` : `false` par défaut, donc les six autres fragments sont inchangés.
 
 - [x] **Step 1: écrire les trois tests qui échouent**
 
@@ -224,7 +224,7 @@ fn a_plain_variable_never_reaches_the_env() {
 - [x] **Step 2: lancer les tests et les voir échouer**
 
 Run: `cargo test -p rbs-cli add::installation::tests`
-Expected: FAIL — `unknown field 'secret'` refusé par `#[serde(deny_unknown_fields)]` sur `DeclaredVariable` (les deux premiers tests), le troisième passant déjà.
+Expected: FAIL : `unknown field 'secret'` refusé par `#[serde(deny_unknown_fields)]` sur `DeclaredVariable` (les deux premiers tests), le troisième passant déjà.
 
 - [x] **Step 3: ajouter le champ au manifeste**
 
@@ -297,7 +297,7 @@ Ajouter `use crate::secret;` aux `use` du fichier, à sa place alphabétique.
 - [x] **Step 5: lancer les tests et les voir passer**
 
 Run: `cargo test -p rbs-cli add::installation::tests`
-Expected: PASS — y compris les tests préexistants `the_configuration_section_and_the_environment_variable_are_added` et `the_three_patches_are_no_ops_the_second_time`, que la constante `FICHIER_EXEMPLE` renommée ne doit pas avoir cassés.
+Expected: PASS : y compris les tests préexistants `the_configuration_section_and_the_environment_variable_are_added` et `the_three_patches_are_no_ops_the_second_time`, que la constante `FICHIER_EXEMPLE` renommée ne doit pas avoir cassés.
 
 - [x] **Step 6: commit**
 
@@ -334,7 +334,7 @@ comment = "Secret de signature HS256. 32 octets au moins, sans quoi le démarrag
 
 - [x] **Step 2: adapter le conseil de fin d'installation**
 
-`crates/rbs-cli/src/lib.rs`, bras `"auth"` de `fn suite` — l'ancien commentaire et l'ancien texte sont tous deux faux désormais :
+`crates/rbs-cli/src/lib.rs`, bras `"auth"` de `fn suite` : l'ancien commentaire et l'ancien texte sont tous deux faux désormais :
 
 ```rust
 // Le secret est tiré à l'installation et déposé dans le `.env` : il ne reste que la
@@ -350,12 +350,12 @@ comment = "Secret de signature HS256. 32 octets au moins, sans quoi le démarrag
 
 - [x] **Step 4: étendre le test d'`add/mod.rs`**
 
-`crates/rbs-cli/src/add/mod.rs:698-713` vérifie que le secret est bien déclaré dans `.env.example`. Ce test reste vrai : le garder tel quel, et ajouter à sa suite l'assertion symétrique — le `.env` projeté porte `RBS_AUTH__SECRET` avec une valeur de 64 caractères différente de celle de l'exemple. Reprendre le helper `projected` du module.
+`crates/rbs-cli/src/add/mod.rs:698-713` vérifie que le secret est bien déclaré dans `.env.example`. Ce test reste vrai : le garder tel quel, et ajouter à sa suite l'assertion symétrique : le `.env` projeté porte `RBS_AUTH__SECRET` avec une valeur de 64 caractères différente de celle de l'exemple. Reprendre le helper `projected` du module.
 
 - [x] **Step 5: lancer les tests**
 
 Run: `cargo test -p rbs-cli`
-Expected: PASS. Si un test d'intégration `assert_cmd` capture la ligne « recopiez RBS_AUTH__SECRET… », mettre à jour son attendu — c'est la sortie réelle qui a changé, pas le test qui a tort.
+Expected: PASS. Si un test d'intégration `assert_cmd` capture la ligne « recopiez RBS_AUTH__SECRET… », mettre à jour son attendu : c'est la sortie réelle qui a changé, pas le test qui a tort.
 
 - [x] **Step 6: commit**
 
@@ -377,7 +377,7 @@ git commit -m "fix(auth): tire le secret de signature à l'installation au lieu 
 Run: `rg -n "RBS_AUTH__SECRET|recopiez RBS_AUTH__SECRET" docs/docs docs/i18n`
 Deux familles à corriger :
 1. les blocs de sortie capturés, qui affichent encore la ligne `recopiez RBS_AUTH__SECRET de .env.example vers votre .env, puis rbs migrate up` ;
-2. le paragraphe de `guides/auth.md:65` — « The fragment writes `RBS_AUTH__SECRET` into `.env.example` — never into your `.env` » et son équivalent français — qui affirme maintenant l'inverse du binaire, ainsi que l'extrait de `.env` qui le suit.
+2. le paragraphe de `guides/auth.md:65` (« The fragment writes `RBS_AUTH__SECRET` into `.env.example`) never into your `.env` » et son équivalent français, qui affirme maintenant l'inverse du binaire, ainsi que l'extrait de `.env` qui le suit.
 
 - [x] **Step 2: régénérer la sortie plutôt que l'inventer**
 
@@ -408,7 +408,7 @@ git commit -m "docs: décrit le secret d'auth tiré à l'installation, en anglai
 
 ### Vérification finale (avant de rendre la main)
 
-- [x] `cargo test --workspace` — lire la sortie, pas la supposer
+- [x] `cargo test --workspace` : lire la sortie, pas la supposer
 - [x] `cargo clippy --workspace --all-targets -- -D warnings`
 - [x] `cargo fmt --all --check`
 - [x] `rg -n "recopiez RBS_AUTH__SECRET" crates docs/docs docs/i18n` → aucun résultat
@@ -422,11 +422,11 @@ git commit -m "docs: décrit le secret d'auth tiré à l'installation, en anglai
   rend, et le temporaire meurt en fin d'instruction (E0716). La paire est liée à un `let`
   avant l'appel.
 - **Task 3, Step 4.** `add/mod.rs:698-713` est le test du mot de passe SMTP de `mail`, non
-  celui du secret d'`auth` — aucun test d'`add/mod.rs` ne portait sur `auth`. L'assertion
+  celui du secret d'`auth` : aucun test d'`add/mod.rs` ne portait sur `auth`. L'assertion
   demandée a donc été écrite comme un test neuf,
   `adding_auth_draws_the_signing_secret_into_the_env`.
 - **Une cinquième tâche, non prévue.** `tests/integration_examples.rs` compare
   `examples/blog-auth` à une génération fraîche, fichier par fichier : le secret étant
   tiré, aucun `.env` versionné ne pouvait plus correspondre. La comparaison masque
-  désormais la seule forme tirée — soixante-quatre hexadécimaux — et laisse le placeholder
+  désormais la seule forme tirée (soixante-quatre hexadécimaux) et laisse le placeholder
   de `.env.example` comparé caractère par caractère.

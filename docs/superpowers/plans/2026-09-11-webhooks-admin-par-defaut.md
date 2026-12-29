@@ -1,4 +1,4 @@
-# Webhooks : les trois routes d'abonnement sous `Role::Admin` — plan d'implémentation
+# Webhooks : les trois routes d'abonnement sous `Role::Admin` · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -8,7 +8,7 @@
 
 **Tech Stack:** minijinja (délimiteurs `{@ @}` pour les valeurs, `{% %}` pour les blocs), axum, utoipa, tests `oneshot` sur le routeur.
 
-**Spec:** design validé en chat (tâche 1 d'`IMPROVE.md`) — aucun document de spec, tâche *bounded*.
+**Spec:** design validé en chat (tâche 1 d'`IMPROVE.md`) : aucun document de spec, tâche *bounded*.
 
 ## Global Constraints
 
@@ -45,7 +45,7 @@ use crate::auth::guard::RequireRole;
 use crate::auth::model::Role;
 ```
 
-(garder l'ordre des `use` que rustfmt attend : `crate::` après les crates externes, `super::` déjà présents — vérifier avec la sortie rendue au Step 5.)
+(garder l'ordre des `use` que rustfmt attend : `crate::` après les crates externes, `super::` déjà présents : vérifier avec la sortie rendue au Step 5.)
 
 2. Remplacer le commentaire de tête (lignes 11-16) par un commentaire qui dit pourquoi le rôle est `Admin` par défaut et comment l'abaisser :
 
@@ -188,7 +188,7 @@ async fn call(api: &Router, request: Request<Body>) -> (StatusCode, Value) {
 
 Adapter `"user"` / `"admin"` aux valeurs lues dans `auth/model.rs.jinja` (Task 1, Step 1). `chrono` est une dépendance du squelette (le CRUD engendré l'emploie déjà dans son `token`).
 
-- [x] **Step 2: Écrire les deux tests (ils échouent tant que Task 1 n'est pas rendue — ici Task 1 précède, ils doivent passer ; le « rouge » a été observé par l'audit : 201 pour un `user`)**
+- [x] **Step 2: Écrire les deux tests (ils échouent tant que Task 1 n'est pas rendue : ici Task 1 précède, ils doivent passer ; le « rouge » a été observé par l'audit : 201 pour un `user`)**
 
 ```rust
 /// Le rôle par défaut des routes est `Admin` : un compte auto-inscrit, qui reçoit `User`,
@@ -248,7 +248,7 @@ Attendu : `FMT_OK` et `cargo check --tests` sans erreur (`Finished`). Si rustfmt
 
 Dans `integration_webhooks.rs`, `TESTS_SOUS_CONTENEUR: [&str; 7]` avec les deux nouveaux noms en fin de liste, et corriger le commentaire des lignes ~46-49 (« six des treize tests livrés … les sept autres »).
 
-- [x] **Step 5: La preuve lente — Docker**
+- [x] **Step 5: La preuve lente : Docker**
 
 ```bash
 cd /chemin/du/worktree
@@ -321,4 +321,4 @@ cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings
 
 Attendu : aucune sortie de fmt, clippy `Finished` sans warning, tests lib verts.
 
-- [x] **Step 2: Rapport** — branche, commits (`git log --oneline main..HEAD`), et pour chaque preuve la ligne exacte lue dans la sortie.
+- [x] **Step 2: Rapport** : branche, commits (`git log --oneline main..HEAD`), et pour chaque preuve la ligne exacte lue dans la sortie.

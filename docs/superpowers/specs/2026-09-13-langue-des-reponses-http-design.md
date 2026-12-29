@@ -21,7 +21,7 @@ réglage garde le comportement actuel (français).
 
 Hors périmètre, et dit tel quel dans la documentation : les journaux (destinés au
 développeur, restent en français), les commentaires du code engendré, et les courriels de
-`mail`/`auth` (objets et gabarits HTML sous `templates/mail/`, que l'utilisateur édite) —
+`mail`/`auth` (objets et gabarits HTML sous `templates/mail/`, que l'utilisateur édite) :
 ces derniers sont un candidat backlog à part.
 
 ## Conception
@@ -47,16 +47,16 @@ ces derniers sont un candidat backlog à part.
 | Statut | `title` en | `title` fr | `detail` en | `detail` fr |
 |---|---|---|---|---|
 | 400 | Bad Request | Requête invalide | message de l'appelant | message de l'appelant |
-| 401 | Unauthorized | Authentification requise | — | — |
-| 403 | Forbidden | Accès interdit | — | — |
+| 401 | Unauthorized | Authentification requise | - | - |
+| 403 | Forbidden | Accès interdit | - | - |
 | 404 | Not Found | Introuvable | `{r} not found` | `{r} introuvable` |
 | 409 | Conflict | Conflit | message de l'appelant | message de l'appelant |
-| 422 | Validation failed | Validation échouée | — | — |
+| 422 | Validation failed | Validation échouée | - | - |
 | 500 | Internal Server Error | Erreur interne | `an internal error occurred` | `une erreur interne est survenue` |
 
 `Error::Domain` garde `title = code` (identifiant machine, neutre) ; son `message` vient
 de l'appelant, donc du gabarit. Les messages de validation restent les codes de
-`validator` (`"email"`, `"length"`), neutres — aucun DTO engendré ne pose de `message`.
+`validator` (`"email"`, `"length"`), neutres : aucun DTO engendré ne pose de `message`.
 
 - `openapi::CommonResponses` : les six descriptions de `NAMED` existent dans les deux
   langues, choisies par `lang::current()` au moment où le document est construit.
@@ -68,9 +68,9 @@ de l'appelant, donc du gabarit. Les messages de validation restent les codes de
   s'inscrire dans `[package.metadata.rbs] lang`.
 - `rbs new` écrit `lang = "<fr|en>"` dans la table `[server]` de `config/default.toml`.
 - `lang` entre dans le contexte de rendu de `new`, `add` et `generate` (lu dans les
-  métadonnées pour `add`/`generate`). Chaque chaîne qui atteint le client — messages de
+  métadonnées pour `add`/`generate`). Chaque chaîne qui atteint le client (messages de
   `Error::Conflict`/`BadRequest`/`Domain`, noms passés à `NotFound` qui sont des mots
-  (`"session"`, `"contenu"`, `"abonnement"`…) — se rend par
+  (`"session"`, `"contenu"`, `"abonnement"`…)) se rend par
   `{% if lang == "en" %}…{% else %}…{% endif %}`. Les noms dérivés d'identifiants
   (`NotFound("{@ singular @}")`) restent tels quels.
 - Les tests engendrés qui figent une chaîne la figent dans la langue du projet.

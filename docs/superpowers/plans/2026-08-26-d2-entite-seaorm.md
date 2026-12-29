@@ -1,4 +1,4 @@
-# Génération de l'entité SeaORM — plan
+# Génération de l'entité SeaORM · plan
 
 **But :** produire `features/<nom>/model.rs` à partir du nom de feature et des champs de D1.
 
@@ -25,6 +25,6 @@ PascalCase, et les champs déjà sérialisés par D1.
 
 ## Preuves attendues
 
-- ✓ *L'entité compile et ses types correspondent aux champs demandés* — test d'intégration
+- ✓ *L'entité compile et ses types correspondent aux champs demandés* : test d'intégration
   `assert_cmd` : `rbs new`, écriture de l'entité rendue dans le projet, `cargo build`.
-- ✓ *`id` est un `Uuid` sans auto-incrément* — test unitaire sur le rendu.
+- ✓ *`id` est un `Uuid` sans auto-incrément* : test unitaire sur le rendu.

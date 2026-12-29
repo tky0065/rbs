@@ -8,7 +8,7 @@ title: Votre première ressource
 C'est le deuxième tutoriel, et il reprend `demo` exactement là où
 [Préparer le terrain](./setup.md) l'a laissé : en cours d'exécution, sans rien de monté
 hormis un contrôle de santé. Celui-ci ajoute la forme dont la plupart des API sont
-faites — une table que vous créez, listez et modifiez — avec une seule commande qui
+faites (une table que vous créez, listez et modifiez) avec une seule commande qui
 transforme une déclaration `--fields` en entité, sa migration, et chaque couche entre
 les deux : `rbs generate crud`. Le cas : les articles d'un blog, un titre, un corps, et
 si la pièce est publiée.
@@ -59,7 +59,7 @@ plan pour …/demo
 Treize fichiers écrits sans aucune base de données lancée : la preuve que `--fields` seul a
 suffi à décider la forme de l'entité et sa migration à la fois, le schéma déclaré une
 seule fois plutôt que relu depuis un serveur. Les lignes `~` ne sont pas des
-réécritures — ce sont des insertions à des ancres en commentaire déjà présentes dans des
+réécritures : ce sont des insertions à des ancres en commentaire déjà présentes dans des
 fichiers qui vous appartiennent, `// <rbs:features>` dans `src/lib.rs` parmi elles.
 Supprimez l'une de ces ancres, et le `generate` suivant affiche le bloc qu'il aurait
 inséré au lieu de toucher au fichier.
@@ -79,7 +79,7 @@ rbs migrate up
 ```
 
 La crate `migration` recompile parce qu'elle vient de gagner un fichier, et une fois
-terminé, la table `articles` existe — la preuve que la migration que `generate` vient
+terminé, la table `articles` existe : la preuve que la migration que `generate` vient
 d'écrire n'est pas qu'un fichier sur le disque, mais un changement que la base a
 désormais appliqué.
 
@@ -98,9 +98,9 @@ INFO   demo                démarrage  adresse=127.0.0.1:8080
 ```
 
 Un démarrage propre ici prouve que `src/articles/` compile dans le routeur : `demo`
-écoute désormais avec six nouvelles opérations ajoutées à `/health` et `/health/live` — `GET` et `POST` sur
+écoute désormais avec six nouvelles opérations ajoutées à `/health` et `/health/live` (`GET` et `POST` sur
 `/articles`, `POST` sur `/articles/filter`, et `GET`, `PATCH` et `DELETE` sur
-`/articles/{id}` — si le module avait échoué à compiler, cette ligne ne se serait jamais
+`/articles/{id}`) si le module avait échoué à compiler, cette ligne ne se serait jamais
 affichée.
 
 ## Vérifier
@@ -124,7 +124,7 @@ date: Wed, 09 Sep 2026 09:27:14 GMT
 {"id":"01a0857e-2f85-7d03-a129-6defbf74c73c","title":"Premier article","body":"Bonjour","published":true,"created_at":"2026-09-09T09:27:14.569998Z","updated_at":"2026-09-09T09:27:14.569998Z"}
 ```
 
-`id`, `created_at` et `updated_at` ne sont pas dans le corps de la requête — la preuve
+`id`, `created_at` et `updated_at` ne sont pas dans le corps de la requête : la preuve
 que la ligne a été construite et enregistrée par le serveur, et non renvoyée telle
 qu'envoyée.
 
@@ -138,14 +138,14 @@ curl http://127.0.0.1:8080/articles
 ```
 
 Le même `id` revient sous `data`, avec `meta` décrivant la page sur laquelle il se
-trouve — la preuve que l'écriture de la requête précédente et cette lecture s'accordent
+trouve : la preuve que l'écriture de la requête précédente et cette lecture s'accordent
 sur la même ligne, à travers le même serveur en cours d'exécution.
 
 ## Ce qui a été installé
 
-Quatre des dix fichiers que `generate crud` a écrits dans `src/articles/` — tout ce
-répertoire à l'exception de `mod.rs` —, chacun lu depuis
-[`examples/hello-crud`](https://github.com/tky0065/rbs/tree/main/examples/hello-crud) —
+Quatre des dix fichiers que `generate crud` a écrits dans `src/articles/` (tout ce
+répertoire à l'exception de `mod.rs`), chacun lu depuis
+[`examples/hello-crud`](https://github.com/tky0065/rbs/tree/main/examples/hello-crud) :
 la même fonctionnalité, engendrée par la même commande.
 
 ### L'entité
@@ -159,7 +159,7 @@ ligne, `published` mappé directement sur une colonne `bool`.
 ### L'entrée
 
 `CreateArticle` est ce que `POST /articles` désérialise. `title` porte une contrainte
-`max = 255` qu'aucune syntaxe `--fields` n'a énoncée — le défaut propre au générateur
+`max = 255` qu'aucune syntaxe `--fields` n'a énoncée : le défaut propre au générateur
 pour un `string` nu.
 
 ```rust file=examples/hello-crud/src/articles/dto.rs region=entree
@@ -177,7 +177,7 @@ transforme le résultat en code de statut. Il n'ouvre jamais lui-même de
 ### La requête
 
 `list` et `filter` forment le repository, la seule couche autorisée à construire une
-requête SeaORM. `list` est `filter` sans aucune condition — le même chemin que le `GET`
+requête SeaORM. `list` est `filter` sans aucune condition : le même chemin que le `GET`
 ci-dessus a emprunté.
 
 ```rust file=examples/hello-crud/src/articles/repository.rs region=list
@@ -186,13 +186,13 @@ ci-dessus a emprunté.
 Une seule direction de dépendance traverse ces quatre fichiers : contrôleur → service →
 repository → modèle, chaque couche ne voyant que la suivante.
 [Architecture](../architecture.md) place chaque couche que ces sept fichiers occupent,
-y compris les trois que cette page n'a jamais ouverts — `service.rs`, `filter.rs` et
+y compris les trois que cette page n'a jamais ouverts : `service.rs`, `filter.rs` et
 `tests/`.
 
 ## Pour aller plus loin
 
 - [`rbs generate`](../cli/generate.md) couvre les options que cette page n'a pas
-  utilisées — `--has-many`, `--soft-delete`, et `--role` pour une écriture que seuls
+  utilisées : `--has-many`, `--soft-delete`, et `--role` pour une écriture que seuls
   certains appelants peuvent faire.
 - [Filtrage](../guides/filtering.md) est ce que `filter.rs` monte : une route `POST
   /articles/filter` que cette page n'a jamais appelée.

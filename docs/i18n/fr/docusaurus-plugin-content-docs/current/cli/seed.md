@@ -54,10 +54,10 @@ $ rbs seed
 
 Code de sortie 0, et cargo n'est jamais démarré. Ce n'est pas un échec : un projet qui n'a
 encore engendré aucun CRUD n'a rien à peupler, et le dire ne coûte rien. L'absence de
-compilation est ce qui rend la réponse instantanée — et, accessoirement, ce qu'un test
+compilation est ce qui rend la réponse instantanée, et, accessoirement, ce qu'un test
 constate en mesurant la durée de la commande.
 
-Un projet dont `src/seeds/` manque tout à fait — créé avant que le répertoire existe —
+Un projet dont `src/seeds/` manque tout à fait (créé avant que le répertoire existe)
 reçoit un message nommant le fichier à créer et le bloc `[[bin]]` à ajouter, plutôt que
 l'erreur de manifeste qu'aurait rendue cargo.
 
@@ -69,7 +69,7 @@ $ RBS_ENV=production rbs seed
 erreur : RBS_ENV=production : les seeds sont des données de démonstration, et rbs refuse de les insérer en production — relancez avec --force si c'est bien ce que vous voulez
 ```
 
-Code de sortie 2 — c'est l'appel à qui manque `--force` — et le binaire du projet n'est
+Code de sortie 2 (c'est l'appel à qui manque `--force`) et le binaire du projet n'est
 **pas** lancé : cargo ne démarre même pas.
 
 Le garde-fou vit dans la commande et non dans le code engendré, et c'est délibéré. Un seed
@@ -82,7 +82,7 @@ seeds ne peut le retirer.
 :::warning
 `RBS_ENV` est lue dans l'environnement, non dans le projet. Un shell où elle est exportée
 depuis une commande précédente refusera, et un shell de production où elle n'a jamais été
-posée ne refusera pas. C'est la même variable qui choisit `config/production.toml` — voir
+posée ne refusera pas. C'est la même variable qui choisit `config/production.toml` : voir
 le [guide de la configuration](../guides/configuration.md).
 :::
 

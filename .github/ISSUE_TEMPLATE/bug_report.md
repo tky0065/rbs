@@ -9,7 +9,7 @@ assignees: ''
 ## What happened
 
 <!-- What you ran, and what it did. Paste the command and its output rather than
-     describing them — the exact wording of an error is usually the fastest clue. -->
+     describing them: the exact wording of an error is usually the fastest clue. -->
 
 ```
 $ rbs …
@@ -21,7 +21,7 @@ $ rbs …
 
 <!-- Run it from the affected project and paste the output. It reports the anchors, the
      .env, whether the database answers, and whether rbs-core and the CLI agree on their
-     versions — the first four things we would otherwise have to ask you about. -->
+     versions: the first four things we would otherwise have to ask you about. -->
 
 ```
 $ rbs doctor

@@ -38,11 +38,11 @@ Trois livraisons successives, chacune verte et committée : `date`, puis `enum`,
 - Un nom de champ dont la forme PascalCase heurte un type que le `model.rs` engendré
   déclare déjà (`Model`, `ActiveModel`, `Entity`, `Column`, `PrimaryKey`, `Relation`) est
   refusé à l'analyse.
-- Migration : colonne chaîne de longueur `n` et `CHECK (<colonne> IN (…))` — tenu par
+- Migration : colonne chaîne de longueur `n` et `CHECK (<colonne> IN (…))` : tenu par
   PostgreSQL, MySQL 8.0.16+ et SQLite ; une colonne optionnelle reste nullable (un `NULL`
   passe le `CHECK`).
-- Filtre : nouvel opérateur `OneOf<T>` dans `rbs-core::filter` — `eq`, `in`, `is_null`,
-  lu d'une valeur nue (qui vaut `eq`) ou d'un objet, comme `Comparison` — documenté par
+- Filtre : nouvel opérateur `OneOf<T>` dans `rbs-core::filter` (`eq`, `in`, `is_null`,
+  lu d'une valeur nue (qui vaut `eq`) ou d'un objet, comme `Comparison`) documenté par
   `OneOfSchema`. Le `filter.rs` engendré le traduit en `=`, `IN` et `IS [NOT] NULL`.
 - Seed et tests engendrés : la première valeur à la création, la deuxième (ou la première
   s'il n'y en a qu'une) à la modification.
@@ -53,17 +53,17 @@ Trois livraisons successives, chacune verte et committée : `date`, puis `enum`,
 
 - Grammaire : `price:decimal`. Pas de `decimal(p,s)` : une précision fixe suffit tant que
   personne n'en demande une autre.
-- Modèle : `rust_decimal::Decimal`. Migration : `DECIMAL(19,4)` — MySQL tronquerait sinon
+- Modèle : `rust_decimal::Decimal`. Migration : `DECIMAL(19,4)` : MySQL tronquerait sinon
   à `DECIMAL(10,0)`.
 - JSON : chaîne (`"12.5000"`), pour qu'un client JavaScript ne perde rien. OpenAPI :
   `string`, format `decimal`.
 - Dépendances : sur un champ `decimal`, `generate` ajoute au manifeste du projet
   `rust_decimal` et la feature `with-rust_decimal` de `sea-orm` (et ce qu'exige la
   représentation JSON et OpenAPI), par les actions de plan existantes
-  (`AjouterDependance`, `AjouterFeatureADependance`) — jamais par réécriture.
-- SQLite : refus avant toute écriture. sqlx-sqlite ne lie pas `rust_decimal` — sa
+  (`AjouterDependance`, `AjouterFeatureADependance`) : jamais par réécriture.
+- SQLite : refus avant toute écriture. sqlx-sqlite ne lie pas `rust_decimal` (sa
   documentation l'écarte volontairement, `NUMERIC` n'y gardant que 15 chiffres
-  significatifs — et sea-query ne lie un `Decimal` que pour PostgreSQL et MySQL. Le
+  significatifs) et sea-query ne lie un `Decimal` que pour PostgreSQL et MySQL. Le
   message nomme le champ, dit pourquoi, et propose `float` ou un entier en centimes.
 - Filtre : `Comparison<Decimal>` ; schéma `DecimalComparisonSchema`, documenté comme une
   chaîne, sans dépendance de `rbs-core` à `rust_decimal`.
@@ -72,7 +72,7 @@ Trois livraisons successives, chacune verte et committée : `date`, puis `enum`,
 ## 4. Noyau
 
 `rbs-core` gagne `DateComparisonSchema`, `DecimalComparisonSchema`, `OneOf<T>` et
-`OneOfSchema` — ajouts rétrocompatibles, dans la 1.5.0 non publiée. Rien d'autre : la
+`OneOfSchema` : ajouts rétrocompatibles, dans la 1.5.0 non publiée. Rien d'autre : la
 traduction en requête reste dans le `filter.rs` engendré.
 
 ## 5. Documentation

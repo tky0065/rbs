@@ -6,7 +6,7 @@
 
 - Les cinq méthodes vivent sur `Cache` et rendent `rbs_core::Result`, `Error::Internal`
   portant la cause : un handler les enchaîne par `?` sans hiérarchie d'erreurs à lui.
-- Quatre fonctions privées portent tout ce qui ne joint pas le serveur — `encoder`,
+- Quatre fonctions privées portent tout ce qui ne joint pas le serveur : `encoder`,
   `decoder`, `motif`, `a_supprimer`. C'est là que vivent les décisions du module, et
   c'est ce que `src/cache/tests.rs` éprouve sans Redis.
 - `decoder` reçoit `Option<Vec<u8>>` : le `nil` d'une clé absente ou expirée devient
@@ -20,7 +20,7 @@
 
 ## Étapes
 
-1. `tests.rs.jinja` d'abord, déclaré par `#[cfg(test)] mod tests;` — quatre tests pour
+1. `tests.rs.jinja` d'abord, déclaré par `#[cfg(test)] mod tests;` : quatre tests pour
    les trois critères. Génération d'un projet, `cargo test` : rouge.
 2. Les quatre fonctions privées, puis les cinq méthodes par-dessus.
 3. `cargo test`, `cargo clippy --workspace --all-targets -- -D warnings` et `rustfmt`

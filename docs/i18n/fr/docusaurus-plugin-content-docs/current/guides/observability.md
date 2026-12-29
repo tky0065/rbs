@@ -6,8 +6,8 @@ title: Observabilité
 # Observabilité
 
 Les logs disent *ce qui s'est passé*. `rbs add observability` répond aux deux questions
-suivantes : *quelle route est lente, et depuis quand* — par les métriques — et *sur quel
-appel en aval* — par les traces. La feature installe des fichiers sous
+suivantes : *quelle route est lente, et depuis quand* (par les métriques) et *sur quel
+appel en aval* : par les traces. La feature installe des fichiers sous
 `src/modules/observability/`, une section `[observability]`, un middleware de comptage, et un
 second listener HTTP qui sert `/metrics`.
 
@@ -39,14 +39,14 @@ dernière entrée de `features`.
 
 Cette feature levée, `logs::init()` compose une couche d'export OTLP en même temps que le
 formateur qu'il pose déjà. Le span exporté est celui que `rbs_core::trace` construit par
-requête — celui-là même sur lequel vos logs se corrèlent.
+requête : celui-là même sur lequel vos logs se corrèlent.
 
 Deux variables d'environnement le règlent, et ce sont celles que tout collecteur connaît
 déjà :
 
 | Variable | Effet |
 |---|---|
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | Le collecteur, en OTLP/gRPC — `http://localhost:4317` pour un collecteur local. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Le collecteur, en OTLP/gRPC : `http://localhost:4317` pour un collecteur local. |
 | `OTEL_SERVICE_NAME` | Le nom de service que portent les traces exportées. À défaut, le nom du binaire en cours. |
 
 Elles viennent de l'environnement plutôt que de `config/default.toml` parce que
@@ -61,7 +61,7 @@ exportateur qui compose une adresse où rien ne répond.
 
 Les spans partent par lots, et un processus qui meurt entre deux lots emporte le dernier.
 Le squelette s'en charge : `main` sert avec un arrêt gracieux, attend les tâches de fond,
-puis appelle `rbs_core::logs::shutdown()` en dernier — le `main.rs` de l'exemple finit
+puis appelle `rbs_core::logs::shutdown()` en dernier : le `main.rs` de l'exemple finit
 comme tout `main.rs` engendré :
 
 ```rust file=examples/newsletter-queue/src/main.rs region=arret
@@ -69,7 +69,7 @@ comme tout `main.rs` engendré :
 
 Sans la feature `observability`, l'appel ne fait rien, et l'appeler alors que rien n'a
 jamais été installé n'est pas une faute. Ce qui compte encore, c'est le signal : `docker
-stop`, systemd et Kubernetes envoient SIGTERM, et le squelette l'écoute avec Ctrl-C — un
+stop`, systemd et Kubernetes envoient SIGTERM, et le squelette l'écoute avec Ctrl-C : un
 `kill -9` saute tout cela et perd le lot. `server.shutdown_timeout_secs` borne l'attente
 des tâches de fond, voir le [guide de configuration](./configuration.md).
 
@@ -77,7 +77,7 @@ des tâches de fond, voir le [guide de configuration](./configuration.md).
 
 Le middleware va dans `// <rbs:layers>`, à l'intérieur de `trace` et de `request_id`.
 C'est cette position qui lui donne l'identifiant de la requête, et qui fait entrer dans
-ses compteurs les réponses courtes des couches posées avant lui — un 429 de `rate-limit`,
+ses compteurs les réponses courtes des couches posées avant lui : un 429 de `rate-limit`,
 un préflight refusé par `cors`. Une couche posée plus bas les manquerait, et le taux
 d'erreur publié serait faux.
 
@@ -85,10 +85,10 @@ d'erreur publié serait faux.
 |---|---|---|
 | `http_requests_total` | compteur | `method`, `path`, `status` |
 | `http_request_duration_seconds` | histogramme | `method`, `path` |
-| `http_requests_in_flight` | jauge | — |
+| `http_requests_in_flight` | jauge | - |
 
 **`path` est le gabarit de route, jamais l'URL demandée.** Il vient du `MatchedPath`
-d'axum : `/articles/{id}` fait une série, quand l'URL demandée en ferait une par article —
+d'axum : `/articles/{id}` fait une série, quand l'URL demandée en ferait une par article,
 et un collecteur tombe au bout de quelques heures sous ce régime. Une requête qui ne
 correspond à aucune route est comptée sous une constante unique, pour la même raison : un
 scanner qui frappe mille adresses inventées ouvre une série, et non mille.
@@ -108,18 +108,18 @@ passent sous `cargo test observability`, dans votre projet comme dans l'exemple.
 ```
 
 `/metrics` n'est jamais monté sur le routeur public. Les métriques publient la topologie
-interne d'un service — ses routes, sa volumétrie, ses versions ; les poser sur le port de
+interne d'un service : ses routes, sa volumétrie, ses versions ; les poser sur le port de
 l'API demanderait à chaque déploiement une règle de reverse-proxy pour les cacher, et un
 déploiement qui oublie cette règle fuit sans le savoir. Un second listener, sur un port à
 lui, n'a rien à oublier.
 
-Il écoute sur le même hôte que l'API — `server.host` — pour qu'une interface se choisisse
+Il écoute sur le même hôte que l'API (`server.host`) pour qu'une interface se choisisse
 là où l'API choisit la sienne, et non dans une seconde clé qui la contredirait. Le port
 par défaut, 9090, diffère de `server.port` ; [`rbs doctor`](../cli/doctor.md) refuse une
 configuration où les deux coïncident, un `bind` qui échoue au démarrage coûtant plus cher
 à diagnostiquer qu'une configuration refusée avant.
 
-Pointez Prometheus dessus, et il n'y a rien d'autre à faire — voici l'intégralité du
+Pointez Prometheus dessus, et il n'y a rien d'autre à faire : voici l'intégralité du
 `prometheus.yml` de l'exemple :
 
 ```yaml file=examples/newsletter-queue/prometheus.yml

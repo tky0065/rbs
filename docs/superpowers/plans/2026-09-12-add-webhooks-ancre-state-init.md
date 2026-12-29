@@ -1,4 +1,4 @@
-# Plan — `rbs add webhooks` refuse une ancre `state_init` posée sous `core:`
+# Plan · `rbs add webhooks` refuse une ancre `state_init` posée sous `core:`
 
 Tâche 73 d'`IMPROVE.md` (Easy). Un projet d'avant 1.5.0 porte `// <rbs:state_init>`
 après `core: CoreState::new(db, config)` ; le fragment `webhooks` y écrit
@@ -7,7 +7,7 @@ la planification, avec le bloc à remonter affiché.
 
 ## Design
 
-- `manifest::DeclaredInsertion` gagne `before: Option<String>` — la ligne (préfixe, après
+- `manifest::DeclaredInsertion` gagne `before: Option<String>` : la ligne (préfixe, après
   `trim`) que l'insertion doit précéder dans le fichier de l'ancre. Seul
   `webhooks/feature.toml` le pose : `before = "core: CoreState::new("`.
 - `anchors::precedes(source, &anchor, before) -> Result<(), Misplaced>` : `Err` quand une

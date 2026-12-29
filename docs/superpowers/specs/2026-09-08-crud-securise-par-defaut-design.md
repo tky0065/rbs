@@ -1,10 +1,10 @@
-# `rbs generate crud` — fermé par défaut quand `auth` est là
+# `rbs generate crud` · fermé par défaut quand `auth` est là
 
 Date : 2026-09-08
 Statut : validé, prêt pour le plan d'implémentation
 
 Un projet qui vient de faire `rbs add auth` obtient, au `generate crud` suivant, neuf
-routes anonymes — `DELETE /posts/{id}` compris. La protection existe (`--role`,
+routes anonymes : `DELETE /posts/{id}` compris. La protection existe (`--role`,
 `crates/rbs-cli/src/cli.rs:161`) mais il faut la connaître, la demander, et elle ne couvre
 que les écritures. `examples/README.md:119` l'écrit sans détour à propos des éditions
 manuelles de `blog-auth` : *« no command wires a guard onto a route you generated »*.
@@ -15,7 +15,7 @@ Cette spec l'inverse.
 ## Ce qui est décidé
 
 **La présence de `auth` dans `[package.metadata.rbs].features` bascule le rendu de
-`generate crud`.** Les neuf routes — les six du CRUD, plus les trois de `--with-upload` —
+`generate crud`.** Les neuf routes (les six du CRUD, plus les trois de `--with-upload`)
 portent alors l'extracteur `Identity` et une garde de rôle. Sans `auth`, le rendu est
 inchangé, octet pour octet.
 
@@ -24,13 +24,13 @@ inchangé, octet pour octet.
 réponses 401 et 403 dans le `#[utoipa::path]`. Pas de régime distinct entre lectures et
 écritures : le même geste ouvre ou durcit n'importe quelle route, au même endroit.
 
-**Aucune option CLI nouvelle.** L'échappatoire est l'édition du fichier généré — ce code
+**Aucune option CLI nouvelle.** L'échappatoire est l'édition du fichier généré : ce code
 est fait pour être modifié, et un `--public list,find` figerait au moment de la génération
 une décision qui se révise ensuite. Retirer deux lignes du handler et deux lignes de
 l'annotation rouvre une route.
 
 **`--role X` survit, purement optionnel**, et ne fait plus que substituer le nom du rôle
-**sur les écritures** — `create`, `update`, `delete`, `put_content` — les lectures restant
+**sur les écritures** (`create`, `update`, `delete`, `put_content`) les lectures restant
 à `Role::User`. Aucune commande existante ne change de sens ; `rbs generate crud posts
 --role Admin` produit ce qu'il produisait, plus les lectures fermées.
 
@@ -62,7 +62,7 @@ du trait dit « au moins ce rôle » plutôt que « ce rôle ».
 **Le commentaire sur l'ordre de déclaration n'est pas décoratif.** C'est la seule chose
 qui empêche un développeur d'ajouter `Moderator` en tête de l'enum et de donner, sans le
 voir, un accès administrateur à toutes ses routes gardées. Il est écrit dans le fichier
-que le développeur ouvre pour ajouter un rôle — le `///` de l'enum, pas ailleurs.
+que le développeur ouvre pour ajouter un rôle : le `///` de l'enum, pas ailleurs.
 
 **Conséquence assumée** : le CLI ne réécrit jamais un fichier existant. Un projet généré
 avant cette version garde son `guard.rs` à égalité stricte, et un projet neuf reçoit le
@@ -99,7 +99,7 @@ pub async fn list(
 ```
 
 `Identity` implémente `FromRequestParts` : il se place avant tout extracteur qui consomme
-le corps — `ValidatedJson`, `Json`, `Bytes` — et l'ordre retenu est celui qu'emploie déjà
+le corps (`ValidatedJson`, `Json`, `Bytes`) et l'ordre retenu est celui qu'emploie déjà
 le rendu sous `--role`, juste après `State`.
 
 **Le mode d'emploi est un bandeau en tête du fichier, pas un commentaire par handler.**
@@ -135,17 +135,17 @@ fn token(role: &str) -> String { … }
 ```
 
 et chaque requête existante le présente en `Authorization: Bearer`. Les tests continuent
-d'exercer le cycle complet — création, lecture, mise à jour, suppression, filtre, 404, 400
-— comme sur un projet sans `auth`. Le rôle signé est celui que le contrôleur exige : `user`
+d'exercer le cycle complet : création, lecture, mise à jour, suppression, filtre, 404, 400 :
+comme sur un projet sans `auth`. Le rôle signé est celui que le contrôleur exige : `user`
 par défaut, celui de `--role` quand il est passé.
 
 **Un test s'ajoute** : la même requête sans en-tête rend 401. **Le renoncement disparaît** :
-le bandeau de `tests.rs.jinja:7-10` — « les écritures ne sont pas exercées ici, obtenez un
-jeton par `POST /auth/login` » — n'a plus lieu d'être, la template sachant désormais en
+le bandeau de `tests.rs.jinja:7-10` (« les écritures ne sont pas exercées ici, obtenez un
+jeton par `POST /auth/login` ») n'a plus lieu d'être, la template sachant désormais en
 émettre un.
 
-L'alternative — enregistrer un compte par la route, le promouvoir en base, se connecter,
-ce que `examples/blog-auth/src/posts/tests.rs` fait à la main — est écartée : elle couple
+L'alternative (enregistrer un compte par la route, le promouvoir en base, se connecter,
+ce que `examples/blog-auth/src/posts/tests.rs` fait à la main) est écartée : elle couple
 le fichier de tests d'une feature quelconque au schéma du fragment `auth`, et laisse en
 base des lignes qu'aucun test ne nettoie.
 
@@ -155,8 +155,8 @@ Un projet qui fait `rbs add auth` alors que `posts` existe déjà garde un `post
 ouvert. Le CLI ne réécrit pas les fichiers existants, et cette spec ne commence pas.
 
 Mais le silence est ici un trou de sécurité : le développeur croit avoir fermé son API.
-`add auth` liste donc, en fin de sortie, les modules CRUD déjà présents — ceux que
-`[package.metadata.rbs].features` porte hors des fragments connus — avec la phrase disant
+`add auth` liste donc, en fin de sortie, les modules CRUD déjà présents (ceux que
+`[package.metadata.rbs].features` porte hors des fragments connus) avec la phrase disant
 qu'ils restent publics et les quatre lignes à ajouter par handler. Rien n'est écrit, tout
 est dit.
 
@@ -196,7 +196,7 @@ change. `rbs-core` n'est pas republié.
 
 La note de version porte deux points, et pas un de moins :
 
-1. sur un projet portant `auth`, `generate crud` rend désormais des routes fermées — ce
+1. sur un projet portant `auth`, `generate crud` rend désormais des routes fermées : ce
    qu'un pipeline qui compare un rendu attendu verra passer au rouge ;
 2. `require_role` compare un seuil dans les projets neufs et une égalité dans les anciens,
    avec les quatre lignes à remplacer pour migrer.
@@ -205,13 +205,13 @@ La note de version porte deux points, et pas un de moins :
 
 - Sur un projet portant `auth`, les neuf routes rendues portent `Identity`,
   `require_role`, `security` et les réponses 401 et 403.
-- Sur un projet sans `auth`, le rendu est inchangé — les trois exemples sans `auth`
+- Sur un projet sans `auth`, le rendu est inchangé : les trois exemples sans `auth`
   repassent `integration_examples` sans modification.
 - `--role Admin` nomme `Admin` sur les quatre écritures et `User` sur les cinq lectures.
 - Un admin traverse une garde `require_role(Role::User)` ; un `user` bute sur une garde
   `require_role(Role::Admin)` en 403.
 - Les tests générés d'un projet sous `auth` passent contre une vraie base, avec
-  `--ignored`, sans édition manuelle — c'est le cycle complet qui doit passer, pas un
+  `--ignored`, sans édition manuelle : c'est le cycle complet qui doit passer, pas un
   fichier réduit aux 401.
 - Une requête sans jeton sur une route générée rend 401 ; le test qui l'affirme est
   généré, non écrit à la main.
@@ -221,7 +221,7 @@ La note de version porte deux points, et pas un de moins :
 
 ## Hors périmètre
 
-Pas de permissions fines ni de scopes — le rôle reste le seul axe. Pas de politique par
+Pas de permissions fines ni de scopes : le rôle reste le seul axe. Pas de politique par
 champ ni de filtrage des réponses selon l'appelant. Pas de réécriture des CRUD déjà
 générés, ni de commande qui les fermerait après coup. Pas d'option `--public`, et pas de
 propriétaire de ligne : « seul l'auteur modifie son post » demande une colonne `owner_id`

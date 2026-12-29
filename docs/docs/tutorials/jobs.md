@@ -12,7 +12,7 @@ without making the caller wait for any of them to send.
 ## What you need
 
 Nothing beyond [Setting up](./setup.md): the same `demo`, its database reachable. This
-page's checks run as `cargo test`, not `curl` — nothing here needs the server running.
+page's checks run as `cargo test`, not `curl`: nothing here needs the server running.
 
 ## 1. Install the feature
 
@@ -57,14 +57,14 @@ plan pour …/demo
 
 Like every brick `rbs add` installs, `jobs` mounts no route. What it does wire on its own
 is the worker: `src/main.rs` gains a `// <rbs:startup>` line that spawns it before the
-server starts, so it is already polling by the time `cargo run` answers — against a table
+server starts, so it is already polling by the time `cargo run` answers: against a table
 that does not exist yet, which is exactly why it finds nothing to do until the next step.
 Enqueuing anything stays yours to write, on the model of the demo `Log` job the install
 already registered in `registry()`.
 
 The trade-off this page is about reads best against [Sending mail](./mail.md)'s
 `send_detached`: that call spawns a task and returns, and an SMTP server down for the
-minute it takes to try loses the mail outright — a line in the log, and nothing else. A
+minute it takes to try loses the mail outright: a line in the log, and nothing else. A
 job pays for the opposite guarantee, and the price is real: throughput is bounded by the
 database doing the reserving, not by however many tasks a process can spawn.
 
@@ -109,7 +109,7 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; fini
 ```
 
 Proof of the whole point: `a_job_enqueued_in_a_rolled_back_transaction_does_not_exist`
-enqueues inside a transaction, rolls it back, and asserts the row is gone — the queue is
+enqueues inside a transaction, rolls it back, and asserts the row is gone: the queue is
 a table, so `INSERT` and rollback apply to it exactly as they do to any other row that
 transaction touched. Its neighbor runs the same call with `commit` instead, and the very
 next line reserves it. Move the queue to Redis, or anywhere outside the database, and
@@ -119,13 +119,13 @@ with the row that motivated it.
 ## What was installed
 
 Three extracts, read from
-[`examples/newsletter-queue`](https://github.com/tky0065/rbs/tree/main/examples/newsletter-queue) —
+[`examples/newsletter-queue`](https://github.com/tky0065/rbs/tree/main/examples/newsletter-queue):
 a project generated the same way and compiled in CI.
 
 :::note
 `newsletter-queue` carries a `subscribers` resource with a `POST /subscribers/broadcast`
 action that enqueues one letter per confirmed subscriber. That action is domain code, not
-something `rbs generate crud` produces — `add jobs` only installs the queue, the trait,
+something `rbs generate crud` produces: `add jobs` only installs the queue, the trait,
 and the worker below it. The three extracts here show what wiring a real campaign into
 that queue looks like.
 :::
@@ -141,7 +141,7 @@ execution they may have corrected it, and it is the one at send time that matter
 ### The registry
 
 Where the demo `Log` job above is registered by the install itself, `SendNewsletter` is
-registered by hand — the one line `registry()` asks for once a job of your own exists.
+registered by hand: the one line `registry()` asks for once a job of your own exists.
 
 ```rust file=examples/newsletter-queue/src/modules/jobs/mod.rs region=registry
 ```
@@ -155,7 +155,7 @@ inside a single transaction.
 ```
 
 The `&transaction` on this call is the entire point of the page: pass `db` instead, and
-the campaign becomes two things able to disagree — subscribers read as of a committed
+the campaign becomes two things able to disagree: subscribers read as of a committed
 point, and jobs a crash between the read and the commit could still lose or duplicate,
 wholesale.
 

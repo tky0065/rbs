@@ -10,7 +10,7 @@ aucun fichier extérieur au paquet, et `include = [...]` ne lève pas cette règ
 emporte, et aucun des deux manifestes ne déclare `readme`.
 
 **Un README par crate, et non une copie du README racine.** Celui de la racine présente le
-projet entier — le CLI, le runtime, la philosophie. Sur crates.io, deux paquets distincts
+projet entier : le CLI, le runtime, la philosophie. Sur crates.io, deux paquets distincts
 sont publiés, et chacun répond à une question différente : *que fait cette bibliothèque ?*
 pour `rbs-core`, *que fait ce binaire ?* pour `rbs-cli`. Une copie répondrait deux fois à
 la même question, et mal.
@@ -20,7 +20,7 @@ est celui du site ; ces deux fichiers s'adressent à crates.io. Chacun renvoie v
 dont la version française existe.
 
 **Un README ne se rétro-publie pas** : la page affiche ce qu'embarquait le paquet publié.
-Il faut donc une 1.0.1 pour qu'il paraisse — un numéro de correctif, sans rupture, ce à
+Il faut donc une 1.0.1 pour qu'il paraisse : un numéro de correctif, sans rupture, ce à
 quoi il sert exactement.
 
 ## Étapes

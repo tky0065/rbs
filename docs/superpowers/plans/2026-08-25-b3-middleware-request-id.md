@@ -1,10 +1,10 @@
-# Middleware `request_id` — plan d'implémentation
+# Middleware `request_id` · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** donner à chaque requête un identifiant de corrélation, repris de l'amont quand il en fournit un, lisible par tout le code de la requête et renvoyé au client.
 
-**Architecture:** le stockage existe déjà (`request_id::current` / `scope`, posé en A4) ; il ne manquait que ce qui l'alimente. Un `axum::middleware::from_fn` suffit : la seule chose à faire est d'envelopper le futur dans `scope`, ce qu'une `tower::Layer` maison exprimerait avec le bruit d'un `Service` en plus. L'en-tête entrant est repris mais borné — cette valeur part dans chaque ligne de log et revient au client, et un `HeaderValue` peut porter des octets arbitraires. Le span `tracing` reste à B4 : l'ouvrir ici donnerait deux spans imbriqués par requête.
+**Architecture:** le stockage existe déjà (`request_id::current` / `scope`, posé en A4) ; il ne manquait que ce qui l'alimente. Un `axum::middleware::from_fn` suffit : la seule chose à faire est d'envelopper le futur dans `scope`, ce qu'une `tower::Layer` maison exprimerait avec le bruit d'un `Service` en plus. L'en-tête entrant est repris mais borné : cette valeur part dans chaque ligne de log et revient au client, et un `HeaderValue` peut porter des octets arbitraires. Le span `tracing` reste à B4 : l'ouvrir ici donnerait deux spans imbriqués par requête.
 
 **Tech Stack:** `axum` (`middleware::from_fn`, `Next`), `ulid`, `tower` (dev).
 
@@ -15,7 +15,7 @@
 - `#![warn(missing_docs)]` sur `rbs-core` : tout item public porte un `///` d'une à trois lignes.
 - Un commentaire explique le *pourquoi*, jamais le *quoi*.
 - `cargo clippy --workspace --all-targets -- -D warnings` et `cargo fmt --all --check` doivent rester propres.
-- Ne pas ouvrir de span ici — B4 en est responsable.
+- Ne pas ouvrir de span ici : B4 en est responsable.
 
 ---
 
@@ -79,7 +79,7 @@ Expected: échec de compilation, `middleware` inexistant.
 
 - `pub const X_REQUEST_ID: HeaderName` via `HeaderName::from_static`.
 - `fn reprendre(headers) -> Option<String>` : l'en-tête n'est repris que s'il est non vide, d'au plus `LONGUEUR_MAX` (128) caractères, et entièrement ASCII imprimable. Commenter le *pourquoi* : log injection et gonflement du journal.
-- `pub async fn middleware(request: Request, next: Next) -> Response` : reprend ou génère un `Ulid`, appelle `scope(id.clone(), next.run(request))`, puis insère l'en-tête dans la réponse. Un identifiant repris est déjà validé ASCII imprimable, donc `HeaderValue::from_str` ne peut pas échouer — l'exprimer sans `unwrap` silencieux.
+- `pub async fn middleware(request: Request, next: Next) -> Response` : reprend ou génère un `Ulid`, appelle `scope(id.clone(), next.run(request))`, puis insère l'en-tête dans la réponse. Un identifiant repris est déjà validé ASCII imprimable, donc `HeaderValue::from_str` ne peut pas échouer : l'exprimer sans `unwrap` silencieux.
 
 - [ ] **Step 5 : lancer les tests, les voir passer**
 

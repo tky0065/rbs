@@ -1,12 +1,12 @@
-# Squelette du CLI — plan d'implémentation
+# Squelette du CLI · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** poser la surface de commandes complète du binaire `rbs` — les six commandes de la spec §4.1 visibles dans `--help`, avec leurs flags structurants — sans implémenter aucune d'elles.
+**Goal:** poser la surface de commandes complète du binaire `rbs` (les six commandes de la spec §4.1 visibles dans `--help`, avec leurs flags structurants) sans implémenter aucune d'elles.
 
 **Architecture:** trois fichiers. `cli.rs` porte toute la déclaration `clap` derive et rien d'autre : c'est le fichier qu'on relit pour savoir ce que le CLI accepte. `ui.rs` isole `console` derrière quatre helpers, pour que le reste du code n'ait jamais à savoir si la sortie est un TTY. `main.rs` se limite au parse et au dispatch, comme le `main.rs` que C4 générera dans les projets utilisateurs.
 
-Les six commandes sont déclarées dès maintenant, y compris celles qu'implémenteront C7, D10–D12 et E7. Le critère de la tâche porte sur `--help` : un help qui ne montrerait que les commandes déjà codées ne le remplit pas. Chaque bras non implémenté sort en code 2 avec un message nommant la commande — un code distinct de 1 pour qu'un script sache différencier « pas encore là » d'un échec réel.
+Les six commandes sont déclarées dès maintenant, y compris celles qu'implémenteront C7, D10–D12 et E7. Le critère de la tâche porte sur `--help` : un help qui ne montrerait que les commandes déjà codées ne le remplit pas. Chaque bras non implémenté sort en code 2 avec un message nommant la commande : un code distinct de 1 pour qu'un script sache différencier « pas encore là » d'un échec réel.
 
 **Tech Stack:** clap 4 (derive), console.
 
@@ -15,7 +15,7 @@ Les six commandes sont déclarées dès maintenant, y compris celles qu'impléme
 ## Global Constraints
 
 - Aucune écriture disque, aucun rendu de template, aucun prompt : C2, C5 et C6 s'en chargent.
-- Pas de `assert_cmd` ici — le test bout-en-bout est C8, qui compile un projet généré.
+- Pas de `assert_cmd` ici : le test bout-en-bout est C8, qui compile un projet généré.
 - `cargo clippy --workspace --all-targets -- -D warnings` et `cargo fmt --all --check` restent propres.
 
 ---
@@ -33,7 +33,7 @@ Les six commandes sont déclarées dès maintenant, y compris celles qu'impléme
 Trois tests dans `cli.rs` : `debug_assert()` de clap ; le help long nomme les six commandes ; `rbs g crud x` parse vers la même variante que `rbs generate crud x`.
 
 Run: `cargo test -p rbs-cli`
-Expected: échec de compilation — `Cli` n'existe pas encore.
+Expected: échec de compilation : `Cli` n'existe pas encore.
 
 - [ ] **Step 2 : déclarer la surface**
 

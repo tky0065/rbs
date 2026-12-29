@@ -9,7 +9,7 @@ Two fragments put a Vue 3 application into an existing project. `rbs add fronten
 the **base**: the application, its router, a Tailwind v4 theme, fourteen vendored
 shadcn-vue components, and a public home page. `rbs add frontend-admin` adds the
 **admin shell**: four account-and-health screens behind a route guard, and the four public
-pages that lead to them — and, from then on,
+pages that lead to them, and, from then on,
 [`rbs generate crud`](../cli/generate.md) writes the table's admin screens along with its
 entity.
 
@@ -69,13 +69,13 @@ plan pour …/demo
 ```
 
 The order of those steps is not decoration. **The base imports the typed client, and the
-client is not shipped** — it is generated from *your* project's OpenAPI document by
+client is not shipped**: it is generated from *your* project's OpenAPI document by
 [`rbs generate client`](../cli/client.md), because one project's contract is not another's
 and a frozen client would lie from the first route added. Skip that command and `npm run
 typecheck` stops on an import nothing has written. No `--out`: on a project carrying
 `frontend`, the command already writes where the base reads.
 
-The transport layer belongs to the base and not to the admin shell — a base that could not
+The transport layer belongs to the base and not to the admin shell: a base that could not
 call its own API would be a shop window. The home page's probe goes through it. One
 instance, one place; the only `fetch` calls left in the application are the two
 documentation routes the home page questions, which are not operations of the contract and
@@ -87,20 +87,20 @@ which a client generated from it could not describe:
 Two other lines matter beyond the count. `.gitignore` gains `frontend/node_modules/`
 and `frontend/dist/`, so the first `npm install` does not offer you thirty thousand files
 to commit. And `Cargo.toml` gains nothing that needs Node: **`cargo build` succeeds on a
-machine without it**, which is the counterpart of a purely declarative fragment mechanism —
+machine without it**, which is the counterpart of a purely declarative fragment mechanism:
 the CLI never runs a command, so it never runs `npm` either.
 
 ## The static service is a module
 
-The base does not throw a fallback into the router's anchor. It installs a module — the
-same shape the `cors` fragment uses — that carries its configuration, its routes and
+The base does not throw a fallback into the router's anchor. It installs a module (the
+same shape the `cors` fragment uses) that carries its configuration, its routes and
 its tests, and the anchor receives one call.
 
 ```rust file=examples/admin-console/src/modules/frontend/mod.rs region=repli
 ```
 
-A fallback rather than named routes is the whole trick: everything mounted elsewhere — your
-API, `/health`, the OpenAPI document — is matched before it, so it cannot mask a single
+A fallback rather than named routes is the whole trick: everything mounted elsewhere (your
+API, `/health`, the OpenAPI document) is matched before it, so it cannot mask a single
 route of the service. It is also what makes a reload on a deep client route render the
 application instead of a 404.
 
@@ -115,8 +115,8 @@ server to restart. The cost is one system call, on the fallback path only.
 
 The fragment mechanism is declarative: no hooks, no command execution. The CLI therefore
 cannot install the client's dependencies for you, and the build is absent on the first
-`cargo run`. Rather than a 404, the module then serves a self-contained page — no
-dependency, system fonts, written in the project's visual world — that prints the project's
+`cargo run`. Rather than a 404, the module then serves a self-contained page (no
+dependency, system fonts, written in the project's visual world) that prints the project's
 name, the real state of its database, and the commands left to type.
 
 It is the constraint turned into a first contact. It disappears on its own.
@@ -128,7 +128,7 @@ It is the constraint turned into a first contact. It disappears on its own.
 
 `dir` is where the build lands, `index` the file the fallback serves for a deep route. Both
 follow the project's configuration mechanism, so `RBS_FRONTEND__DIR` overrides `dir`
-without touching the file — see [Configuration](./configuration.md).
+without touching the file: see [Configuration](./configuration.md).
 
 ## The home page
 
@@ -137,15 +137,15 @@ names the real project, queries its health probe for real, links to the OpenAPI
 documentation the service already serves, and shows a `curl` command that works. No filler
 text, no invented claim: nothing on the page has to be emptied before you can use it.
 
-Its structure is a showcase — probe, try-it, routes, documentation, components — so you can
+Its structure is a showcase (probe, try-it, routes, documentation, components) so you can
 replace it section by section on the way to a real product page. It stays readable on a
 phone, and honours `prefers-reduced-motion`.
 
 ## The visual world
 
 The world is **listing paper**: continuous stationery, a perforated margin, impact-ribbon
-ink. It is a deliberate refusal of the category standard — charcoal background, mesh
-gradient, neon accent — and [ADR-0002](https://github.com/tky0065/rbs/blob/main/docs/adr/0002-monde-visuel-bandes-de-listing.md)
+ink. It is a deliberate refusal of the category standard (charcoal background, mesh
+gradient, neon accent) and [ADR-0002](https://github.com/tky0065/rbs/blob/main/docs/adr/0002-monde-visuel-bandes-de-listing.md)
 records the three directions turned down along with it.
 
 Three disciplines constrain any later change: a **bande** is a material and not a
@@ -153,8 +153,8 @@ background, so no content sits on undifferentiated white; hierarchy is made by s
 contrast alone, with no intermediate level; and every graphic element is a character, a
 rule or a perforation.
 
-**No emoji.** Vector icons are admitted where they are an affordance — a menu's chevron, a
-dialog's cross, a sort arrow — never as ornament. On the bootstrap page, which has no access
+**No emoji.** Vector icons are admitted where they are an affordance (a menu's chevron, a
+dialog's cross, a sort arrow) never as ornament. On the bootstrap page, which has no access
 to the npm registry, they are hand-written SVG.
 
 The world is fully tokenised. Replacing it means rewriting the theme block, `@theme` in
@@ -164,12 +164,12 @@ block defines.
 **Two sets of values, one switch.** A second block, `:root.sombre`, gives the same roles
 their carbon-paper values; `frontend/src/lib/theme.ts` puts that class on the document root
 at boot, from the choice that was stored or, failing that, from the system preference. The
-dark side therefore lights up on a project carrying the base alone — the admin shell only
+dark side therefore lights up on a project carrying the base alone: the admin shell only
 adds the switch that flips it.
 
 ## What the admin shell adds
 
-Twenty-one files, inside the tree the base laid down — one application, two route regimes. The
+Twenty-one files, inside the tree the base laid down: one application, two route regimes. The
 shell requires [`auth`](./auth.md), which in turn pulls `mail` and `rate-limit`: all of them
 come down from a single plan, named before anything is written.
 
@@ -226,40 +226,39 @@ the module instantiating it, and the base's steps are printed first.
 
 All the shell adds to the transport layer is one header. `frontend/src/api/entetes.ts`
 reads the access token and returns an `authorization` header, and the base's
-`src/api/index.ts` discovers it the way the router discovers a mount — a fragment cannot
+`src/api/index.ts` discovers it the way the router discovers a mount: a fragment cannot
 re-lay a file another fragment has laid.
 
 ### Eight screens, each backed by a real route
 
 Four sit behind the guard: a dashboard showing the real probes, the version and the number
 of mounted routes read from the OpenAPI document; the open sessions with single and global
-revocation; and the profile, which now *writes* as well as reads — `PATCH /auth/me` changes
+revocation; and the profile, which now *writes* as well as reads: `PATCH /auth/me` changes
 the address it shows, drops the proof that was about the old one, and sends a fresh
 verification link.
 
 Four are public, because a guard with nothing but a sign-in page would shut out whoever has
 no account yet, has lost the password, or whose address is still waiting for its proof:
 sign-in with its password-reset dialog, sign-up, the new-password screen, and the
-address-proof screen with its resend. The last two read the token the email link carries —
-in the URL's *fragment*, which a browser never sends to a server — through a single module
+address-proof screen with its resend. The last two read the token the email link carries (in the URL's *fragment*, which a browser never sends to a server) through a single module
 both share.
 
 They live outside the shell, and outside the rail: the rail is the navigation of an
 authenticated space, and the sign-in page has never been in it either. The three paths
-`auth` puts in its emails — `/forgot-password`, `/reset-password`, `/verify-email` — are
+`auth` puts in its emails (`/forgot-password`, `/reset-password`, `/verify-email`) are
 aliases of three of them: the fragment composes those from `app_url` without knowing a
 shell is installed, so it is the shell that serves them, and an alias serves them without a
 redirect, which would have dropped the token.
 
 Sign-up asks `GET /auth/registration` before showing its form, and shows the closed message
 instead when `registration_enabled` is `false`; the sign-in page drops the link to it in
-the same case. Each screen is backed by a route `auth` actually exposes — none of them
+the same case. Each screen is backed by a route `auth` actually exposes: none of them
 shows a number nobody serves, and no route `auth` exposes is left without a caller.
 
 ### Token transport, and what it costs
 
-`auth` returns a pair in JSON — a short-lived signed access token, a long-lived opaque
-refresh token — presented in the `Authorization` header, with no cookie and no server-side
+`auth` returns a pair in JSON (a short-lived signed access token, a long-lived opaque
+refresh token) presented in the `Authorization` header, with no cookie and no server-side
 session. The client therefore keeps **the access token in memory and the refresh token in
 local storage**:
 
@@ -269,7 +268,7 @@ local storage**:
 The price is real and it is accepted: a script injected into this application reads local
 storage and walks away with a long-lived session, where the access token would not have
 survived the tab. The safe alternative is an `HttpOnly` cookie flow, which means changing
-the `auth` fragment on the server side — a separate piece of work, not a setting here. In
+the `auth` fragment on the server side: a separate piece of work, not a setting here. In
 the meantime `POST /auth/logout` revokes the session server-side, and the sessions screen
 cuts an access you do not recognise.
 
@@ -282,8 +281,7 @@ to shed, and it would double the code to copy for every new screen.
 
 ## The generated screens
 
-On a project carrying the shell, `rbs generate crud` writes the table's admin screen —
-filtered list, form, detail — in addition to the entity, its migration and its closed
+On a project carrying the shell, `rbs generate crud` writes the table's admin screen (filtered list, form, detail) in addition to the entity, its migration and its closed
 routes. **No flag asks for it**: the command reads the installed fragments and adapts its
 output, exactly the way it writes closed routes as soon as `auth` is there. `--no-admin` is
 the way out, for a table nobody should administer from the interface.
@@ -291,7 +289,7 @@ the way out, for a table nobody should administer from the interface.
 This is a dated reversal of scope. "Generated admin interface" sat in the roadmap's
 out-of-scope list from the start; [ADR-0003](https://github.com/tky0065/rbs/blob/main/docs/adr/0003-ecrans-d-administration-engendres.md)
 reverses it and repeals [ADR-0001](https://github.com/tky0065/rbs/blob/main/docs/adr/0001-squelette-admin-plutot-qu-interface-engendree.md),
-whose cost analysis stays true — only the trade-off changed. What remains out of scope is
+whose cost analysis stays true: only the trade-off changed. What remains out of scope is
 the generic engine driven by the OpenAPI document at runtime: screens you cannot personalise
 without forking the engine contradict the rule that generated code is made to be modified.
 A generated screen belongs to its author the moment it is written.
@@ -301,7 +299,7 @@ The screen mounts itself through **two anchors, and two only**. The routing tabl
 ```ts file=examples/admin-console/frontend/src/admin/montage.ts region=montage
 ```
 
-And the rail, whose entries the shell walks twice — a permanent rail beyond the width of a
+And the rail, whose entries the shell walks twice: a permanent rail beyond the width of a
 laptop, a side panel below it:
 
 ```ts file=examples/admin-console/frontend/src/admin/rail.ts
@@ -309,14 +307,14 @@ laptop, a side panel below it:
 
 There is no third anchor to declare the module: in TypeScript, the import that gives the
 route its component *is* the declaration, where Rust wants a `pub mod` separate from the
-mount. Both entries above are of the same shape — the first is the demonstration screen the
+mount. Both entries above are of the same shape: the first is the demonstration screen the
 fragment lays down, the second the one the command generated.
 
 ### One template, two producers
 
 The demonstration screen and every generated screen come out of the **same template**. The
 fragment renders it once for a demonstration entity; the command renders it for each real
-table. What you see at installation time is therefore exactly what you will get next — which
+table. What you see at installation time is therefore exactly what you will get next, which
 was true of neither of the two alternatives: a shell with no demonstration screen opens on an
 empty, silent space, and a demonstration screen distinct from the template diverges from it.
 
@@ -327,7 +325,7 @@ renders them over the typed client:
 ```ts file=examples/admin-console/frontend/src/admin/vues/Incidents.vue region=source
 ```
 
-Everything after that — filter, sort, pagination, form, detail, rendering — knows only
+Everything after that (filter, sort, pagination, form, detail, rendering) knows only
 `Ligne`, `Requete` and `Formulaire`, and does not change from one table to the next.
 
 ### What the form holds
@@ -336,7 +334,7 @@ One control per declared column: a text field for a string, a long text or a UUI
 picker for a reference, described below; the browser's number field for an integer or a float; a text field for a decimal,
 which the contract carries as a string so a JavaScript number cannot lose the cents; a
 checkbox for a boolean; the native date and datetime controls, whose output is exactly the
-format the contract wants — the instant's time zone is restored on submit; and a list for an
+format the contract wants: the instant's time zone is restored on submit; and a list for an
 enumeration, typed as the union of the values it declares.
 
 An optional column may be left empty and then sends `null`, which is the only reading that
@@ -360,12 +358,12 @@ serves as label, and how `label=` names another, is in
 
 The label is resolved in the screen, not on the server: the generated API keeps its
 contract. After each page is loaded, the screen asks each target once for the labels of the
-identifiers it shows, with `{ "id": { "in": [...] } }` — the operator
-[Filtering](./filtering.md) describes — and merges them into what it already knows, so that
+identifiers it shows, with `{ "id": { "in": [...] } }` (the operator
+[Filtering](./filtering.md) describes) and merges them into what it already knows, so that
 opening a detail does not make the rest of the page forget its labels. Until a label
 arrives, or if it cannot be read, the cell shows the shortened identifier, `01a0ce7c…`: a
 failure never stops the table and raises no notification. A reference column is not
-sortable — sorting UUIDs means nothing, and sorting by label would need a join the server
+sortable: sorting UUIDs means nothing, and sorting by label would need a join the server
 does not do.
 
 Both pieces are generic, one per project, under `frontend/src/admin/references/`:
@@ -377,7 +375,7 @@ screen only carries the two functions that bind them to its targets:
 ```
 
 A reference to `users` goes through `POST /users/filter`, which only an administrator may
-call — the addresses of every account are personal data, and the admin space itself is open
+call: the addresses of every account are personal data, and the admin space itself is open
 to any session. An account with the `user` role therefore sees shortened identifiers in the
 author column, and the picker shows "Reserved to administrators" in place of results. The
 route and its rights are in [Authentication](./auth.md#listing-accounts).
@@ -385,7 +383,7 @@ route and its rights are in [Authentication](./auth.md#listing-accounts).
 ### Regenerating
 
 The screen is ordinary code you own. Regenerating a table whose columns changed goes through
-the usual door: the plan reports the screen as a conflict, and only `--force` overwrites it —
+the usual door: the plan reports the screen as a conflict, and only `--force` overwrites it:
 the same contract [`rbs generate client`](../cli/client.md) offers. The
 two anchors are idempotent, so a regeneration adds no second route and no second rail entry.
 
@@ -399,7 +397,7 @@ The fragment writes its shortcuts into the project's
 [`Makefile`](../cli/new.md#the-projects-shortcuts) as it installs: `make front` for the dev
 server, `make front-build` for the build the binary serves, `make typecheck` for `vue-tsc`.
 It also adds its half of `make dev`, which from then on runs the binary and Vite together
-in one process group — a single Ctrl-C stops both.
+in one process group: a single Ctrl-C stops both.
 
 In production the binary serves the build itself: no second server, no reverse proxy. In
 development, `npm run dev` serves the client on Vite's port with hot reload, and proxies to
@@ -409,8 +407,8 @@ the binary what it does not serve itself:
 ```
 
 A route your project adds is declared there too, failing which it will only answer once the
-build is in place. `rbs generate crud` writes its own into the `// <rbs:vite_proxy>` anchor
-— `'/articles',` for a table named `articles` — so a generated screen works under `npm run
+build is in place. `rbs generate crud` writes its own into the `// <rbs:vite_proxy>` anchor:
+`'/articles',` for a table named `articles`, so a generated screen works under `npm run
 dev` without a line to add by hand; a route you write yourself goes beside it, by hand. The
 proxy is also why the default setup needs no CORS: the browser sees a single origin. [`rbs add cors`](../cli/add.md#the-features) is for the
 case where the client is served from *another* origin, which `admin-console` carries so the
@@ -430,7 +428,7 @@ cargo test --workspace modules::frontend
 Node is not involved: these are Rust tests over the fallback, and they pass on a machine
 that has never seen `npm`.
 
-On rbs's own side, `examples/admin-console` is the only example built twice — in Rust like
+On rbs's own side, `examples/admin-console` is the only example built twice: in Rust like
 the four others, and on the client by a dedicated CI job that regenerates the typed client,
 installs the dependencies, type-checks and builds. Without it, several hundred lines of
 TypeScript would be compiled nowhere.
@@ -444,5 +442,5 @@ rewrite the texts. Rewriting them is editing the files.
 
 Embedding the build into the Rust binary is out of scope: it would make `cargo build` depend
 on a prior npm build. Keeping the vendored components up to date is a recurring maintenance
-task, not a mechanism — the theme is inlined by hand precisely so that installing depends on
+task, not a mechanism: the theme is inlined by hand precisely so that installing depends on
 no third-party generator.

@@ -1,4 +1,4 @@
-# `config::section::<T>` — le noyau ouvre sa cascade
+# `config::section::<T>` · le noyau ouvre sa cascade
 
 Applique §2.2 de `2026-08-27-v0.3-integrations-design.md`, qui fixe la signature.
 
@@ -16,7 +16,7 @@ Applique §2.2 de `2026-08-27-v0.3-integrations-design.md`, qui fixe la signatur
 ## Étapes
 
 1. Écrire les trois tests dans `mod tests` de `config.rs`, sur une struct
-   `SectionEtrangere` déclarée dans le module de test — le noyau n'en sait rien.
+   `SectionEtrangere` déclarée dans le module de test : le noyau n'en sait rien.
 2. Les voir échouer (la fonction n'existe pas : échec de compilation).
 3. Ajouter la variante `SectionAbsente` puis `section::<T>`.
 4. Vérifier, formater, commiter.

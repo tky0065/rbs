@@ -1,4 +1,4 @@
-# Lot P3 templates engendrés — plan d'implémentation
+# Lot P3 templates engendrés · plan d'implémentation
 
 > **Pour l'agent qui exécute :** suivre ce plan tâche par tâche avec
 > `superpowers:executing-plans`, en TDD (`superpowers:test-driven-development`) : voir le
@@ -51,7 +51,7 @@ d'`IMPROVE.md` (elles portent le `fichier:ligne` du diagnostic).
   (préfixe `lotB-` obligatoire : un autre agent écrit dans le même répertoire). Le shell
   coupe à 600 s : lancer en arrière-plan.
 - **Littéraux :** avant de changer un message ou un code de statut engendré, `grep -rn`
-  dans `crates/rbs-cli/tests` — les tests lents figent des chaînes de fragments.
+  dans `crates/rbs-cli/tests` : les tests lents figent des chaînes de fragments.
 - **Dépendances :** dernière version stable, vérifiée par `cargo add --dry-run <crate>`
   (`cargo info` remonte les pré-publications).
 - **Shell zsh :** `ls` est `eza` (`command ls`), guillemets autour des motifs `*`,
@@ -62,7 +62,7 @@ d'`IMPROVE.md` (elles portent le `fichier:ligne` du diagnostic).
 
 ---
 
-### Tâche 1 : `webhooks` — sans clone, révocation atomique, motifs validés par le DTO
+### Tâche 1 : `webhooks` · sans clone, révocation atomique, motifs validés par le DTO
 
 **Fichiers :**
 - Modifier : `crates/rbs-cli/templates/features/webhooks/service.rs.jinja:39` (clone), `:70-79` (boucle des motifs, à retirer)
@@ -75,10 +75,10 @@ d'`IMPROVE.md` (elles portent le `fichier:ligne` du diagnostic).
 - [ ] **Étape 1 : tests qui échouent** dans `tests.rs.jinja`, sur le modèle de
 `a_user_role_is_refused_on_the_three_routes` (aides `table_a_soi`, `token`, `request`,
 `call`) :
-  - `an_empty_pattern_is_refused_by_validation` — `POST /webhooks` (rôle admin) avec
+  - `an_empty_pattern_is_refused_by_validation` : `POST /webhooks` (rôle admin) avec
     `{"url": "https://example.test/x", "events": ["user.*", "  "]}` → **422**, et le
     corps nomme le champ `events`. Aujourd'hui : 400.
-  - `revoking_twice_keeps_the_first_date` — s'il n'existe pas déjà (`grep -n 'revoke'
+  - `revoking_twice_keeps_the_first_date` : s'il n'existe pas déjà (`grep -n 'revoke'
     tests.rs.jinja`) : révoquer, relire `revoked_at`, révoquer encore, constater la même
     date.
   Ces tests tournent contre une base : ils vivent dans la passe lente. Les rendre
@@ -87,7 +87,7 @@ d'`IMPROVE.md` (elles portent le `fichier:ligne` du diagnostic).
   `command ls crates/rbs-cli/tests | grep -i webhook`.
 
 - [ ] **Étape 2 : implémenter**
-  - `service.rs.jinja:39` : `serde_json::from_value(abonnement.events)?` — déplacer le
+  - `service.rs.jinja:39` : `serde_json::from_value(abonnement.events)?` : déplacer le
     champ ; `abonnement.id` (Copy) reste lisible ensuite.
   - `repository.rs.jinja`, `revoke` : un seul `UPDATE` conditionnel, sur l'idiome
     qu'emploie déjà `auth` (`features/auth/repository/refresh_token.rs.jinja:100-110`,
@@ -125,7 +125,7 @@ d'`IMPROVE.md` (elles portent le `fichier:ligne` du diagnostic).
     (`grep -rn 'custom(function' crates/rbs-cli/templates`) : suivre sa forme.
   - Retirer la boucle `for motif in &input.events { … }` du service.
 
-- [ ] **Étape 3 : littéraux** — `grep -rn "motif d'événement\|event pattern cannot"
+- [ ] **Étape 3 : littéraux** : `grep -rn "motif d'événement\|event pattern cannot"
 crates/rbs-cli/tests docs/docs docs/i18n` ; mettre à jour ce qui attendait un 400.
 
 - [ ] **Étape 4 : régénérer event-hub, compiler**
@@ -151,7 +151,7 @@ invalide ; `Fixed` : la révocation concurrente), portes finales, **commit** :
 - Modifier : `crates/rbs-cli/templates/project/Cargo.toml.jinja` (après `edition`, et en fin de fichier)
 - Modifier : `crates/rbs-cli/templates/features/docker/Dockerfile.jinja:1,11-14,23-24`
 - Modifier : les contextes de rendu qui portent `rbs_version` (`grep -rn 'rbs_version =>'
-  crates/rbs-cli/src` : `new.rs:401`, et celui d'`add` qui rend le Dockerfile —
+  crates/rbs-cli/src` : `new.rs:401`, et celui d'`add` qui rend le Dockerfile :
   `grep -rn 'project_name =>' crates/rbs-cli/src`), plus les contextes de test
   (`templates.rs:340`, `metadata.rs:760`)
 - Régénérer : les cinq `examples/*` (manifeste) et `examples/event-hub/Dockerfile`
@@ -159,10 +159,10 @@ invalide ; `Fixed` : la révocation concurrente), portes finales, **commit** :
   'slim-trixie\|cargo build --release' docs/docs docs/i18n --include='*.md'`)
 
 **Interface produite :** variable de rendu `rust_version`, valeur
-`env!("CARGO_PKG_RUST_VERSION")` du CLI — `1.94` aujourd'hui, la MSRV du workspace et
+`env!("CARGO_PKG_RUST_VERSION")` du CLI : `1.94` aujourd'hui, la MSRV du workspace et
 donc de `rbs-core`, dont tout projet engendré dépend.
 
-- [ ] **Étape 1 : test qui échoue** — dans les tests de rendu du squelette (trouver ceux
+- [ ] **Étape 1 : test qui échoue** : dans les tests de rendu du squelette (trouver ceux
 qui lisent `Cargo.toml` rendu : `grep -rn 'edition = \\"2024\\"\|default-run'
 crates/rbs-cli/src crates/rbs-cli/tests`), asserter :
   - `rust-version = "1.94"` (lu depuis `env!("CARGO_PKG_RUST_VERSION")` dans le test, pas
@@ -218,7 +218,7 @@ Garder tels quels les commentaires existants (curl, `--bins`, templates de mail,
 HEALTHCHECK). Vérifier que l'image épinglée existe :
 `docker manifest inspect rust:1.94-slim-trixie > /dev/null && echo ok`.
 
-- [ ] **Étape 4 : passer `rust_version` aux contextes** — même valeur partout, une seule
+- [ ] **Étape 4 : passer `rust_version` aux contextes** : même valeur partout, une seule
 source : une constante `RUST_VERSION: &str = env!("CARGO_PKG_RUST_VERSION")` là où vit
 déjà la version (`new.rs` ou `templates.rs`), réutilisée par `add`.
 
@@ -276,7 +276,7 @@ pub async fn put_content(db, storage: &dyn Storage, id: Uuid, content: bytes::By
 pub async fn get_content(storage: &dyn Storage, id: Uuid) -> Result<storage::Object>;
 ```
 
-- [ ] **Étape 1 : inventaire des appelants** — `grep -rn '\.put(\|\.get(\|Vec<u8>'
+- [ ] **Étape 1 : inventaire des appelants** : `grep -rn '\.put(\|\.get(\|Vec<u8>'
 crates/rbs-cli/templates/features/storage crates/rbs-cli/templates/feature
 examples/file-drop/src` : tout appelant du trait (y compris le code écrit à la main de
 `file-drop`) est dans la liste des fichiers à modifier.
@@ -294,7 +294,7 @@ examples/file-drop/src` : tout appelant du trait (y compris le code écrit à la
     ```
     `round` dépose `bytes::Bytes::from_static(b"%PDF-1.7")`, asserte
     `read(...) == (Some(8), b"%PDF-1.7".to_vec())`, et `NotFound` après suppression.
-  - `a_large_object_reads_back_in_several_chunks` — backend fichiers, objet de 1 Mio :
+  - `a_large_object_reads_back_in_several_chunks` : backend fichiers, objet de 1 Mio :
     `storage.get(key).await?.body` rend **plus d'un** morceau, et leur concaténation
     égale le dépôt. C'est la preuve que l'objet n'est plus chargé d'un bloc.
   - Le test hors trait S3 (`an_object_put_by_the_trait_reads_back_through_the_s3_client`)
@@ -309,12 +309,12 @@ Les tests du fragment ne compilent que dans un projet engendré : les voir écho
 l'étape 4 (`cargo check` de `file-drop` régénéré avant l'implémentation, ou
 `cargo test` sur le projet sans Docker pour le backend fichiers).
 
-- [ ] **Étape 3 : implémenter** selon la spec — `mod.rs` (type, struct avec un
+- [ ] **Étape 3 : implémenter** selon la spec : `mod.rs` (type, struct avec un
 `///` par item, `Debug` manuel sur `Object` si le trait l'exige), `files.rs`
 (`File::open` → `NotFound` ou `unavailable` ; `metadata().len()` ;
 `ReaderStream::new(file).boxed()`), `s3.rs` (`ByteStream::from(content)` en dépôt ;
 `content_length()` converti en `u64`, `ReaderStream::new(object.body.into_async_read())`
-en lecture — `ContentStream` et non `ByteStream` pour ne pas masquer
+en lecture : `ContentStream` et non `ByteStream` pour ne pas masquer
 `aws_sdk_s3::primitives::ByteStream`), `feature.toml` (trois dépendances, dernière
 version stable), service et contrôleur CRUD :
 
@@ -344,7 +344,7 @@ cargo test -p rbs-cli --test integration_examples
 `integration_storage` (MinIO : `lotB-storage.log`) puis `integration_crud`
 (`lotB-crud.log`) ; `grep -E '^test result|FAILED|panicked'` sur chacune.
 
-- [ ] **Étape 6 : doc, note, CHANGELOG** — `guides/storage.md` EN/FR ; `notes/1.5.0.md` :
+- [ ] **Étape 6 : doc, note, CHANGELOG** : `guides/storage.md` EN/FR ; `notes/1.5.0.md` :
 un projet existant garde son trait, et voici comment adopter le flux (les deux
 signatures, `get_content` du contrôleur) ; CHANGELOG `Changed` (les deux langues).
 `npm run build` sous `docs/`. Portes finales. **Commit** : `perf(storage): lit les objets

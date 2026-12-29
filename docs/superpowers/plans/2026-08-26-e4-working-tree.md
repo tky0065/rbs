@@ -1,13 +1,13 @@
-# Vérification du working tree — plan d'implémentation
+# Vérification du working tree · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:test-driven-development pour chaque tâche. Les étapes se suivent en cochant les `- [ ]`.
 
 **Goal:** Qu'une commande qui modifie un projet refuse de le faire par-dessus des
-modifications non commitées, et que `--force` — déclaré depuis D10 mais sans effet — passe
+modifications non commitées, et que `--force` (déclaré depuis D10 mais sans effet) passe
 outre. Un `git checkout` doit toujours pouvoir défaire ce que rbs a écrit.
 
 **Architecture:** Un module `git`, qui ne sait qu'une chose : l'état du working tree à une
-racine donnée. Il n'interroge pas une bibliothèque — `git status --porcelain` par
+racine donnée. Il n'interroge pas une bibliothèque : `git status --porcelain` par
 `std::process::Command` suffit et parle exactement le langage du développeur. Trois
 situations valent « rien à protéger » : hors dépôt Git, `git` introuvable, working tree
 propre. Le branchement se fait dans `generate::commande::executer`, où la racine du projet
@@ -38,9 +38,9 @@ est déjà résolue, et non dans `main.rs` qui ne la connaît pas.
 ## File Structure
 
 - Create: `crates/rbs-cli/src/git.rs`
-- Modify: `crates/rbs-cli/src/main.rs:50-67` — l'avertissement « `--force` est sans effet »
+- Modify: `crates/rbs-cli/src/main.rs:50-67` : l'avertissement « `--force` est sans effet »
   disparaît, `force` est transmis
-- Modify: `crates/rbs-cli/src/generate/commande.rs` — `Options` gagne `force`, `executer`
+- Modify: `crates/rbs-cli/src/generate/commande.rs` : `Options` gagne `force`, `executer`
   vérifie, `Erreur` gagne une variante
 
 ---
@@ -52,7 +52,7 @@ est déjà résolue, et non dans `main.rs` qui ne la connaît pas.
 - Modify: `crates/rbs-cli/src/main.rs` (déclaration `mod git;`)
 
 **Interfaces:**
-- Produces: `pub(crate) fn fichiers_modifies(racine: &Path) -> Vec<String>` — les chemins des
+- Produces: `pub(crate) fn fichiers_modifies(racine: &Path) -> Vec<String>` : les chemins des
   fichiers suivis modifiés, vide si le working tree est propre, hors dépôt, ou `git` absent.
 - Lecture de `git status --porcelain` lancé avec `current_dir(racine)`. Les lignes dont le
   code de statut est `??` sont ignorées. Un code de sortie non nul vaut « rien à protéger ».

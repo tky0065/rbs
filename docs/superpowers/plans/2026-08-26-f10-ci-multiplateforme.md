@@ -1,4 +1,4 @@
-# F10 — CI complète : Linux, macOS, Windows
+# F10 · CI complète : Linux, macOS, Windows
 
 ## Décision
 
@@ -10,7 +10,7 @@ démontrer.
 Les runners GitHub macOS n'exposent aucun démon Docker et `windows-latest` ne fait tourner
 que des conteneurs Windows. Les tests `#[ignore]` de `rbs-cli` démarrent un PostgreSQL via
 testcontainers : ils restent sur Linux. Ce que macOS et Windows doivent prouver, c'est que
-le code compile et que les chemins se manipulent correctement — pas que Docker fonctionne.
+le code compile et que les chemins se manipulent correctement : pas que Docker fonctionne.
 
 ## Étapes
 
@@ -32,7 +32,7 @@ Le critère est « les trois plateformes passent au vert ». Sous la contrainte 
 seulement » retenue pour ce lot :
 
 - Linux : `act` sur le job `linux`.
-- macOS : natif, la machine de développement est Darwin arm64 — les commandes exactes du
+- macOS : natif, la machine de développement est Darwin arm64 : les commandes exactes du
   job `portabilite`.
 - Windows : **non prouvable ici**. Ni runner ni émulation.
 

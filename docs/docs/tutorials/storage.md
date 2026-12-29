@@ -6,8 +6,8 @@ title: Taking a file
 # Taking a file
 
 This is the fourth tutorial. It picks up `demo`; this page needs nothing beyond
-[Setting up](./setup.md). The case: a client deposits a justificatif — a receipt, a
-paper to keep on file — and by the end of this page, `PUT /uploads/{id}/content` stores
+[Setting up](./setup.md). The case: a client deposits a justificatif (a receipt, a
+paper to keep on file) and by the end of this page, `PUT /uploads/{id}/content` stores
 it and answers `204`.
 
 ## What you need
@@ -49,15 +49,15 @@ plan pour …/demo
   les objets vont sous ./storage : ajoutez-le à .gitignore, ou passez storage.backend à "s3" et recopiez les RBS_STORAGE__* de .env.example
 ```
 
-Like every brick `rbs add` installs, `storage` mounts no route — it hands you an
+Like every brick `rbs add` installs, `storage` mounts no route: it hands you an
 `Arc<dyn Storage>` on `AppState` and leaves deciding when to call it to you. `add mail`
 and `add redis` are not run on this page: `demo` gets storage alone. The example this
 page reads from, [`examples/file-drop`](https://github.com/tky0065/rbs/tree/main/examples/file-drop),
-carries all three — which is why its service holds calls this page never shows.
+carries all three, which is why its service holds calls this page never shows.
 
 ## 2. Generate the resource
 
-`generate` needs a clean tree, same as `add` did — commit what `storage` just wrote,
+`generate` needs a clean tree, same as `add` did: commit what `storage` just wrote,
 then turn the trait above into a resource that uses it:
 
 ```bash
@@ -98,10 +98,10 @@ plan pour …/demo
 ```
 
 Two things worth naming here. `--with-upload` is what wrote the three routes on
-`/uploads/{id}/content` — `PUT`, `GET`, `HEAD` — against the trait `storage` installed a
+`/uploads/{id}/content` (`PUT`, `GET`, `HEAD`) against the trait `storage` installed a
 moment ago; drop the flag and `generate crud` would have produced the same six operations
 as [Your first resource](./first-resource.md) and nothing under `/content` at all. And
-`owner_email` — an ordinary field in `--fields`, no special syntax — earned an `email`
+`owner_email` (an ordinary field in `--fields`, no special syntax) earned an `email`
 constraint in the generated DTO for the one reason that its name ends in `_email`;
 nothing in the command asked for it.
 
@@ -133,7 +133,7 @@ INFO   demo                démarrage  adresse=127.0.0.1:8080
 ```
 
 A clean start is proof the three content handlers `--with-upload` wrote compile against
-the storage trait `add storage` installed — if the wiring were off, this line would never
+the storage trait `add storage` installed: if the wiring were off, this line would never
 print.
 
 ## Verify
@@ -216,8 +216,8 @@ date: Wed, 09 Sep 2026 09:55:05 GMT
 ```
 
 Proof that presence and absence read differently even through `HEAD` alone:
-`content-length` drops from `130` — the size of the JSON problem a `GET` would have
-returned a moment ago — to a flat `0`, so a caller can tell the two apart from the
+`content-length` drops from `130` (the size of the JSON problem a `GET` would have
+returned a moment ago) to a flat `0`, so a caller can tell the two apart from the
 header, without ever fetching a body. And reading it back:
 
 ```bash
@@ -236,17 +236,17 @@ Justificatif de domicile, PDF simulé pour la démo du tutoriel.
 ```
 
 Proof the round trip holds: the bytes `PUT` sent are the bytes `GET` returns, byte for
-byte, through the store `storage` chose — `fs` here, `s3` on a different
+byte, through the store `storage` chose: `fs` here, `s3` on a different
 `storage.backend`, with no other line on this page changing.
 
 ## What was installed
 
 Three files, read from
-[`examples/file-drop`](https://github.com/tky0065/rbs/tree/main/examples/file-drop) — the
+[`examples/file-drop`](https://github.com/tky0065/rbs/tree/main/examples/file-drop): the
 same two commands, run in the same order, on a project compiled in CI.
 
 :::note
-`file-drop` carries all three v0.3 bricks — `storage`, `mail` and `redis` — on one
+`file-drop` carries all three v0.3 bricks (`storage`, `mail` and `redis`) on one
 project, so its `src/uploads/service.rs` also sends a mail on creation and caches the
 list, neither of which this page installed. The `contenu` extract below is the part of
 that file storage alone accounts for.
@@ -271,7 +271,7 @@ JSON, and is handed straight to the service.
 ### The service
 
 The row is read before the deposit, so the store never accumulates an object no
-resource claims — and `exists` answers the `HEAD` request rather than a `get` whose body
+resource claims, and `exists` answers the `HEAD` request rather than a `get` whose body
 would be thrown away.
 
 ```rust file=examples/file-drop/src/uploads/service.rs region=contenu
@@ -280,7 +280,7 @@ would be thrown away.
 ## Going further
 
 - [Storage](../guides/storage.md) covers both backends, the key-escaping rule this page
-  never triggered, and everything `--with-upload` leaves to you — size limits, MIME
+  never triggered, and everything `--with-upload` leaves to you: size limits, MIME
   filtering, listing.
 - [`rbs add`](../cli/add.md) covers the other features this project could still
   install.

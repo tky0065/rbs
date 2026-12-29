@@ -6,7 +6,7 @@ title: Observability
 # Observability
 
 Logs answer *what happened*. `rbs add observability` answers the two questions that come
-next: *which route is slow, since when* — from metrics — and *on which downstream call* —
+next: *which route is slow, since when* (from metrics) and *on which downstream call*:
 from traces. It installs files under `src/modules/observability/`, an `[observability]`
 config section, a counting middleware, and a second HTTP listener that serves `/metrics`.
 
@@ -23,7 +23,7 @@ documentation.
 
 `rbs_core::logs::init()` is the first line of a generated `main`, and it installs the
 global subscriber itself. `tracing`'s `set_global_default` may be called once per process,
-and the `// <rbs:startup>` anchor runs after it — so nothing installed by a fragment could
+and the `// <rbs:startup>` anchor runs after it, so nothing installed by a fragment could
 graft an export layer onto that subscriber.
 
 The graft therefore lives in the core, behind a cargo feature the fragment enables. This
@@ -38,13 +38,13 @@ changed is the last entry of `features`.
 
 With that feature on, `logs::init()` composes an OTLP export layer alongside the formatter
 it already installs. The span it exports is the one `rbs_core::trace` already builds per
-request — the same one your logs correlate on.
+request: the same one your logs correlate on.
 
 Two environment variables drive it, and they are the ones every collector already knows:
 
 | Variable | Effect |
 |---|---|
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | The collector, over OTLP/gRPC — `http://localhost:4317` for a local one. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | The collector, over OTLP/gRPC: `http://localhost:4317` for a local one. |
 | `OTEL_SERVICE_NAME` | The service name carried by exported traces. Defaults to the running binary's name. |
 
 They are read from the environment rather than from `config/default.toml` because
@@ -59,7 +59,7 @@ answers nothing.
 
 Spans are exported in batches, and a process that dies between two batches takes the last
 one with it. The skeleton takes care of it: `main` serves with a graceful shutdown, waits
-for the background tasks, then calls `rbs_core::logs::shutdown()` last — the example's
+for the background tasks, then calls `rbs_core::logs::shutdown()` last: the example's
 `main.rs` ends like every generated one:
 
 ```rust file=examples/newsletter-queue/src/main.rs region=arret
@@ -67,7 +67,7 @@ for the background tasks, then calls `rbs_core::logs::shutdown()` last — the e
 
 Without the `observability` feature the call does nothing, and calling it when nothing was
 ever installed is not an error. What still matters is the signal: `docker stop`, systemd
-and Kubernetes send SIGTERM, and the skeleton listens for it along with Ctrl-C — a
+and Kubernetes send SIGTERM, and the skeleton listens for it along with Ctrl-C: a
 `kill -9` skips all of this and loses the batch. `server.shutdown_timeout_secs` bounds the
 wait on the background tasks, see the [configuration guide](./configuration.md).
 
@@ -75,14 +75,14 @@ wait on the background tasks, see the [configuration guide](./configuration.md).
 
 The middleware goes into `// <rbs:layers>`, inside `trace` and `request_id`. That position
 is what lets it see the request id, and what makes the short responses of the layers above
-it — a 429 from `rate-limit`, a preflight refused by `cors` — land in its counters. A layer
+it (a 429 from `rate-limit`, a preflight refused by `cors`) land in its counters. A layer
 mounted lower would miss them, and the published error rate would be wrong.
 
 | Series | Type | Labels |
 |---|---|---|
 | `http_requests_total` | counter | `method`, `path`, `status` |
 | `http_request_duration_seconds` | histogram | `method`, `path` |
-| `http_requests_in_flight` | gauge | — |
+| `http_requests_in_flight` | gauge | - |
 
 **`path` is the route template, never the URL that was requested.** It comes from axum's
 `MatchedPath`, so `/articles/{id}` is one series; the requested URL would be one series per
@@ -105,18 +105,18 @@ A second test does the same for a path matching no route at all. Both run under
 ```
 
 `/metrics` is never mounted on the public router. Metrics publish the internal topology of
-a service — its routes, its volumes, its versions; putting them on the API's port would
+a service: its routes, its volumes, its versions; putting them on the API's port would
 require a reverse-proxy rule at every deployment to hide them, and a deployment that
 forgets that rule leaks without knowing it. A second listener, on a port of its own, has
 nothing to forget.
 
-It listens on the same host as the API — `server.host` — so an interface is chosen where
+It listens on the same host as the API (`server.host`) so an interface is chosen where
 the API chooses its own, not in a second key that could contradict it. The default port,
 9090, differs from `server.port`; [`rbs doctor`](../cli/doctor.md) refuses a configuration
 where the two coincide, a `bind` failing at startup being more expensive to diagnose than a
 configuration refused before it.
 
-Point Prometheus at it and nothing else is needed — this is the whole of the example's
+Point Prometheus at it and nothing else is needed: this is the whole of the example's
 `prometheus.yml`:
 
 ```yaml file=examples/newsletter-queue/prometheus.yml

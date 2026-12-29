@@ -1,10 +1,10 @@
-# X3 — `doctor` renvoie vers `rbs upgrade`
+# X3 · `doctor` renvoie vers `rbs upgrade`
 
 **Conception.** Pas un contrôle de plus : le contrôle `versions` sait déjà diagnostiquer
 l'écart. Ce qu'il ne sait pas, c'est **nommer le geste**.
 
-Son conseil actuel — « alignez le projet sur rbs 1.0.0, ou relancez la commande avec le CLI
-qui l'a généré » (`doctor/versions.rs:90`) — a été écrit quand le geste n'existait pas. Il
+Son conseil actuel (« alignez le projet sur rbs 1.0.0, ou relancez la commande avec le CLI
+qui l'a généré » (`doctor/versions.rs:90`)) a été écrit quand le geste n'existait pas. Il
 décrit un alignement à la main, ce qui était la seule voie. `rbs upgrade` existe désormais,
 et un écart qui ne nomme pas sa commande est un utilisateur qui ne la lancera jamais.
 
@@ -18,7 +18,7 @@ niveau serait un bruit, et la sortie de `doctor` vit de sa concision.
 
 **La direction de l'écart compte.** `upgrade` ne redescend pas un projet : `X1` le refuse
 explicitement, en nommant les deux versions. Le conseil ne doit donc nommer `rbs upgrade`
-que dans le sens où la commande peut quelque chose — projet en retard sur le CLI. Un projet
+que dans le sens où la commande peut quelque chose : projet en retard sur le CLI. Un projet
 en avance garde un conseil qui parle du CLI, non de la commande.
 
 ## Étapes
@@ -30,5 +30,5 @@ en avance garde un conseil qui parle du CLI, non de la commande.
 3. Vérifier que le cas « projet en avance » garde un conseil cohérent avec le refus
    qu'`upgrade` oppose à ce sens-là.
 4. Preuves : les deux critères joués, dont la sortie réelle de `rbs doctor` sur un projet
-   en retard — capturée sur le binaire, non recopiée à la main ; et la ligne `✓` d'un
+   en retard : capturée sur le binaire, non recopiée à la main ; et la ligne `✓` d'un
    projet aligné, inchangée.

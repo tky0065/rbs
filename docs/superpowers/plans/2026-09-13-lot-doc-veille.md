@@ -1,4 +1,4 @@
-# Lot documentation et veille — plan d'implémentation
+# Lot documentation et veille · plan d'implémentation
 
 > **Pour l'exécutant :** exécuté par l'orchestrateur lui-même (`superpowers:executing-plans`),
 > en parallèle des trois agents du lot. Cases `- [ ]` cochées au fil de l'eau.
@@ -53,7 +53,7 @@ puis par `integration_examples` après régénération des `examples/*/AGENTS.md
 **Fichiers :** `README.md:12`, `README.fr.md:12`, `crates/rbs-cli/tests/integration_docs.rs`.
 
 - [x] Test rouge dans `integration_docs.rs` (passe rapide) :
-  `the_readmes_announce_the_version_of_the_workspace` — pour `README.md` et
+  `the_readmes_announce_the_version_of_the_workspace`, pour `README.md` et
   `README.fr.md` (racine = `CARGO_MANIFEST_DIR/../..`), une ligne commence par
   `format!("Version {}.", env!("CARGO_PKG_VERSION"))` (rbs-cli hérite de la version du
   workspace).

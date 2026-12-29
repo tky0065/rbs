@@ -1,4 +1,4 @@
-# rbs — Rust Backend Starter · Spécification de design
+# rbs · Rust Backend Starter · Spécification de design
 
 Date : 2026-08-25
 Statut : validé, prêt pour le plan d'implémentation
@@ -95,7 +95,7 @@ mon-api/
 ```
 
 Une feature est un répertoire directement sous `src/` : `src/users/`, et non
-`src/features/users/`. Le niveau intermédiaire ne portait aucune information — le seul
+`src/features/users/`. Le niveau intermédiaire ne portait aucune information : le seul
 contenu de `src/` est le démarrage, le routage, l'état, et des features. En contrepartie,
 un nom de feature entre en concurrence avec les modules du squelette : le CLI refuse
 `main`, `router`, `openapi`, `state` et `health`, comme il refuse déjà un mot-clé Rust.
@@ -138,7 +138,7 @@ l'horodatage milliseconde, ce qui rend les clés croissantes dans le temps et ga
 insertions groupées en fin d'index, là où un UUIDv4 aléatoire fragmente le B-tree.
 
 La valeur est produite par la base, la migration posant `DEFAULT uuidv7()` sur la
-colonne. Une insertion faite hors de l'application — un script, un import, `psql` —
+colonne. Une insertion faite hors de l'application (un script, un import, `psql`)
 obtient donc un identifiant valide sans dupliquer la logique de génération.
 
 `id` n'est jamais déclaré dans `--fields` : il est implicite, comme `created_at` et
@@ -180,7 +180,7 @@ Un seul emplacement, versionné par Git. C'est aussi ce qui rendra un futur
 
 ### 4.3 Moteur de templates
 
-`minijinja`, templates embarquées dans le binaire via `include_dir` — l'installation
+`minijinja`, templates embarquées dans le binaire via `include_dir` : l'installation
 est autonome, sans fichier externe. Un flag `--template-dir` permet de surcharger les
 templates, pour les tests et pour le développement de rbs lui-même.
 
@@ -210,8 +210,8 @@ Quatre garde-fous en découlent :
   des fichiers déjà édités par le développeur : `git checkout` doit toujours pouvoir
   annuler l'opération. C'est le filet de sécurité, plus fiable qu'un système de backup
   maison. Depuis `rbs remove`, ce n'est plus l'unique chemin de retour : la commande
-  défait ce qu'un fragment a posé — fichiers, lignes d'ancre, migration, dépendances non
-  réclamées ailleurs — sans toucher à l'historique Git ; `git checkout` reste le seul
+  défait ce qu'un fragment a posé (fichiers, lignes d'ancre, migration, dépendances non
+  réclamées ailleurs) sans toucher à l'historique Git ; `git checkout` reste le seul
   recours pour les variables d'environnement, qu'aucun retrait ne touche.
 - **Tout ou rien.** Si l'écriture du quatrième fichier échoue, les trois premiers sont
   restaurés.
@@ -238,7 +238,7 @@ mod users;
 // </rbs:routes>
 ```
 
-Le contenu inséré désigne la feature par un chemin absolu — `crate::users::routes()`,
+Le contenu inséré désigne la feature par un chemin absolu : `crate::users::routes()`,
 `crate::users::controller::list`. Une insertion se suffit ainsi à elle-même : aucune
 seconde écriture dans un bloc `use` n'accompagne celle de l'ancre.
 
@@ -326,7 +326,7 @@ valeurs par défaut → config/default.toml → config/{RBS_ENV}.toml → .env �
 
 Le résultat est désérialisé dans une struct `Config` typée et **validée au démarrage**.
 Une variable manquante ou mal formée fait échouer le boot avec un message nommant le
-champ fautif — jamais un `unwrap()` au premier appel HTTP six heures plus tard.
+champ fautif : jamais un `unwrap()` au premier appel HTTP six heures plus tard.
 
 ### 5.4 OpenAPI
 
@@ -342,11 +342,11 @@ par configuration en production.
 
 Trois niveaux :
 
-1. **`rbs-core`** — tests unitaires, dont les conversions erreur → réponse HTTP.
-2. **Projet généré** — `rbs generate crud` génère un fichier de tests d'intégration HTTP
+1. **`rbs-core`** : tests unitaires, dont les conversions erreur → réponse HTTP.
+2. **Projet généré** : `rbs generate crud` génère un fichier de tests d'intégration HTTP
    couvrant le CRUD complet contre l'application montée en mémoire. Un starter qui
    génère du code sans tests enseigne à ne pas en écrire.
-3. **CLI en CI** — `assert_cmd` + `tempfile` : `rbs new`, puis `rbs g crud`, puis
+3. **CLI en CI** : `assert_cmd` + `tempfile` : `rbs new`, puis `rbs g crud`, puis
    `rbs add`, sur un projet temporaire, suivis de `cargo build` et de l'exécution des
    tests du projet généré. C'est le seul test qui prouve que rbs fonctionne. Il est
    lent ; il tourne sur chaque PR.
@@ -361,7 +361,7 @@ Exigences vérifiables, non déclaratives :
 - **Un commentaire explique le *pourquoi*, jamais le *quoi*.** Un commentaire qui
   paraphrase la ligne suivante est un défaut. `// incrémente le compteur` au-dessus de
   `count += 1` est supprimé.
-- **`#![warn(missing_docs)]` sur `rbs-core`** — les items publics portent un `///` d'une
+- **`#![warn(missing_docs)]` sur `rbs-core`** : les items publics portent un `///` d'une
   à trois lignes. C'est la surface publique ; elle est exemptée de la règle précédente.
 - **Le code généré ne commente que ses points d'extension.** Pas de bandeau « généré par
   rbs, ne pas modifier » : ce code est fait pour être modifié.

@@ -15,16 +15,16 @@ machine.
 Each layer overrides the previous one:
 
 1. **Built-in defaults**, carried by `rbs-core`.
-2. **`config/default.toml`** — settings shared by every environment.
-3. **`config/{RBS_ENV}.toml`** — settings of the active profile. `RBS_ENV` defaults to
+2. **`config/default.toml`**: settings shared by every environment.
+3. **`config/{RBS_ENV}.toml`**: settings of the active profile. `RBS_ENV` defaults to
    `development`.
-4. **`.env`** — only keys prefixed with `RBS_`, and only in this file's own reading.
+4. **`.env`**: only keys prefixed with `RBS_`, and only in this file's own reading.
    rbs never exports them into the process environment, so the precedence between the
    last two layers stays explicit.
 5. **Environment variables** prefixed with `RBS_`.
 
 In a variable name, `__` separates nesting levels: `RBS_DATABASE__URL` feeds
-`database.url`, `RBS_SERVER__PORT` feeds `server.port`. Both TOML files are optional —
+`database.url`, `RBS_SERVER__PORT` feeds `server.port`. Both TOML files are optional:
 a project configured entirely through the environment loads just as well.
 
 The profile itself is resolved in two passes: the profile-independent layers are merged
@@ -41,8 +41,8 @@ And the profile file, which only carries what differs:
 ```toml file=examples/hello-crud/config/development.toml
 ```
 
-`.env` is where the database URL lives, next to the two logging variables and — on a
-project whose compose carries a database — the identifiers that compose interpolates:
+`.env` is where the database URL lives, next to the two logging variables and (on a
+project whose compose carries a database) the identifiers that compose interpolates:
 
 ```bash file=examples/hello-crud/.env.example
 ```
@@ -57,7 +57,7 @@ project whose compose carries a database — the identifiers that compose interp
 | `server.timeout_secs` | `RBS_SERVER__TIMEOUT_SECS` | `30` |
 | `server.shutdown_timeout_secs` | `RBS_SERVER__SHUTDOWN_TIMEOUT_SECS` | `30` |
 | `server.lang` | `RBS_SERVER__LANG` | `fr` |
-| `database.url` | `RBS_DATABASE__URL` | **none — required** |
+| `database.url` | `RBS_DATABASE__URL` | **none: required** |
 | `database.max_connections` | `RBS_DATABASE__MAX_CONNECTIONS` | `10` |
 | `database.min_connections` | `RBS_DATABASE__MIN_CONNECTIONS` | `0` |
 | `database.connect_timeout_secs` | `RBS_DATABASE__CONNECT_TIMEOUT_SECS` | `5` |
@@ -71,7 +71,7 @@ project whose compose carries a database — the identifiers that compose interp
 so its absence stops the process at startup with a message naming the field.
 
 `server.lang` is also what `rbs add` and `rbs generate crud` read to choose the language
-of the client-facing messages they write into your code — from `config/default.toml`
+of the client-facing messages they write into your code: from `config/default.toml`
 only, never from `RBS_SERVER__LANG` or any other layer: a generation must not depend on
 the shell of whoever runs it. See [the errors guide](./errors.md#the-language-of-the-body)
 for the full list of what each language decides.
@@ -85,7 +85,7 @@ use. One boolean could not express that, so there are two. The
 
 ## Failing to start is not an HTTP response
 
-Loading returns `Result<Config, ConfigError>`, and `ConfigError` is a type of its own —
+Loading returns `Result<Config, ConfigError>`, and `ConfigError` is a type of its own:
 deliberately *not* the runtime's `Error`. A runtime error knows how to become an
 `application/problem+json` response; a startup error has no client to answer. It reaches
 `main`, which propagates it:
@@ -94,7 +94,7 @@ deliberately *not* the runtime's `Error`. A runtime error knows how to become an
 ```
 
 `Config::load()` reads from the current directory, so a project is launched from its own
-root — that is where `config/` and `.env` are.
+root: that is where `config/` and `.env` are.
 
 ## Judge for yourself
 

@@ -1,12 +1,12 @@
-# Relations entre entités — niveau schéma
+# Relations entre entités · niveau schéma
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** `rbs g crud posts --fields "author:references:users"` engendre la colonne `author_id`, sa clé étrangère, son index, la variante `Relation::Author` et l'`impl Related` — et écrit la variante inverse dans le modèle de la cible.
+**Goal:** `rbs g crud posts --fields "author:references:users"` engendre la colonne `author_id`, sa clé étrangère, son index, la variante `Relation::Author` et l'`impl Related`, et écrit la variante inverse dans le modèle de la cible.
 
-**Architecture:** Le parseur de `--fields` gagne un huitième type dont le troisième segment est une cible. Sa validation se coupe en deux : `fields::parse` reste pure et syntaxique, `relations::resolve` confronte les cibles à un inventaire des entités lu sur le disque. Le rendu réemploie les templates existantes, la colonne dérivée `author_id` étant exposée aux templates sous le nom `name` — les blocs de colonne ne changent donc pas d'une ligne. Seule l'écriture du côté inverse est nouvelle : elle passe par le mécanisme d'ancres existant, rendu capable de viser un fichier calculé.
+**Architecture:** Le parseur de `--fields` gagne un huitième type dont le troisième segment est une cible. Sa validation se coupe en deux : `fields::parse` reste pure et syntaxique, `relations::resolve` confronte les cibles à un inventaire des entités lu sur le disque. Le rendu réemploie les templates existantes, la colonne dérivée `author_id` étant exposée aux templates sous le nom `name` : les blocs de colonne ne changent donc pas d'une ligne. Seule l'écriture du côté inverse est nouvelle : elle passe par le mécanisme d'ancres existant, rendu capable de viser un fichier calculé.
 
-**Tech Stack:** Rust 2024, SeaORM (`DeriveRelation`, `Related`, `sea_orm_migration`), minijinja avec délimiteurs alternatifs `{@ @}`, `insta` non utilisé — les assertions sont des `contains` sur le rendu, comme dans tout le lot `generate`.
+**Tech Stack:** Rust 2024, SeaORM (`DeriveRelation`, `Related`, `sea_orm_migration`), minijinja avec délimiteurs alternatifs `{@ @}`, `insta` non utilisé : les assertions sont des `contains` sur le rendu, comme dans tout le lot `generate`.
 
 **Spec:** `docs/superpowers/specs/2026-08-29-relations-design.md`
 
@@ -39,7 +39,7 @@ Le glossaire du 2026-08-28 couvre l'interne de `rbs-cli` mais a laissé ces deux
 - [ ] **Step 1: Vérifier que la suite passe avant de toucher quoi que ce soit**
 
 Run: `cargo test -p rbs-cli 2>&1 | tail -20`
-Expected: aucun `FAILED`. Noter le nombre de tests passés — il doit être identique à la fin.
+Expected: aucun `FAILED`. Noter le nombre de tests passés : il doit être identique à la fin.
 
 - [ ] **Step 2: Renommer les variantes de `ErrorKind` et ses deux champs porteurs**
 
@@ -96,7 +96,7 @@ Dans `crates/rbs-cli/src/generate/fields/error.rs`, appliquer exactement cette c
 | local `mot` | `word` |
 | local `caracteres` / `premier` (to_pascal_case) | `characters` / `first` |
 
-Attention à la sérialisation : `state.serialize_field("optional", &self.optionnel)` devient `state.serialize_field("optional", &self.optional)`. **La clé exposée aux templates ne change pas** — elle était déjà `optional`, et les `.jinja` ne bougent donc pas.
+Attention à la sérialisation : `state.serialize_field("optional", &self.optionnel)` devient `state.serialize_field("optional", &self.optional)`. **La clé exposée aux templates ne change pas** : elle était déjà `optional`, et les `.jinja` ne bougent donc pas.
 
 - [ ] **Step 4: Répercuter chez l'appelant**
 
@@ -109,7 +109,7 @@ Run:
 grep -nE "\b(champ|champs|erreurs|rang|rangs_par_nom|libelle|portion|parties|drapeau|inconnu|optionnel|recasse|modificateur|type_brut|NOMS|MOTS_CLES_RUST|NOMS_POSES_PAR_RBS|NOM_DE_LA_TABLE_EN_MIGRATION|caracteres|premier)\b" \
   crates/rbs-cli/src/generate/fields.rs crates/rbs-cli/src/generate/fields/error.rs
 ```
-Expected: aucune ligne de **code**. Les occurrences restantes acceptables sont uniquement dans des commentaires et des chaînes de message en français — les vérifier une à une.
+Expected: aucune ligne de **code**. Les occurrences restantes acceptables sont uniquement dans des commentaires et des chaînes de message en français : les vérifier une à une.
 
 - [ ] **Step 6: Vérifier que rien n'a changé de comportement**
 
@@ -375,7 +375,7 @@ Run:
 cargo test -p rbs-cli entities -- --nocapture 2>&1 | tail -5
 ls examples/blog-auth/src/*/model.rs
 ```
-Expected: `examples/blog-auth/src/auth/model.rs` et `examples/blog-auth/src/posts/model.rs` existent — ce sont les deux formes que les tests reproduisent.
+Expected: `examples/blog-auth/src/auth/model.rs` et `examples/blog-auth/src/posts/model.rs` existent : ce sont les deux formes que les tests reproduisent.
 
 - [ ] **Step 6: Commit**
 
@@ -576,7 +576,7 @@ Ajouter au `mod tests` de `crates/rbs-cli/src/generate/fields/error.rs` :
 - [ ] **Step 2: Lancer les tests, vérifier qu'ils échouent**
 
 Run: `cargo test -p rbs-cli fields 2>&1 | tail -30`
-Expected: échec de compilation — `OnDelete` introuvable, `ErrorKind::MissingTarget` introuvable, `relation_name` introuvable.
+Expected: échec de compilation : `OnDelete` introuvable, `ErrorKind::MissingTarget` introuvable, `relation_name` introuvable.
 
 - [ ] **Step 3: Introduire `FieldKind` et déplacer le type scalaire dedans**
 
@@ -667,7 +667,7 @@ impl Field {
 }
 ```
 
-Adapter `validates_email` — une référence n'est jamais un email :
+Adapter `validates_email` : une référence n'est jamais un email :
 
 ```rust
     pub(crate) fn validates_email(&self) -> bool {
@@ -791,7 +791,7 @@ Dans `parse_field`, après la lecture du nom et avant la boucle des modificateur
     };
 ```
 
-`parts` étant l'itérateur des segments, la cible est consommée avant la boucle des modificateurs : celle-ci ne change pas de forme. `cascade` et `nullify` n'y sont admis que sur une référence — sur un scalaire ils tombent dans le bras `unknown`, ce qui rend le message « modificateur inconnu » déjà écrit.
+`parts` étant l'itérateur des segments, la cible est consommée avant la boucle des modificateurs : celle-ci ne change pas de forme. `cascade` et `nullify` n'y sont admis que sur une référence : sur un scalaire ils tombent dans le bras `unknown`, ce qui rend le message « modificateur inconnu » déjà écrit.
 
 L'index implicite et les trois refus croisés se posent après la boucle :
 
@@ -860,7 +860,7 @@ Run: `cargo test -p rbs-cli fields 2>&1 | tail -20`
 Expected: tous passent. Les tests existants du parseur passent sans avoir été touchés, hormis celui de l'indication des modificateurs.
 
 Run: `cargo test -p rbs-cli 2>&1 | tail -20`
-Expected: `entity`, `migration`, `dto`, `seed` passent toujours — c'est la preuve que la sérialisation de `name` sur la colonne a bien tenu les templates à l'écart.
+Expected: `entity`, `migration`, `dto`, `seed` passent toujours : c'est la preuve que la sérialisation de `name` sur la colonne a bien tenu les templates à l'écart.
 
 - [ ] **Step 7: Commit**
 
@@ -1263,7 +1263,7 @@ Expected: tous passent.
 - [ ] **Step 5: Relire le rendu à l'œil**
 
 Run: `cargo test -p rbs-cli entity::tests::preview -- --ignored --nocapture`
-Expected: le modèle s'affiche. Vérifier de visu qu'il n'y a **pas** de ligne vide surnuméraire entre l'énumération et le premier `impl Related`, et que le fichier se termine par une seule fin de ligne — le test `the_render_ends_with_a_single_newline` le vérifie déjà, mais l'ancre `<rbs:related>` est désormais la dernière chose du fichier.
+Expected: le modèle s'affiche. Vérifier de visu qu'il n'y a **pas** de ligne vide surnuméraire entre l'énumération et le premier `impl Related`, et que le fichier se termine par une seule fin de ligne : le test `the_render_ends_with_a_single_newline` le vérifie déjà, mais l'ancre `<rbs:related>` est désormais la dernière chose du fichier.
 
 - [ ] **Step 6: Commit**
 
@@ -1491,7 +1491,7 @@ Expected: tous passent.
 
 - [ ] **Step 6: Vérifier que la migration compile réellement**
 
-`crates/rbs-cli/src/generate/migration.rs` ne porte aucun test de compilation : le seul qui compile une feature entière est `entity.rs:164`, `the_generated_entity_compiles_in_a_fresh_project`. Une migration avec clé étrangère ne se prouve pas là — elle a besoin que la table cible existe.
+`crates/rbs-cli/src/generate/migration.rs` ne porte aucun test de compilation : le seul qui compile une feature entière est `entity.rs:164`, `the_generated_entity_compiles_in_a_fresh_project`. Une migration avec clé étrangère ne se prouve pas là : elle a besoin que la table cible existe.
 
 Ajouter dans `migration.rs`, sur la forme de celui d'`entity.rs` :
 
@@ -1530,9 +1530,9 @@ git commit -m "feat(generate): pose la clé étrangère et son index dans la mig
 
 ### Task 6b: Un seed n'invente pas de clé étrangère
 
-Découvert à l'exécution, absent de la spec comme du plan. `generate/seed.rs:85` projette tout `Uuid` sur `Uuid::from_u128(rang)` : une feature portant `author:references:users` engendre donc `author_id: Set(Uuid::from_u128(1))`, un identifiant qui ne référence rien. Inoffensif tant qu'aucune contrainte n'existe — mais la Task 6 vient de la poser, et `cargo run --bin seeds` échoue désormais sur une violation de clé étrangère.
+Découvert à l'exécution, absent de la spec comme du plan. `generate/seed.rs:85` projette tout `Uuid` sur `Uuid::from_u128(rang)` : une feature portant `author:references:users` engendre donc `author_id: Set(Uuid::from_u128(1))`, un identifiant qui ne référence rien. Inoffensif tant qu'aucune contrainte n'existe, mais la Task 6 vient de la poser, et `cargo run --bin seeds` échoue désormais sur une violation de clé étrangère.
 
-La règle retenue : une référence **optionnelle** se sème à `None`, valide puisque la colonne accepte le nul ; une référence **requise** rend l'entité non semable, et aucun fichier de seed n'est engendré pour elle. Semer une relation demanderait de connaître une ligne cible existante, ce qu'un seed indépendant ne peut pas savoir — et un seed engendré qui échoue à chaque lancement est un livrable cassé.
+La règle retenue : une référence **optionnelle** se sème à `None`, valide puisque la colonne accepte le nul ; une référence **requise** rend l'entité non semable, et aucun fichier de seed n'est engendré pour elle. Semer une relation demanderait de connaître une ligne cible existante, ce qu'un seed indépendant ne peut pas savoir, et un seed engendré qui échoue à chaque lancement est un livrable cassé.
 
 **Files:**
 - Modify: `crates/rbs-cli/src/generate/seed.rs`
@@ -1606,7 +1606,7 @@ Le helper `seed` du module de tests résout les relations comme celui de la Task
 - [ ] **Step 2: Lancer les tests, vérifier qu'ils échouent**
 
 Run: `cargo test -p rbs-cli --lib seed 2>&1 | tail -20`
-Expected: FAILED — `is_seedable` introuvable, et la référence optionnelle rendue en `Uuid::from_u128`.
+Expected: FAILED : `is_seedable` introuvable, et la référence optionnelle rendue en `Uuid::from_u128`.
 
 - [ ] **Step 3: Implémenter**
 
@@ -1635,7 +1635,7 @@ Expected: tous passent.
 
 - [ ] **Step 5: Brancher la décision dans la génération**
 
-Dans `crates/rbs-cli/src/generate/command.rs`, le seed et son montage ne sont produits que si `seed::is_seedable(&feature)`. Lire d'abord comment le seed est actuellement conditionné — il l'est déjà par `complete`, et la nouvelle condition s'ajoute à celle-là.
+Dans `crates/rbs-cli/src/generate/command.rs`, le seed et son montage ne sont produits que si `seed::is_seedable(&feature)`. Lire d'abord comment le seed est actuellement conditionné : il l'est déjà par `complete`, et la nouvelle condition s'ajoute à celle-là.
 
 Quand le seed est écarté, la commande le dit dans sa sortie, sur le modèle des autres lignes d'information qu'elle affiche :
 
@@ -1950,7 +1950,7 @@ et dans `command.rs`, à la suite immédiate de la ligne 169 :
     }
 ```
 
-Les montages étant ensuite donnés au builder par la boucle existante — qui appelle `plan::Builder::insert(anchor, &lines)` —, l'ancre absente y produit déjà l'erreur `plan::Error::Anchor`, dont `Error::remedy` tire le bloc à coller. Rien à écrire de ce côté.
+Les montages étant ensuite donnés au builder par la boucle existante (qui appelle `plan::Builder::insert(anchor, &lines)`), l'ancre absente y produit déjà l'erreur `plan::Error::Anchor`, dont `Error::remedy` tire le bloc à coller. Rien à écrire de ce côté.
 
 L'inventaire se lit une fois, au début de la planification, et sert aux deux usages :
 
@@ -2139,7 +2139,7 @@ fn a_missing_anchor_in_the_target_writes_nothing_and_shows_the_block() {
 }
 ```
 
-Le dernier test éprouve la règle entière : rien n'est écrit **nulle part**, `src/posts/` compris. C'est la lecture stricte du §4.4 — le plan se calcule en entier avant que le premier fichier soit écrit, et une ancre disparue le fait échouer à la planification.
+Le dernier test éprouve la règle entière : rien n'est écrit **nulle part**, `src/posts/` compris. C'est la lecture stricte du §4.4 : le plan se calcule en entier avant que le premier fichier soit écrit, et une ancre disparue le fait échouer à la planification.
 
 - [ ] **Step 8: Éprouver de bout en bout, à la main**
 
@@ -2173,7 +2173,7 @@ git commit -m "feat(generate): écrit le côté inverse d'une relation dans le m
 
 ### Task 9: `doctor` surveille les deux ancres du modèle
 
-La spec §5.1 les met sous surveillance. Elles ne peuvent pas rejoindre le registre statique `ANCRES` : leur fichier dépend des features du projet. `doctor` les vérifie donc en énumérant les entités, avec le scan de la Task 2 — comme il traite déjà `redis`, installé en `src/cache/` sous un nom qui n'est pas le sien.
+La spec §5.1 les met sous surveillance. Elles ne peuvent pas rejoindre le registre statique `ANCRES` : leur fichier dépend des features du projet. `doctor` les vérifie donc en énumérant les entités, avec le scan de la Task 2 : comme il traite déjà `redis`, installé en `src/cache/` sous un nom qui n'est pas le sien.
 
 **Files:**
 - Create: `crates/rbs-cli/src/doctor/relations.rs`
@@ -2362,7 +2362,7 @@ git commit -m "feat(doctor): surveille les deux ancres de relation des modèles"
 
 ### Task 10: Le projet engendré porte une bibliothèque
 
-Découvert en reproduisant la génération à la main, après la Task 8. Le binaire `seed` est une **racine de crate distincte** et rejoint l'entité par `#[path = "../<feature>/model.rs"] mod model;`. Dès que le côté inverse est écrit dans le modèle d'une cible semable, ce fichier porte `impl Related<crate::posts::model::Entity>` — et `crate::posts` n'existe pas dans cette racine :
+Découvert en reproduisant la génération à la main, après la Task 8. Le binaire `seed` est une **racine de crate distincte** et rejoint l'entité par `#[path = "../<feature>/model.rs"] mod model;`. Dès que le côté inverse est écrit dans le modèle d'une cible semable, ce fichier porte `impl Related<crate::posts::model::Entity>`, et `crate::posts` n'existe pas dans cette racine :
 
 ```
 error[E0433]: cannot find `posts` in `crate`
@@ -2370,7 +2370,7 @@ error[E0433]: cannot find `posts` in `crate`
 error: could not compile `demo` (bin "seed") due to 2 previous errors
 ```
 
-Tout projet engendré portant une relation cesse donc de compiler. Ni le test de bout en bout — qui applique les migrations sans toucher ce binaire — ni `cargo test -p rbs-cli` — qui ne compile aucun projet engendré par défaut — ne le voient.
+Tout projet engendré portant une relation cesse donc de compiler. Ni le test de bout en bout (qui applique les migrations sans toucher ce binaire) ni `cargo test -p rbs-cli` (qui ne compile aucun projet engendré par défaut) ne le voient.
 
 Le remède retenu supprime la cause plutôt que de la contourner : **le projet engendré gagne une bibliothèque**, dont les deux binaires dépendent. C'est la réponse Rust habituelle à deux binaires qui partagent du code, et la bidouille `#[path]` disparaît partout.
 
@@ -2386,7 +2386,7 @@ Le remède retenu supprime la cause plutôt que de la contourner : **le projet e
 
 **Interfaces:**
 - Consomme : `Anchor` et son champ `file` dynamique (Task 7).
-- Produit : un squelette de projet à trois cibles — `[lib]`, `[[bin]] <projet>`, `[[bin]] seed`.
+- Produit : un squelette de projet à trois cibles : `[lib]`, `[[bin]] <projet>`, `[[bin]] seed`.
 
 - [ ] **Step 1: Établir la répartition**
 
@@ -2401,7 +2401,7 @@ pub mod state;
 // </rbs:features>
 ```
 
-`src/main.rs` ne garde que le démarrage, et l'ancre `<rbs:startup>` qui lui appartient. Il nomme la bibliothèque par le nom du paquet **en snake_case** — `demo-api` donne `demo_api`, Cargo remplaçant les tirets. Vérifier si le contexte de rendu expose déjà cette forme ; sinon l'ajouter, et ne pas la recalculer dans la template.
+`src/main.rs` ne garde que le démarrage, et l'ancre `<rbs:startup>` qui lui appartient. Il nomme la bibliothèque par le nom du paquet **en snake_case** : `demo-api` donne `demo_api`, Cargo remplaçant les tirets. Vérifier si le contexte de rendu expose déjà cette forme ; sinon l'ajouter, et ne pas la recalculer dans la template.
 
 `src/seeds/main.rs` et `templates/feature/seed.rs.jinja` abandonnent `#[path]` et passent par la bibliothèque.
 
@@ -2468,6 +2468,6 @@ git commit -m "fix(new): donne une bibliothèque au projet engendré"
 
 ## Ce que ce plan ne fait pas
 
-Les lots `R4` à `R8` de la spec — lecture `?include=`, écriture et traduction en 409, plusieurs-à-plusieurs, exemple compilé en CI, documentation bilingue — font l'objet de deux plans séparés, écrits à l'issue de celui-ci. Un plan écrit avant d'avoir rencontré le code qu'il planifie planifie une supposition.
+Les lots `R4` à `R8` de la spec (lecture `?include=`, écriture et traduction en 409, plusieurs-à-plusieurs, exemple compilé en CI, documentation bilingue) font l'objet de deux plans séparés, écrits à l'issue de celui-ci. Un plan écrit avant d'avoir rencontré le code qu'il planifie planifie une supposition.
 
 À l'issue de ce plan, un projet engendré porte ses clés étrangères, ses variantes SeaORM des deux côtés, ses contraintes et ses index. Aucune route ne les expose encore : `GET /posts` rend `author_id`, et rien de plus.

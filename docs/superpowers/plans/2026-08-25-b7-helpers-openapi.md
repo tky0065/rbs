@@ -1,10 +1,10 @@
-# Helpers OpenAPI — plan d'implémentation
+# Helpers OpenAPI · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** que la documentation d'une API générée décrive ses réponses d'erreur communes sans qu'un seul handler ait à les répéter.
 
-**Architecture:** un `utoipa::Modify` accroché une fois sur le `#[derive(OpenApi)]` du projet, qui parcourt les opérations du document et complète celles auxquelles il manque 422 et 500 — les deux réponses que toute opération peut produire, le noyau validant partout et pouvant défaillir partout. Un handler ayant déclaré la sienne la conserve. Le corps d'erreur RFC 9457, jusqu'ici privé dans `error.rs`, devient un type public porteur de `ToSchema` : sans lui la doc annoncerait un 500 sans dire à quoi il ressemble. Il vit désormais dans `openapi.rs` et `error.rs` l'utilise, de sorte que ce qui décrit le corps et ce qui le produit ne puissent pas diverger. Les autres erreurs (400, 401, 403, 404, 409) sont déclarées une fois dans `components/responses`, référençables par nom.
+**Architecture:** un `utoipa::Modify` accroché une fois sur le `#[derive(OpenApi)]` du projet, qui parcourt les opérations du document et complète celles auxquelles il manque 422 et 500 : les deux réponses que toute opération peut produire, le noyau validant partout et pouvant défaillir partout. Un handler ayant déclaré la sienne la conserve. Le corps d'erreur RFC 9457, jusqu'ici privé dans `error.rs`, devient un type public porteur de `ToSchema` : sans lui la doc annoncerait un 500 sans dire à quoi il ressemble. Il vit désormais dans `openapi.rs` et `error.rs` l'utilise, de sorte que ce qui décrit le corps et ce qui le produit ne puissent pas diverger. Les autres erreurs (400, 401, 403, 404, 409) sont déclarées une fois dans `components/responses`, référençables par nom.
 
 **Tech Stack:** `utoipa` (`Modify`, `ToSchema`, `openapi::Ref`).
 

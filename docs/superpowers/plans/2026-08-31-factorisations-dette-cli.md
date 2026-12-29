@@ -1,4 +1,4 @@
-# Factorisations de la dette et de la performance du CLI — plan d'implémentation
+# Factorisations de la dette et de la performance du CLI · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -167,7 +167,7 @@ Attendu : PASS.
 
 - [ ] **Step 4 : remplacer les quatre copies**
 
-`agents.rs`, dans `anchor_list` — le `.map(…)` de résolution disparaît :
+`agents.rs`, dans `anchor_list` : le `.map(…)` de résolution disparaît :
 
 ```rust
     let registre = anchors::resolved(root)
@@ -195,7 +195,7 @@ Attendu : PASS.
     let anchors = anchors::resolved(root);
 ```
 
-`templates.rs`, dans le test — le `if` disparaît, la raison reste :
+`templates.rs`, dans le test : le `if` disparaît, la raison reste :
 
 ```rust
             // L'ancre des features vise `src/lib.rs` depuis ce jalon : c'est là que le
@@ -204,7 +204,7 @@ Attendu : PASS.
             let anchor = crate::anchors::resolve(anchor, true);
 ```
 
-Ajuster les `use` devenus inutiles (`ANCRES`, `Anchor` dans `doctor/anchors.rs`) — clippy
+Ajuster les `use` devenus inutiles (`ANCRES`, `Anchor` dans `doctor/anchors.rs`) : clippy
 les signalera.
 
 - [ ] **Step 5 : vérifier**
@@ -238,7 +238,7 @@ git commit -m "refactor(cli): rassemble la résolution des ancres en une seule f
 - Consomme : `doctor::Check`, `doctor::section`.
 - Produit : `pub(crate) fn section_check(titre: &'static str, section: &str, present: &str, reglages: &str) -> Check`.
 
-**Attention aux messages** : le détail du succès diffère entre les deux modules — « la
+**Attention aux messages** : le détail du succès diffère entre les deux modules : « la
 configuration du cache est en place » pour `redis`, « la configuration de la file est en
 place » pour `jobs`. Il est donc paramètre, pas constante.
 
@@ -271,7 +271,7 @@ fn section_check(
 }
 ```
 
-avec, en tête du module, `const CONFIG: &str = "config/default.toml";` — la constante
+avec, en tête du module, `const CONFIG: &str = "config/default.toml";` : la constante
 existe déjà, à l'identique, dans `redis.rs`, `jobs.rs`, `mail.rs` et `storage.rs` ; celles
 de `redis.rs` et `jobs.rs` disparaissent, les deux autres restent (leurs modules ne sont
 pas touchés par cette tâche).
@@ -292,7 +292,7 @@ pub(crate) fn check(root: &Path) -> Check {
 
 Le doc-commentaire de `check` qui répétait la règle du `RBS_ENV` est retiré : il vit
 désormais sur `section_check`. Le doc-module de `redis.rs`, qui dit pourquoi la feature
-`redis` se configure sous `[cache]`, reste — il n'est pas partagé.
+`redis` se configure sous `[cache]`, reste : il n'est pas partagé.
 
 - [ ] **Step 3 : réduire `jobs.rs` à son appel**
 
@@ -337,7 +337,7 @@ git commit -m "refactor(doctor): partage le contrôle des features tenant à une
 
 **Ce qui n'entre pas dans cette factorisation** : `doctor/mail.rs` et `doctor/storage.rs`
 accumulent plusieurs défauts, lisent le `.env` en plus de la configuration, et leur
-section n'est qu'un défaut parmi d'autres — ils ne rendent pas un `Check` sur la seule
+section n'est qu'un défaut parmi d'autres : ils ne rendent pas un `Check` sur la seule
 présence d'une section. Ils restent tels quels ; le rapport final le dit.
 
 ---
@@ -424,7 +424,7 @@ Les fonctions libres `section` et `field` sont supprimées.
 
 `installed_feature` est supprimée. Le repli `unwrap_or_default()` reproduit exactement
 l'ancien `is_ok_and(...)` : un manifeste illisible ne fait paraître aucun contrôle de
-feature — et `project_root`, deux lignes plus haut, a de toute façon déjà refusé un
+feature, et `project_root`, deux lignes plus haut, a de toute façon déjà refusé un
 manifeste cassé.
 
 - [ ] **Step 3 : adapter le tableau**
@@ -455,14 +455,14 @@ Signatures : `pub(crate) fn check(root: &Path, config: &Config) -> Check` pour `
 perd `root` au profit de `config: &Config`.
 
 `mail::check_with` et `storage::check_with` prennent un `config: &Config` de plus, à
-côté de leur `env` — leur signature interne, appelée par leurs tests.
+côté de leur `env` : leur signature interne, appelée par leurs tests.
 
 - [ ] **Step 5 : adapter les tests des cinq modules**
 
 Chaque appel `check(&root)` d'un test devient `check(&root, &Config::read(&root))`, avec
 `use super::super::Config;` en tête du module de tests. **Aucune assertion ne change.**
 Les tests qui réécrivent la configuration entre deux appels doivent relire la `Config`
-après réécriture — c'est déjà ce que fait `rewrite` puis `check(&root)`.
+après réécriture : c'est déjà ce que fait `rewrite` puis `check(&root)`.
 
 - [ ] **Step 6 : vérifier**
 
@@ -564,7 +564,7 @@ La fonction libre `pub fn package_name(cargo_toml: &Path)` est supprimée.
     let nom_projet = metadonnees.package_name(&root.join("Cargo.toml"))?;
 ```
 
-`upgrade.rs`, dans la branche qui recrée le guide — le commentaire dit maintenant vrai :
+`upgrade.rs`, dans la branche qui recrée le guide : le commentaire dit maintenant vrai :
 
 ```rust
         // La faute ne se lève qu'ici : le nom du paquet ne sert qu'au titre du document
@@ -732,14 +732,14 @@ mod fixtures;
 cargo test -p rbs-cli --lib fixtures
 ```
 
-Attendu : compile, 0 test — la fixture n'a pas de test à elle, ce sont ses dix-huit
+Attendu : compile, 0 test : la fixture n'a pas de test à elle, ce sont ses dix-huit
 appelants qui l'exercent.
 
 - [ ] **Step 3 : migrer les fixtures sans variante**
 
-Les dix modules dont la copie est identique au caractère — `doctor/agents.rs`,
+Les dix modules dont la copie est identique au caractère (`doctor/agents.rs`,
 `doctor/anchors.rs`, `doctor/env.rs`, `doctor/versions.rs`, `generate/command.rs`
-(`project`), `migrate/fresh.rs`, `migrate/mod.rs`, `seed.rs`, `lib.rs` (`projet`) —
+(`project`), `migrate/fresh.rs`, `migrate/mod.rs`, `seed.rs`, `lib.rs` (`projet`))
 perdent leur `fn project()` et importent `use crate::fixtures::project;`. Quand le module
 a besoin du nom local (`projet` dans `lib.rs`), l'importer sous ce nom :
 `use crate::fixtures::project as projet;`.
@@ -798,7 +798,7 @@ pub(super) fn project(features: &[&str]) -> (TempDir, PathBuf) {
 **Ne changer aucune valeur au passage.** En particulier : `add::project_on` continue de
 dériver son URL du moteur (`database.default_url("demo_api")`), `doctor/base::project`
 continue de passer l'URL par défaut du module, et `doctor/mod::project` continue de créer
-le projet **sans** feature puis de réécrire le manifeste — un test qui change de fixture
+le projet **sans** feature puis de réécrire le manifeste : un test qui change de fixture
 change de sens.
 
 - [ ] **Step 5 : vérifier**
@@ -927,7 +927,7 @@ Le doc-commentaire propre à chaque module (« Un fichier du projet ou une templ
 être lu » pour `add`) est conservé.
 
 Chaque construction `Error::Acces { path: …, source }` devient
-`crate::errors::Acces::new(path, source).into()` — ou, sous un `map_err`,
+`crate::errors::Acces::new(path, source).into()`, ou, sous un `map_err`,
 `.map_err(|source| crate::errors::Acces::new(path, source).into())`. Là où le chemin est
 déjà une chaîne (`lib.rs`, `path: ".".to_string()`), passer `Path::new(".")` : `Path::new(".").display()`
 rend exactement `.`.

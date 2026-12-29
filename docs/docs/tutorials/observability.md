@@ -47,17 +47,16 @@ plan pour …/demo
 Unlike the bricks before it, `observability` does not wait for you to wire anything: a
 counting middleware lands in `// <rbs:layers>`, positioned after `trace` and
 `request_id` so a request it rejects still carries a request id and reaches the log; and
-a second HTTP listener, spawned from `// <rbs:startup>`, starts serving one route —
-`/metrics` — before the API's own listener has even bound. `config/default.toml` gained
+a second HTTP listener, spawned from `// <rbs:startup>`, starts serving one route (`/metrics`) before the API's own listener has even bound. `config/default.toml` gained
 an `[observability]` section carrying that listener's port: `metrics_port = 9090`,
 distinct from `server.port`'s `8080` on purpose, which the next section is about. Traces
-are the install's other half — they leave through the core the moment
-`OTEL_EXPORTER_OTLP_ENDPOINT` names a collector — but nothing below reaches that far;
+are the install's other half (they leave through the core the moment
+`OTEL_EXPORTER_OTLP_ENDPOINT` names a collector) but nothing below reaches that far;
 this page is metrics end to end.
 
 The separation is deliberate, and it is the whole point of the port in
 `config/default.toml` not matching `server.port`: metrics publish the service's internal
-topology — its routes, their volume, its version — to whoever can reach them, and
+topology (its routes, their volume, its version) to whoever can reach them, and
 exposing that on the API's own port would mean a reverse-proxy rule at every single
 deployment to keep it from leaking past the edge. Give it a listener of its own instead,
 and the rule to keep it internal is a firewall one, written once.
@@ -75,8 +74,8 @@ INFO   demo                démarrage  adresse=127.0.0.1:8080
 ```
 
 Proof both listeners are up before anything asks either of them anything: the metrics
-line prints first — `// <rbs:startup>` runs before `router()` even builds the API's own
-`Router` — and the second confirms the API itself, on the port every earlier tutorial
+line prints first (`// <rbs:startup>` runs before `router()` even builds the API's own
+`Router`) and the second confirms the API itself, on the port every earlier tutorial
 already used.
 
 ## Verify
@@ -95,7 +94,7 @@ content-length: 0
 date: Wed, 09 Sep 2026 10:21:53 GMT
 ```
 
-Proof the route was never mounted on `server.port` at all — not a permission the API
+Proof the route was never mounted on `server.port` at all, not a permission the API
 refuses, a path it does not carry. And the listener that does carry it:
 
 ```bash
@@ -133,25 +132,25 @@ http_request_duration_seconds_count{method="GET",path="<hors route>"} 1
 ```
 
 Proof of the same separation from the other side: this listener answers, in the format
-Prometheus scrapes, and the response is unrelated to `curl` reading it — nothing here
+Prometheus scrapes, and the response is unrelated to `curl` reading it: nothing here
 counts this very request, because the middleware above is layered onto the API's
 `Router` alone, never onto this one. The single series present is the `404` from a
 moment ago: `<hors route>`, a fixed label rather than the literal path a scanner tried,
-is what keeps an unmatched request from opening a series of its own — the property the
+is what keeps an unmatched request from opening a series of its own: the property the
 next section's test guards on purpose, for the routes that do exist.
 
 ## What was installed
 
 Three extracts, read from
-[`examples/newsletter-queue`](https://github.com/tky0065/rbs/tree/main/examples/newsletter-queue) —
+[`examples/newsletter-queue`](https://github.com/tky0065/rbs/tree/main/examples/newsletter-queue):
 the same command shown above, run on a project compiled in CI. Nothing here is
 domain-specific: a project carrying `observability` alone writes the same three files.
 
 ### The config
 
 `add observability` writes one new key, `metrics_port`, deliberately apart from
-`server.port`: metrics expose the service's internal topology — its routes, its traffic,
-its versions — and putting that on the API's own port would ask every deployment for a
+`server.port`: metrics expose the service's internal topology (its routes, its traffic,
+its versions) and putting that on the API's own port would ask every deployment for a
 reverse-proxy rule to hide it.
 
 ```toml file=examples/newsletter-queue/config/default.toml region=metriques
@@ -163,13 +162,13 @@ reverse-proxy rule to hide it.
 ```
 
 `bind` is the only fallible step in the whole install: a `metrics_port` that collides
-with `server.port`, or with anything else already listening, fails here — before the
+with `server.port`, or with anything else already listening, fails here: before the
 API's own listener has bound, and with a message naming the address that would not open.
 
 ### The cardinality guard
 
 Every series above carries `path`, and every one of them read `<hors route>` rather than
-`/metrics` or `/health` verbatim — that discipline is what a route with a parameter
+`/metrics` or `/health` verbatim: that discipline is what a route with a parameter
 depends on just as much, and it is not optional: label a series by the address a caller
 actually typed, and `/articles/{id}` opens one series per article ever requested rather
 than one for the route. A collector has a hard limit on how many series it can hold, and
@@ -180,7 +179,7 @@ production traffic reaches it in hours, not months, once that discipline slips.
 
 ## Going further
 
-- [Observability](../guides/observability.md) covers traces in full — the export this
+- [Observability](../guides/observability.md) covers traces in full: the export this
   page's config never turned on, and how it composes with the subscriber the core
   installs.
 - [Logs](../guides/logs.md) covers the subscriber traces graft onto, and the `pretty`

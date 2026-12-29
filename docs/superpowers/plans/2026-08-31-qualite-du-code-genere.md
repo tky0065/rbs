@@ -1,8 +1,8 @@
-# Qualité du code généré — plan d'implémentation
+# Qualité du code généré · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Corriger six défauts du code que `rbs` engendre — bornes de mot de passe, lignes
+**Goal:** Corriger six défauts du code que `rbs` engendre : bornes de mot de passe, lignes
 orphelines des tests CRUD, statuts non couverts, contrat OpenAPI incomplet, tests `auth`
 non marqués `#[ignore]`, et le verbe de la mise à jour, qui annonce un remplacement là où
 le service fusionne.
@@ -80,7 +80,7 @@ fn the_two_password_fields_carry_a_lower_and_an_upper_bound() {
 - [ ] **Step 3: Lancer le test et le voir échouer**
 
 Run: `cargo test -p rbs-cli --lib the_two_password_fields_carry_a_lower_and_an_upper_bound`
-Expected: FAIL — le compte vaut 0.
+Expected: FAIL : le compte vaut 0.
 
 - [ ] **Step 4: Poser les bornes dans la template**
 
@@ -108,7 +108,7 @@ pub struct LoginRequest {
 
 Run: `grep -n "PASSWORD\|mot de passe" crates/rbs-cli/templates/features/auth/tests.rs.jinja`
 Attendu : `const PASSWORD: &str = "un mot de passe assez long";` (26 caractères) et
-`"un tout autre mot de passe"` (26 caractères) — les deux entre 12 et 128, rien à changer.
+`"un tout autre mot de passe"` (26 caractères) : les deux entre 12 et 128, rien à changer.
 Si un littéral tombe sous 12, l'allonger.
 
 - [ ] **Step 6: Relancer le test**
@@ -178,7 +178,7 @@ fn the_uuid_scenario_deletes_what_it_created() {
 - [ ] **Step 2: Lancer le test et le voir échouer**
 
 Run: `cargo test -p rbs-cli --lib the_uuid_scenario_deletes_what_it_created`
-Expected: FAIL — le compte vaut 0.
+Expected: FAIL : le compte vaut 0.
 
 - [ ] **Step 3: Nettoyer dans la template**
 
@@ -225,7 +225,7 @@ Le rendu change : `examples/` suivra en Task 5. Enchaîner sur la Task 3.
 
 ---
 
-### Task 3: Deux scénarios de plus au gabarit CRUD — 422 et 409
+### Task 3: Deux scénarios de plus au gabarit CRUD · 422 et 409
 
 **Files:**
 - Modify: `crates/rbs-cli/src/generate/tests_http.rs` (fonction `render`, deux drapeaux)
@@ -236,15 +236,15 @@ Le rendu change : `examples/` suivra en Task 5. Enchaîner sur la Task 3.
 - Consumes: `Field::validates_email() -> bool`, `Field::unique: bool`,
   `Field::column_name() -> String` (déjà publics dans `crates/rbs-cli/src/generate/fields.rs`).
 - Produces: deux variables de contexte pour la template :
-  - `email_field: Option<String>` — nom de colonne du premier champ à contrainte d'e-mail,
+  - `email_field: Option<String>` : nom de colonne du premier champ à contrainte d'e-mail,
     `None` si aucun ou si `creatable` est faux ;
-  - `unique_field: bool` — vrai si au moins un champ envoyé porte `unique`.
+  - `unique_field: bool` : vrai si au moins un champ envoyé porte `unique`.
 
 **Statuts, vérifiés dans le code et non supposés :**
-`crates/rbs-core/src/extract.rs` — `ValidatedJson` désérialise puis appelle `validate()` ;
-l'échec devient `Error::Validation`. `crates/rbs-core/src/error.rs` — `Error::Validation`
+`crates/rbs-core/src/extract.rs` : `ValidatedJson` désérialise puis appelle `validate()` ;
+l'échec devient `Error::Validation`. `crates/rbs-core/src/error.rs` : `Error::Validation`
 rend `StatusCode::UNPROCESSABLE_ENTITY`, donc **422** (et non 400, réservé au corps
-illisible). `crates/rbs-cli/templates/feature/repository.rs.jinja` — `conflict_on_duplicate`
+illisible). `crates/rbs-cli/templates/feature/repository.rs.jinja` : `conflict_on_duplicate`
 traduit `SqlErr::UniqueConstraintViolation` en `Error::Conflict`, rendu **409**.
 
 - [ ] **Step 1: Écrire les tests de rendu qui échouent**
@@ -394,7 +394,7 @@ async fn a_replayed_unique_value_returns_409() {
 - [ ] **Step 5: Relancer les tests de rendu**
 
 Run: `cargo test -p rbs-cli --lib generate::tests_http`
-Expected: PASS — et corriger `the_four_scenarios_are_declared`, dont le compte de
+Expected: PASS, et corriger `the_four_scenarios_are_declared`, dont le compte de
 `#[tokio::test]` change : renommer en `the_scenarios_are_declared` et compter les scénarios
 attendus pour `CHAMPS` (qui porte `email:string:unique`), soit six.
 
@@ -470,7 +470,7 @@ Expected: FAIL
 Même forme que les autres statuts du fichier : `body = ProblemDetails` et
 `content_type = "application/problem+json"`. Les entrées de `components/responses` que pose
 `CommonResponses` ne sont adressables que par nom depuis le document, sans type Rust
-implémentant `ToResponse` — les référencer depuis `#[utoipa::path]` n'est pas possible ici.
+implémentant `ToResponse` : les référencer depuis `#[utoipa::path]` n'est pas possible ici.
 
 - [ ] **Step 4: Relancer le test**
 
@@ -500,7 +500,7 @@ git commit
 
 **Constat :** les 21 tests du fichier passent tous par `application()`, `connection()` ou
 `admin_only_route()`, qui ouvrent une connexion à la base du `.env`. Aucun n'est purement
-unitaire — tous prennent donc le marqueur. Forme reprise de `features/jobs/tests.rs.jinja` :
+unitaire : tous prennent donc le marqueur. Forme reprise de `features/jobs/tests.rs.jinja` :
 `#[ignore = "joint la base du projet"]`, précédé d'un commentaire d'introduction unique.
 
 - [ ] **Step 1: Écrire le test de rendu qui échoue**
@@ -522,7 +522,7 @@ fn every_auth_test_joining_the_database_is_ignored() {
 - [ ] **Step 2: Lancer le test et le voir échouer**
 
 Run: `cargo test -p rbs-cli --lib every_auth_test_joining_the_database_is_ignored`
-Expected: FAIL — 21 contre 0.
+Expected: FAIL : 21 contre 0.
 
 - [ ] **Step 3: Poser le commentaire d'introduction**
 
@@ -546,7 +546,7 @@ Expected: PASS
 
 - [ ] **Step 6: Aligner la documentation, dans les deux langues**
 
-`docs/docs/guides/auth.md` — la phrase « Those go through HTTP against a real database,
+`docs/docs/guides/auth.md` : la phrase « Those go through HTTP against a real database,
 like every test rbs generates » doit dire que ces tests sont `#[ignore]` et se lancent par
 `cargo test -- --ignored`. Même retouche dans la version française, ligne 206.
 
@@ -581,7 +581,7 @@ git commit
 
 **Ce qui ne change pas :** `service::update` garde sa fusion, ligne pour ligne. Le
 `PUT /uploads/{id}/content` de `file-drop` est une édition à la main sur une route de
-contenu binaire, qui *remplace* réellement — il reste un `PUT`.
+contenu binaire, qui *remplace* réellement : il reste un `PUT`.
 
 - [ ] **Step 1: Écrire les tests de rendu qui échouent**
 
@@ -623,7 +623,7 @@ fn the_update_is_a_patch_and_no_put_survives() {
 - [ ] **Step 2: Lancer les tests et les voir échouer**
 
 Run: `cargo test -p rbs-cli --lib generate::controller generate::tests_http`
-Expected: FAIL — les annotations disent encore `put`.
+Expected: FAIL : les annotations disent encore `put`.
 
 - [ ] **Step 3: Passer le routeur en `patch`**
 
@@ -660,7 +660,7 @@ et remplacer `    put,` par `    patch,`.
 
 - [ ] **Step 5: Réécrire le commentaire de `service.rs.jinja`**
 
-Ce que `PATCH` dit déjà — « un champ absent garde sa valeur » — sort. Ce qu'il ne dit pas
+Ce que `PATCH` dit déjà (« un champ absent garde sa valeur ») sort. Ce qu'il ne dit pas
 reste : le `null` explicite n'est pas distingué de l'absence.
 
 ```jinja
@@ -692,7 +692,7 @@ Expected: PASS
 
 - [ ] **Step 9: Aligner la documentation, dans les deux langues**
 
-`docs/docs/getting-started.md:354` : « The three remaining routes — `GET`, `PUT` and
+`docs/docs/getting-started.md:354` : « The three remaining routes : `GET`, `PUT` and
 `DELETE` on `/articles/{id}` » devient `GET`, `PATCH` et `DELETE`.
 `docs/i18n/fr/…/getting-started.md:361` : même correction.
 
@@ -736,7 +736,7 @@ git commit
 
 `examples/blog-auth/src/posts/{tests.rs,controller.rs}` et `src/auth/guard.rs` sont
 **exclus** de la comparaison octet à octet (`integration_examples.rs`, champ
-`edite_a_la_main`) : ce sont des fichiers retouchés à la main. Ils ne se régénèrent pas —
+`edite_a_la_main`) : ce sont des fichiers retouchés à la main. Ils ne se régénèrent pas,
 mais CI les compile, et `src/posts/tests.rs` envoie un `PUT` qui rendrait 405 une fois la
 route passée en `PATCH`. Les deux fichiers de `posts` se corrigent donc **à la main** :
 - `src/posts/controller.rs` : `    put,` → `    patch,`, et la suppression des deux lignes
@@ -749,7 +749,7 @@ main qui remplace réellement le contenu et reste un `PUT`. Ne pas confondre les
 
 - [ ] **Step 1: Régénérer les quatre projets dans un répertoire de travail**
 
-Suivre, commande pour commande, `examples/README.md` — mais **dans un répertoire
+Suivre, commande pour commande, `examples/README.md`, mais **dans un répertoire
 temporaire**, jamais par-dessus `examples/`. Écrire les quatre projets sous
 `/private/tmp/claude-501/.../scratchpad/regen/`.
 
@@ -764,7 +764,7 @@ différence est le changement à reporter.
 - [ ] **Step 3: Vérifier la non-dérive**
 
 Run: `cargo test -p rbs-cli --test integration_examples`
-Expected: PASS — c'est l'oracle.
+Expected: PASS : c'est l'oracle.
 
 - [ ] **Step 4: Vérifier que les exemples compilent encore**
 

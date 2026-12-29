@@ -7,7 +7,7 @@ title: Cache
 
 `rbs add redis` installe un cache Redis dans un projet existant : des fichiers sous
 `src/modules/cache/`, une section `[cache]` dans la configuration, et un champ sur votre
-`AppState`. Aucune route, aucun middleware — la feature est une brique, et ce que vous
+`AppState`. Aucune route, aucun middleware : la feature est une brique, et ce que vous
 mettez en cache ne regarde que vous.
 
 Tous les extraits de cette page viennent de
@@ -43,7 +43,7 @@ plan pour …/depot
 ```
 
 La ligne `docker-compose.yml` ci-dessus, c'est `redis` inséré dans le compose du projet,
-sans profil — `docker compose up -d`, tel quel, celui que lance
+sans profil : `docker compose up -d`, tel quel, celui que lance
 [`rbs dev`](../cli/dev.md), le monte avec la base.
 
 La feature s'appelle `redis` et le module s'appelle `cache` : le premier nomme la crate
@@ -52,7 +52,7 @@ que déclare le manifeste, le second nomme ce que votre code appelle.
 
 ## Configuration
 
-Les défauts vivent dans la feature et non dans le noyau — `rbs-core` n'oppose rien à une
+Les défauts vivent dans la feature et non dans le noyau : `rbs-core` n'oppose rien à une
 section qu'il ne connaît pas : c'est donc dans ce fichier qu'ils se lisent et se changent.
 
 ```rust file=examples/file-drop/src/modules/cache/config.rs
@@ -61,7 +61,7 @@ section qu'il ne connaît pas : c'est donc dans ce fichier qu'ils se lisent et s
 L'installation ajoute à `config/default.toml` une section `[cache]` portant ces deux mêmes
 valeurs, pour que le réglage soit visible là où tous les autres le sont.
 `config/{env}.toml` et les variables `RBS_CACHE__*` la surchargent comme n'importe quelle
-autre section — voir le [guide de configuration](./configuration.md). Le mot de passe a sa
+autre section : voir le [guide de configuration](./configuration.md). Le mot de passe a sa
 place dans l'URL : `redis://:secret@hote:6379/0`.
 
 ## La construction, et pourquoi le démarrage reste synchrone
@@ -70,7 +70,7 @@ place dans l'URL : `redis://:secret@hote:6379/0`.
 ```
 
 Rien ne se connecte ici. `deadpool` bâtit un pool paresseux qui joint le serveur au premier
-appel, ce qui permet à `AppState::new` de rester synchrone — un constructeur qui devrait
+appel, ce qui permet à `AppState::new` de rester synchrone : un constructeur qui devrait
 `await` une connexion rendrait asynchrone chaque champ de l'état, et un projet ne
 démarrerait plus parce qu'un cache est éteint.
 
@@ -111,7 +111,7 @@ votre préfixe l'élargirait. Les clés que le serveur rend sont donc filtrées 
 ```rust file=examples/file-drop/src/modules/cache/mod.rs region=to_delete
 ```
 
-Une suppression ne se défait pas — c'est tout l'argument de la revérification du préfixe du
+Une suppression ne se défait pas : c'est tout l'argument de la revérification du préfixe du
 côté où il est sûr.
 
 ## Ce que l'exemple en fait
@@ -122,7 +122,7 @@ côté où il est sûr.
 ```
 
 Le choix mérite un instant. `COUNT(*)` parcourt toute la table à chaque appel, quand la
-page n'en lit que `per_page` lignes — la moitié coûteuse est donc celle qui vaut d'être
+page n'en lit que `per_page` lignes : la moitié coûteuse est donc celle qui vaut d'être
 mise en cache. Et `Page` est `Serialize` sans être `Deserialize` : elle se rend, elle ne se
 relit pas, si bien que mettre la page en cache exigerait de toucher au noyau.
 
@@ -143,19 +143,19 @@ clé absente qui se décode en `None`, le filtre de préfixe et l'échappement d
 les parties qui peuvent être fausses toutes seules, et `cargo test` les lance.
 
 Trois autres sont `#[ignore]` parce qu'ils joignent le Redis que décrit la section
-`[cache]` — la ronde complète, l'expiration, et un préfixe portant un métacaractère.
+`[cache]` : la ronde complète, l'expiration, et un préfixe portant un métacaractère.
 `cargo test -- --ignored` les lance contre le serveur du projet, et `RBS_CACHE__URL` en
 surcharge l'adresse. Voir le [guide des tests](./testing.md).
 
 ## Ce qu'elle vous laisse
 
-- **quoi mettre en cache** — la feature ne met rien en cache d'elle-même. Le choix de
+- **quoi mettre en cache** : la feature ne met rien en cache d'elle-même. Le choix de
   l'exemple, un total plutôt qu'une page, est un exemple et non une règle ;
-- **le plan de nommage des clés** — `uploads:` est une convention de l'exemple. Les clés
+- **le plan de nommage des clés** : `uploads:` est une convention de l'exemple. Les clés
   sont des chaînes plates, et rien n'impose de schéma ;
-- **la ruée sur une clé froide** — une clé absente fait reconstruire la valeur par toutes
+- **la ruée sur une clé froide** : une clé absente fait reconstruire la valeur par toutes
   les requêtes concurrentes. Ni verrou ni requête unique ici ;
-- **le cache en panne** — un Redis qui cesse de répondre transforme les lectures en
+- **le cache en panne** : un Redis qui cesse de répondre transforme les lectures en
   erreurs, non en absences. Si vous préférez dégrader que rompre, cette décision revient à
   votre service, là où se trouve la source de vérité.
 

@@ -26,7 +26,7 @@ Un bloc `{% if with_upload %}` dans `tests.rs.jinja`, en fin de fichier, avec de
 et trois à quatre scénarios selon les drapeaux :
 
 - `binary(method, path, body: Vec<u8>) -> Request<Body>` : la requête au corps
-  `application/octet-stream`, avec le `bearer()` sous `auth` — le pendant de `request`,
+  `application/octet-stream`, avec le `bearer()` sous `auth` : le pendant de `request`,
   qui n'envoie que du JSON.
 - `call_raw(api, request) -> (StatusCode, Option<String>, Vec<u8>)` : statut,
   `Content-Type` et corps **tel quel**. `call` lit le corps comme du JSON ; le contenu
@@ -34,25 +34,25 @@ et trois à quatre scénarios selon les drapeaux :
 
 Scénarios, tous `#[ignore = "joint la base du projet"]` comme leurs voisins :
 
-1. `the_content_round_trips_through_put_get_and_head` — *sous `creatable`* : POST une
+1. `the_content_round_trips_through_put_get_and_head` : *sous `creatable`* : POST une
    ligne ; HEAD et GET `/content` rendent 404 (aucun contenu encore) ; PUT d'un corps
    binaire (octets non UTF-8 compris) rend 204 ; GET rend 200, `application/octet-stream`
    et le corps à l'identique ; HEAD rend 204 ; un second PUT remplace, et GET rend le
    nouveau corps ; DELETE la ligne.
-2. `an_unknown_id_has_no_content` — toujours : PUT, GET et HEAD sur un UUID jamais créé
+2. `an_unknown_id_has_no_content` : toujours : PUT, GET et HEAD sur un UUID jamais créé
    rendent 404 chacun. Le PUT surtout : c'est lui qui, sans la lecture préalable de la
    ligne, déposerait un objet qu'aucune ressource ne réclame.
-3. `a_content_beyond_the_limit_returns_413` — toujours : un corps de `TAILLE_MAX + 1`
+3. `a_content_beyond_the_limit_returns_413` : toujours : un corps de `TAILLE_MAX + 1`
    octets est refusé en 413. Le test lit `super::TAILLE_MAX`, la constante que `mod.rs`
    engendre : relever la borne garde le test juste. Le corps est bâti en mémoire et joué
    par `oneshot`, sans réseau.
-4. `an_anonymous_content_request_returns_401` — *sous `auth`* : PUT puis GET sans jeton
+4. `an_anonymous_content_request_returns_401` : *sous `auth`* : PUT puis GET sans jeton
    rendent 401, avant toute lecture de ligne.
 
 Sous une référence requise (`creatable` faux), le cycle (1) tombe comme les autres
 scénarios qui créent ; 2, 3 et 4 restent, aucun ne créant de ligne.
 
-`tests_http::render` passe `with_upload => feature.with_upload` au contexte — le
+`tests_http::render` passe `with_upload => feature.with_upload` au contexte : le
 rendu ne le recevait pas.
 
 ### Rejeté
@@ -60,7 +60,7 @@ rendu ne le recevait pas.
 - **Un fichier `tests_content.rs.jinja` à part.** Le fichier fait 508 lignes et la tâche
   68 le note ; mais `application()`, `call`, `token()` et le `OnceLock` du jeton sont
   privés au module `tests`, et un second module devrait ou les dupliquer, ou les exposer
-  en `pub(super)` — et le jeton doit rester unique par binaire de test. La scission
+  en `pub(super)`, et le jeton doit rester unique par binaire de test. La scission
   concerne tout le fichier, pas ce bloc : elle se décide en une fois, à la tâche 68.
 - **Tester le contenu après `DELETE` sous `--soft-delete`.** Ce serait un cinquième
   scénario sous un troisième drapeau, pour un comportement que le guide documente déjà ;
@@ -82,7 +82,7 @@ rendu ne le recevait pas.
   `auth` du bloc compile et joue ; sans lui, elle n'aurait aucun oracle.
 - Tests unitaires de rendu dans `tests_http.rs` : le bloc apparaît avec `uploading()`,
   n'apparaît pas sans ; le refus anonyme du contenu n'apparaît que sous `auth` ; le rendu
-  `uploading().authenticated()` est déjà ce que rustfmt écrirait (`bench::formatted`) —
+  `uploading().authenticated()` est déjà ce que rustfmt écrirait (`bench::formatted`) :
   aucun exemple ne rend cette combinaison.
 - `examples/file-drop/src/uploads/tests.rs` n'est pas édité à la main : il se remplace
   par le rendu neuf, et `integration_examples` le compare.

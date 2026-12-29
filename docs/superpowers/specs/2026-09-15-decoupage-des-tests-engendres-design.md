@@ -14,7 +14,7 @@ les options. Côté code, `jobs/queue.rs` fait 365 lignes.
 ## Règle
 
 Tout fichier de tests rendu au-delà de ~250 lignes est scindé **par préoccupation du code
-qu'il éprouve** — une route, une couche, un mécanisme. Chaque fichier obtenu tient sous
+qu'il éprouve** : une route, une couche, un mécanisme. Chaque fichier obtenu tient sous
 ~250 lignes rendues, dans la configuration la plus chargée de ses options. Hors périmètre :
 les fichiers de 200 à 250 lignes, et la migration `create_auth_tables` (262 lignes), dont
 le découpage changerait l'historique du schéma.
@@ -27,7 +27,7 @@ Chaque fichier trop long devient un répertoire `tests/` :
   `mod <préoccupation>;` ;
 - chaque fichier de préoccupation commence par `use super::*;`, comme `auth/tests/` le fait
   déjà ;
-- chaque fichier est déclaré dans le `feature.toml` du fragment — le test
+- chaque fichier est déclaré dans le `feature.toml` du fragment : le test
   `every_file_the_fragment_ships_is_declared_in_its_manifest` y veille ;
 - le `mod tests;` du parent ne change pas : Rust résout `tests/mod.rs`.
 
@@ -77,7 +77,7 @@ Des `pub use` gardent les chemins `queue::…` qu'emploient le worker, les tests
 Leurs fichiers ne bougent pas : `add` ne repasse pas, et rien ne casse.
 
 `generate crud X` ne réécrit jamais un CRUD existant : il refuse dès que `src/X` existe
-(`Error::DejaPresente`, `generate/command.rs:382`), `--force` compris — `--force` ne fait
+(`Error::DejaPresente`, `generate/command.rs:382`), `--force` compris : `--force` ne fait
 que passer outre un arbre Git sale. Un ancien `src/X/tests.rs` ne peut donc jamais se
 retrouver à côté d'un `src/X/tests/` : aucun refus nouveau n'est à écrire. La note 1.5.0
 dit seulement que les CRUD engendrés désormais portent `tests/`.

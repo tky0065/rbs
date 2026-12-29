@@ -41,40 +41,40 @@ Options :
 |---|---|
 | `--force` | Applique même si le working tree Git est sale, et écrase les fichiers signalés en conflit. |
 | `--dry-run` | Affiche le plan et s'arrête. Rien n'est écrit. |
-| `--json` | Rend le plan — ou l'erreur — en un seul document JSON sur la sortie standard, à la place du texte coloré : chaque action avec son effet, le contenu complet des fichiers créés, et `applique` pour dire si quelque chose a été écrit. Indépendant de `--dry-run`. [Le guide des agents](../guides/agents.md#lire-un-plan-en-json) donne le document et les codes d'erreur. |
+| `--json` | Rend le plan (ou l'erreur) en un seul document JSON sur la sortie standard, à la place du texte coloré : chaque action avec son effet, le contenu complet des fichiers créés, et `applique` pour dire si quelque chose a été écrit. Indépendant de `--dry-run`. [Le guide des agents](../guides/agents.md#lire-un-plan-en-json) donne le document et les codes d'erreur. |
 | `--template-dir <CHEMIN>` | Lit les fragments dans un répertoire portant un sous-répertoire par feature, au lieu de ceux embarqués dans le binaire. |
 
 ## Les features
 
 | Feature | Fichiers | Suite |
 |---|---|---|
-| `docker` | `.dockerignore`, `Dockerfile`, et ses services `api`/`migrate` insérés dans le compose du projet — un `docker-compose.yml` entier s'il n'y en a pas | `docker compose --profile app up --build` |
+| `docker` | `.dockerignore`, `Dockerfile`, et ses services `api`/`migrate` insérés dans le compose du projet : un `docker-compose.yml` entier s'il n'y en a pas | `docker compose --profile app up --build` |
 | `ci` | `.github/workflows/ci.yml`, ses actions épinglées par SHA, et `.github/dependabot.yml`, qui en propose les montées chaque semaine | `git push` |
-| `auth` | des fichiers sous `src/auth/`, trois gabarits de courriel, une migration, des fichiers du projet modifiés en propre — et `mail` et `rate-limit`, qu'elle exige | `rbs migrate up` |
-| `api-keys` | des fichiers sous `src/modules/api_keys/`, une migration, quatre routes, et une méthode insérée dans l'`impl HasAuth` que dépose `auth` — et `auth`, qu'elle exige | `rbs migrate up`, puis `POST /api-keys` |
+| `auth` | des fichiers sous `src/auth/`, trois gabarits de courriel, une migration, des fichiers du projet modifiés en propre, et `mail` et `rate-limit`, qu'elle exige | `rbs migrate up` |
+| `api-keys` | des fichiers sous `src/modules/api_keys/`, une migration, quatre routes, et une méthode insérée dans l'`impl HasAuth` que dépose `auth`, et `auth`, qu'elle exige | `rbs migrate up`, puis `POST /api-keys` |
 | `jobs` | des fichiers sous `src/modules/jobs/`, une migration, et une section `[jobs]` de configuration | `rbs migrate up`, puis inscrire vos jobs dans `src/modules/jobs/mod.rs` |
-| `scheduler` | des fichiers sous `src/modules/scheduler/`, une migration, une section `[scheduler]`, un ticker dans `// <rbs:startup>` — et `jobs`, qu'elle exige | `rbs migrate up`, puis déclarer vos échéances dans `src/modules/scheduler/mod.rs` |
-| `redis` | des fichiers sous `src/modules/cache/`, et un service `redis` inséré dans le compose du projet | le compose le porte déjà — `docker compose up -d` le démarre |
-| `mail` | des fichiers sous `src/modules/mail/`, un gabarit d'exemple, et un service `mailpit` inséré dans le compose du projet | régler `[mail]` dans `config/default.toml` — un SMTP local par défaut |
+| `scheduler` | des fichiers sous `src/modules/scheduler/`, une migration, une section `[scheduler]`, un ticker dans `// <rbs:startup>`, et `jobs`, qu'elle exige | `rbs migrate up`, puis déclarer vos échéances dans `src/modules/scheduler/mod.rs` |
+| `redis` | des fichiers sous `src/modules/cache/`, et un service `redis` inséré dans le compose du projet | le compose le porte déjà : `docker compose up -d` le démarre |
+| `mail` | des fichiers sous `src/modules/mail/`, un gabarit d'exemple, et un service `mailpit` inséré dans le compose du projet | régler `[mail]` dans `config/default.toml` : un SMTP local par défaut |
 | `storage` | des fichiers sous `src/modules/storage/` | ignorer `./storage`, ou passer le backend à `s3` |
-| `cors` | des fichiers sous `src/modules/cors/`, une section `[cors]` de configuration, et une couche dans `// <rbs:layers>` | énumérer vos origines dans `[cors]` — vide, donc rien d'origine croisée ne passe |
-| `frontend` | des fichiers sous `src/modules/frontend/`, une section `[frontend]` de configuration, et un repli dans `// <rbs:routes>` qui sert le build du client — ou, tant que ce build n'existe pas, une page d'amorçage autonome | `rbs generate client --lang ts` **avant** `npm run build` : le socle importe le client engendré. Puis `cargo run` : la racine sert la page d'amorçage, qui nomme ce qu'il reste à construire |
-| `frontend-admin` | des fichiers dans l'arbre que `frontend` a posé — le shell d'administration authentifié, sa garde de route, ses deux stores Pinia, l'en-tête d'autorisation qu'il pose par-dessus le client d'API du socle, quatre écrans de compte et de santé, les quatre pages publiques qui y mènent, et l'écran patron — et `frontend` et `auth`, qu'il exige, et par `auth`, `mail` et `rate-limit` | rien qui lui soit propre : les gestes du socle couvrent le client. [Le guide du frontend](../guides/frontend.md) dit le reste |
+| `cors` | des fichiers sous `src/modules/cors/`, une section `[cors]` de configuration, et une couche dans `// <rbs:layers>` | énumérer vos origines dans `[cors]` : vide, donc rien d'origine croisée ne passe |
+| `frontend` | des fichiers sous `src/modules/frontend/`, une section `[frontend]` de configuration, et un repli dans `// <rbs:routes>` qui sert le build du client, ou, tant que ce build n'existe pas, une page d'amorçage autonome | `rbs generate client --lang ts` **avant** `npm run build` : le socle importe le client engendré. Puis `cargo run` : la racine sert la page d'amorçage, qui nomme ce qu'il reste à construire |
+| `frontend-admin` | des fichiers dans l'arbre que `frontend` a posé (le shell d'administration authentifié, sa garde de route, ses deux stores Pinia, l'en-tête d'autorisation qu'il pose par-dessus le client d'API du socle, quatre écrans de compte et de santé, les quatre pages publiques qui y mènent, et l'écran patron) et `frontend` et `auth`, qu'il exige, et par `auth`, `mail` et `rate-limit` | rien qui lui soit propre : les gestes du socle couvrent le client. [Le guide du frontend](../guides/frontend.md) dit le reste |
 | `rate-limit` | des fichiers sous `src/modules/rate_limit/`, une section `[rate_limit]`, un champ sur `AppState`, et une couche dans `// <rbs:layers>` | derrière un reverse proxy, régler `rate_limit.trust_forwarded_for` |
-| `observability` | des fichiers sous `src/modules/observability/`, une section `[observability]`, une couche dans `// <rbs:layers>`, et un second listener dans `// <rbs:startup>` | nommer un collecteur dans `OTEL_EXPORTER_OTLP_ENDPOINT` — sans lui rien n'est exporté |
-| `audit` | des fichiers sous `src/modules/audit/`, et une migration | `rbs migrate up`, puis appeler `audit::record` dans vos services — l'entrée s'écrit dans la transaction du changement |
-| `webhooks` | des fichiers sous `src/modules/webhooks/`, une migration, une section `[webhooks]`, trois routes, un champ sur `AppState` — et `jobs` et `auth`, qu'elle exige | `rbs migrate up`, puis appeler `webhooks::emit` là où votre code écrit |
+| `observability` | des fichiers sous `src/modules/observability/`, une section `[observability]`, une couche dans `// <rbs:layers>`, et un second listener dans `// <rbs:startup>` | nommer un collecteur dans `OTEL_EXPORTER_OTLP_ENDPOINT`, sans lui rien n'est exporté |
+| `audit` | des fichiers sous `src/modules/audit/`, et une migration | `rbs migrate up`, puis appeler `audit::record` dans vos services : l'entrée s'écrit dans la transaction du changement |
+| `webhooks` | des fichiers sous `src/modules/webhooks/`, une migration, une section `[webhooks]`, trois routes, un champ sur `AppState`, et `jobs` et `auth`, qu'elle exige | `rbs migrate up`, puis appeler `webhooks::emit` là où votre code écrit |
 
 `cors`, `rate-limit` et `observability` sont les trois qui empilent un middleware au lieu
 de monter une route : leur couche va dans `// <rbs:layers>`, à l'intérieur de `trace` et
-de `request_id` — voir [Les ancres](#les-ancres).
+de `request_id` : voir [Les ancres](#les-ancres).
 
 Les trois qui les précèdent sont les briques des guides [cache](../guides/cache.md),
 [courriel](../guides/mail.md) et [stockage](../guides/storage.md). Aucune ne monte de
 route : elles arrivent sur votre `AppState`, et ce qui les appelle vous revient.
 
 Un projet engendré par `rbs new` porte déjà un `docker-compose.yml` : `docker` écrit
-`Dockerfile` et `.dockerignore`, et insère ses deux services — `api`, `migrate` — dans
+`Dockerfile` et `.dockerignore`, et insère ses deux services (`api`, `migrate`) dans
 l'ancre `# <rbs:services>` du compose, sous le profil `app` :
 
 {/* rbs:transcript cmd="rbs add docker" setup="rbs new blog --yes --lang fr --database-url postgres://rbs:secret@localhost:5432/blog && git add -A && git -c user.email=rbs@example.com -c user.name=rbs commit -q -m init" dans="blog" */}
@@ -100,19 +100,19 @@ plan pour …/blog
 ```
 
 `migrate` et `api` portent `profiles: ["app"]` : c'est le profil qui les bâtit et les
-démarre. `docker compose up -d` seul — ce que [`rbs dev`](./dev.md) lance — laisse
+démarre. `docker compose up -d` seul (ce que [`rbs dev`](./dev.md) lance) laisse
 l'infrastructure tranquille.
 
 Le `Dockerfile` porte son propre `HEALTHCHECK`, et c'est lui qui fait afficher `healthy`
-au conteneur `api` dans `docker ps` — sous le compose comme sous un `docker run` nu. Il
+au conteneur `api` dans `docker ps` : sous le compose comme sous un `docker run` nu. Il
 sonde `/health/live`, et non `/health` : la route de vie n'interroge rien, si bien qu'une
-base tombée fait passer `/health` au `503` sans rendre le conteneur malade — redémarrer
+base tombée fait passer `/health` au `503` sans rendre le conteneur malade : redémarrer
 l'API ne ramènerait pas la base. L'image ne porte ni `curl` ni `wget` : la sonde parle
 HTTP par le `/dev/tcp` de bash, sur le port `8080`, celui que déclare `EXPOSE` ; l'un ne
 bouge pas sans l'autre. Kubernetes ignore tout `HEALTHCHECK` : ses sondes se déclarent
 dans le manifeste, `livenessProbe` sur `/health/live` et `readinessProbe` sur `/health`.
 
-Un projet sans compose où insérer — SQLite, ou créé avant rbs 1.1.0 — en reçoit un entier :
+Un projet sans compose où insérer (SQLite, ou créé avant rbs 1.1.0) en reçoit un entier :
 
 {/* rbs:transcript cmd="rbs add docker" setup="rbs new depot --yes --lang fr --database sqlite && git add -A && git -c user.email=rbs@example.com -c user.name=rbs commit -q -m init" dans="depot" */}
 ```text
@@ -134,12 +134,12 @@ plan pour …/depot
   docker compose --profile app up --build
 ```
 
-Le compose est versionné : il nomme les identifiants de la base au lieu de les porter —
+Le compose est versionné : il nomme les identifiants de la base au lieu de les porter :
 `POSTGRES_USER`, `POSTGRES_PASSWORD` et `POSTGRES_DB`, ou leurs équivalents MySQL, que
 Compose interpole depuis `.env` au démarrage du service. Un projet créé avant rbs 1.1.0
 n'en déclare aucun : `add docker` les écrit donc dans son `.env`, avec les valeurs de
 l'URL de base du projet, et donne à `.env.example` les mêmes clés sur les valeurs de
-démonstration du moteur. Une clé déjà déclarée est laissée telle quelle — d'où les deux
+démonstration du moteur. Une clé déjà déclarée est laissée telle quelle : d'où les deux
 lignes `inchangé` du premier plan ci-dessus, sur un projet que `rbs new` a déjà équipé.
 
 Un compose réécrit à la main qui a perdu son ancre `# <rbs:services>` n'est pas touché :
@@ -198,7 +198,7 @@ plan pour …/blog
 
 La section `[cors]` qu'elle écrit commence par `origins = []` : rien d'origine croisée
 n'est autorisé tant que le projet n'a pas nommé ses clients. Y inscrire `"*"` ouvre l'API
-à toutes les origines, et est refusé avec `credentials = true` — un navigateur ignore les
+à toutes les origines, et est refusé avec `credentials = true` : un navigateur ignore les
 identifiants envoyés à une origine joker, et croire le contraire est le vrai danger. Une
 section illisible rend une couche qui n'autorise rien, et le journal dit pourquoi.
 
@@ -233,7 +233,7 @@ tiennent des limites plus serrées sur un préfixe de chemin, la première qui c
 l'emportant.
 
 `src/modules/rate_limit/counter.rs` s'écrit de deux façons, décidées à la pose du fragment. Avec
-`redis` installé, le compteur vit sur le serveur du cache — deux instances derrière un
+`redis` installé, le compteur vit sur le serveur du cache : deux instances derrière un
 répartiteur doivent compter ensemble. Sans lui, le compteur vit dans le processus, et la
 limite effective est multipliée par le nombre d'instances. `rbs add redis` avant `rbs add
 rate-limit` est ce qui choisit la première.
@@ -241,7 +241,7 @@ rate-limit` est ce qui choisit la première.
 Une requête dont l'adresse cliente est inconnue n'est pas comptée : un compteur unique
 pour tout le monde ferait payer à chacun ce qu'un seul consomme. `axum::serve` fournit
 cette adresse ; derrière un reverse proxy c'est celle du proxy, ce à quoi sert
-`rate_limit.trust_forwarded_for = true` — à ne jamais lever sur une API exposée en direct,
+`rate_limit.trust_forwarded_for = true` : à ne jamais lever sur une API exposée en direct,
 où n'importe quel client pourrait alors se choisir une identité par requête. L'adresse lue
 est le **dernier** élément de `X-Forwarded-For`, celui que le proxy appose : nginx, Traefik,
 Caddy et les ALB ajoutent tous l'adresse du pair en fin de liste sans toucher à ce qui
@@ -330,9 +330,9 @@ plan pour …/blog
   rbs seed pose le compte d'administration dans la table des comptes : ADMIN_EMAIL (admin@blog.test) et ADMIN_PASSWORD, tiré dans votre .env, sont les identifiants que l'écran de connexion demande
 ```
 
-`auth` est l'un des deux fragments qui en exigent un autre —
+`auth` est l'un des deux fragments qui en exigent un autre :
 [`scheduler`](../guides/scheduler.md) est l'autre, et il entraîne `jobs`, dont il déclenche
-la file. `POST /auth/login` hache un Argon2 même pour un email inconnu — c'est ce qui empêche d'énumérer les comptes — et chaque requête
+la file. `POST /auth/login` hache un Argon2 même pour un email inconnu : c'est ce qui empêche d'énumérer les comptes, et chaque requête
 anonyme y coûte donc 19 Mio. Sans limite de débit, la protection contre l'énumération est
 un déni de service offert au premier venu : le fragment arrive donc avec `rate-limit`, le
 plan le nomme avant que rien ne s'écrive, et la section `[rate_limit]` qu'il pose tient
@@ -342,7 +342,7 @@ où envoyer leur lien.
 
 Les trois features s'inscrivent dans `[package.metadata.rbs]` : `rbs add rate-limit` ou
 `rbs add mail` après coup sont sans effet. Les avoir installées avant ne l'est pas
-davantage — le plan dresse alors `auth` seule.
+davantage : le plan dresse alors `auth` seule.
 
 `auth` est la seule feature qui touche à votre `.env` : le secret de signature y est tiré
 et écrit à l'installation, pendant que `.env.example`, versionné, garde un placeholder.
@@ -381,7 +381,7 @@ $ rbs add docker
 ```
 
 L'idempotence tient à ces métadonnées, non à la présence des fichiers. Retirez la feature
-du manifeste et les fichiers sont toujours là — le plan les signale inchangés, et n'écrit
+du manifeste et les fichiers sont toujours là : le plan les signale inchangés, et n'écrit
 que la ligne de manifeste qui manquait :
 
 {/* rbs:libre raison="exige de retirer à la main la ligne de la feature du manifeste, ce que le rejeu ne sait pas faire sans shell" */}
@@ -440,7 +440,7 @@ erreur : Dockerfile — relancer avec --force pour les écraser
 ```
 
 `Cargo.toml` porte `~`, pas `·` : le manifeste n'inscrit pas encore `docker`, donc y
-écrire la ligne de la feature est un vrai changement — le plan se calcule avant que quoi
+écrire la ligne de la feature est un vrai changement : le plan se calcule avant que quoi
 que ce soit n'échoue, et c'est le conflit qui empêche de l'appliquer. `--force` écrase,
 après avoir montré le même plan :
 
@@ -469,8 +469,8 @@ installation partielle ne laisse pas une feature à moitié posée.
 
 ## Des templates prises du disque
 
-`--template-dir` attend un répertoire portant un sous-répertoire par feature — `docker/`,
-`ci/`, ou ce que vous y ajoutez — chacun avec ses templates `.jinja`, le suffixe retiré en
+`--template-dir` attend un répertoire portant un sous-répertoire par feature (`docker/`,
+`ci/`, ou ce que vous y ajoutez) chacun avec ses templates `.jinja`, le suffixe retiré en
 sortie. Il remplace le catalogue embarqué au lieu de s'y ajouter : un répertoire qui ne
 porte pas la feature demandée est donc un répertoire où aucune feature n'existe.
 
@@ -487,8 +487,8 @@ sinon un plan vide, donc une commande qui réussit sans rien faire.
 
 `rbs add` écrit surtout des fichiers entiers et modifie le manifeste ; c'est [`rbs
 generate`](./generate.md#les-ancres) qui insère dans les ancres en commentaires
-Rust du projet — `// <rbs:features>` (dans `src/lib.rs`, ou dans `src/main.rs` sur un
-projet sans bibliothèque — voir [plus bas](./generate.md#les-ancres)),
+Rust du projet : `// <rbs:features>` (dans `src/lib.rs`, ou dans `src/main.rs` sur un
+projet sans bibliothèque : voir [plus bas](./generate.md#les-ancres)),
 `// <rbs:modules>` (optionnelle : seul un projet qui a installé un fragment sous
 `src/modules/` la porte), `// <rbs:routes>`, `// <rbs:layers>`, `// <rbs:openapi>`,
 `// <rbs:migration_modules>`, `// <rbs:migrations>`, `// <rbs:state_champs>`,
@@ -496,19 +496,19 @@ projet sans bibliothèque — voir [plus bas](./generate.md#les-ancres)),
 `// <rbs:jobs>` et `// <rbs:job_modules>` (optionnelles aussi : seul un projet qui porte la
 file les porte), `// <rbs:schedules>` (optionnelle aussi : seul un projet qui porte le
 calendrier la porte), et `// <rbs:auth_impl>` (optionnelle aussi : seul un projet qui
-porte l'authentification la porte — la seule ancre intérieure à un bloc `impl`).
+porte l'authentification la porte : la seule ancre intérieure à un bloc `impl`).
 
 `// <rbs:layers>` est l'endroit où un fragment empile un middleware, et elle ne
 s'interchange pas avec `// <rbs:routes>` qui la précède de quelques lignes : un `.layer()`
 enveloppe ceux qui le précèdent, donc une couche insérée là s'exécute *après* `request_id`
 et `trace`, jamais avant. C'est la seule position qui lui donne l'identifiant de la requête
-et qui fait entrer ses propres réponses — un 429, un préflight refusé — dans le journal
+et qui fait entrer ses propres réponses (un 429, un préflight refusé) dans le journal
 comme n'importe quelle autre. `cors`, `rate-limit` et `observability` s'en servent
 toutes les trois.
 
 `docker` est le seul fragment que `rbs add` installe à faire lui-même exception : ses
 services `api` et `migrate` vont dans `# <rbs:services>`, l'ancre YAML que porte un
-compose — voir [plus haut](#les-features). À côté d'elle vit l'autre ancre au
+compose : voir [plus haut](#les-features). À côté d'elle vit l'autre ancre au
 marqueur `#` de Git, `# <rbs:ignore>` dans `.gitignore`, où un fragment exclut du dépôt ce
 qu'il y dépose, et `# <rbs:make>` dans le `Makefile`, où un fragment qui apporte un
 exécutable de plus à lancer pose son raccourci ; toutes deux sont optionnelles elles aussi,
@@ -516,7 +516,7 @@ un projet dont le propriétaire a supprimé le `.gitignore` ou le `Makefile` n'e
 moins complet. Trois autres vivent hors du Rust sans quitter
 sa syntaxe de commentaire : `// <rbs:vite_proxy>`, que `frontend` dépose dans
 `vite.config.ts`, puis `// <rbs:admin_routes>` et `// <rbs:admin_rail>`, que
-`frontend-admin` dépose en TypeScript — les trois remplies par
+`frontend-admin` dépose en TypeScript : les trois remplies par
 [`rbs generate crud`](./generate.md#les-ancres), et le
 [guide du frontend](../guides/frontend.md#les-écrans-engendrés) les donne. La règle est la même partout : aucun AST
 n'est jamais réécrit, et une ancre absente fait que la commande n'écrit rien et affiche le
@@ -525,7 +525,7 @@ bloc à recoller. [`rbs doctor`](./doctor.md) les contrôle toutes.
 Un projet engendré avant l'existence de `// <rbs:layers>` ne la porte pas, et `rbs upgrade`
 ne l'ajoute pas : cette commande aligne le manifeste et les zones de l'`AGENTS.md`, et ne
 touche à aucun fichier source qui appartient au développeur. `rbs doctor` signale l'ancre
-absente avec le bloc à coller, et `rbs add cors` refuse de la même façon — rien d'écrit,
+absente avec le bloc à coller, et `rbs add cors` refuse de la même façon : rien d'écrit,
 le bloc affiché.
 
 Une ancre peut aussi être présente, mais au mauvais endroit. Un projet engendré avant la
@@ -545,5 +545,5 @@ $ rbs add docker
 erreur : aucun projet rbs ici : `rbs add` s'exécute dans un projet créé par `rbs new`
 ```
 
-Code de sortie 2 : c'est l'appel qu'il faut corriger — voir les [codes de
+Code de sortie 2 : c'est l'appel qu'il faut corriger : voir les [codes de
 sortie](./doctor.md#codes-de-sortie).

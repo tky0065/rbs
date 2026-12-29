@@ -5,11 +5,11 @@ title: rbs doctor
 
 # `rbs doctor`
 
-Diagnoses a generated project through independent checks — among them the
+Diagnoses a generated project through independent checks: among them the
 anchors, [`AGENTS.md`](../guides/agents.md), the relations already written into its models,
 the `.env`, the versions, the database, the fragment layout, and, under SQLite alone, the
 `decimal` columns its driver cannot read. Each is independent and returns its verdict
-without stopping the others — a diagnosis that halts on the first problem has to be re-run
+without stopping the others: a diagnosis that halts on the first problem has to be re-run
 once per problem.
 
 :::note
@@ -44,14 +44,14 @@ that read it, so passing one is a clap error rather than a flag that is taken an
 
 | Check | What it looks at |
 |---|---|
-| `ancres` | The Rust comment anchors: `// <rbs:features>` in `src/lib.rs` — or in `src/main.rs`, on a project generated before that library existed — `// <rbs:modules>` in `src/modules/mod.rs`, `// <rbs:routes>` and `// <rbs:layers>` in `src/router.rs`, `// <rbs:openapi>` in `src/openapi.rs`, `// <rbs:migration_modules>` and `// <rbs:migrations>` in `migration/src/lib.rs`, `// <rbs:state_champs>` and `// <rbs:state_init>` in `src/state.rs`, `// <rbs:startup>` in `src/main.rs`, `// <rbs:seeds>` in `src/seeds/main.rs`, `// <rbs:jobs>` and `// <rbs:job_modules>` in `src/modules/jobs/mod.rs`, `// <rbs:schedules>` in `src/modules/scheduler/mod.rs`, `// <rbs:health_probes>` in `src/health/controller.rs`, `// <rbs:auth_impl>` in `src/auth/mod.rs` — the one anchor that sits inside an `impl` block — plus three in TypeScript, which comments the way Rust does: `// <rbs:vite_proxy>` in `frontend/vite.config.ts`, `// <rbs:admin_routes>` in `frontend/src/admin/montage.ts` and `// <rbs:admin_rail>` in `frontend/src/admin/rail.ts`, and three carrying Git's `#` marker: `# <rbs:services>` in `docker-compose.yml`, `# <rbs:ignore>` in `.gitignore` and `# <rbs:make>` in the `Makefile`, {/* rbs:chiffre ancres */}twenty-two in all. {/* rbs:chiffre ancres-optionnelles */}Eleven are optional, inapplicable rather than missing when their file does not exist: `modules`, on a project that has never installed a fragment; `jobs` and `job_modules`, on one that has not installed the queue; `schedules`, on one that has not installed the calendar; `services`, on one with no compose; `auth_impl`, on one that has not installed sign-in; `vite_proxy`, on one that has not installed the [client](../guides/frontend.md); `admin_routes` and `admin_rail`, on one that has not installed the admin shell; `ignore` and `make`, on one whose owner deleted the `.gitignore` or the `Makefile` the skeleton wrote. An optional anchor missing from a file that exists fails the check, except when the file lacks the very line `--fix` would put it under: the file predates the anchor — `schedules`, on a calendar still written as a `vec![]` literal —, and the check only warns, with the rewrite to make. A half-deleted anchor, or a hook line found twice, still fails it. |
-| `agents` | [`AGENTS.md`](../guides/agents.md): present, its two zones present, the guide's version matching the CLI's, the inventory matching the project, every declared feature backed by a directory — and, only as a warning, a directory under `src/` that nothing declares. Covered on its own below. |
-| `relations` | The two anchors a model needs to receive a relation — `// <rbs:relations:table>` and `// <rbs:related:table>`, one pair per entity. Outside the anchor registry above, since which file carries them depends on the project's own features. It only turns red on a model that already has a `belongs_to` or `has_many` but is missing one of its two anchors — a state a hand edit is the likely cause of, since [`rbs generate`](./generate.md) never leaves that behind. |
-| `.env` | Every variable declared by `.env.example` is set in `.env`. `.env.example` is the reference because it is versioned and generated alongside the skeleton — a list kept inside the CLI would have been a second truth to keep in sync. A key `.env.example` leaves empty (`KEY=`, `KEY=""`, or `KEY=` followed by a comment) may be missing: the check counts it apart and names it, but does not fail — `RBS_MAIL__SMTP_PASSWORD`, which `mail` declares empty, would otherwise fail `doctor` on a project fresh from `rbs new`. |
+| `ancres` | The Rust comment anchors: `// <rbs:features>` in `src/lib.rs` (or in `src/main.rs`, on a project generated before that library existed) `// <rbs:modules>` in `src/modules/mod.rs`, `// <rbs:routes>` and `// <rbs:layers>` in `src/router.rs`, `// <rbs:openapi>` in `src/openapi.rs`, `// <rbs:migration_modules>` and `// <rbs:migrations>` in `migration/src/lib.rs`, `// <rbs:state_champs>` and `// <rbs:state_init>` in `src/state.rs`, `// <rbs:startup>` in `src/main.rs`, `// <rbs:seeds>` in `src/seeds/main.rs`, `// <rbs:jobs>` and `// <rbs:job_modules>` in `src/modules/jobs/mod.rs`, `// <rbs:schedules>` in `src/modules/scheduler/mod.rs`, `// <rbs:health_probes>` in `src/health/controller.rs`, `// <rbs:auth_impl>` in `src/auth/mod.rs` (the one anchor that sits inside an `impl` block) plus three in TypeScript, which comments the way Rust does: `// <rbs:vite_proxy>` in `frontend/vite.config.ts`, `// <rbs:admin_routes>` in `frontend/src/admin/montage.ts` and `// <rbs:admin_rail>` in `frontend/src/admin/rail.ts`, and three carrying Git's `#` marker: `# <rbs:services>` in `docker-compose.yml`, `# <rbs:ignore>` in `.gitignore` and `# <rbs:make>` in the `Makefile`, {/* rbs:chiffre ancres */}twenty-two in all. {/* rbs:chiffre ancres-optionnelles */}Eleven are optional, inapplicable rather than missing when their file does not exist: `modules`, on a project that has never installed a fragment; `jobs` and `job_modules`, on one that has not installed the queue; `schedules`, on one that has not installed the calendar; `services`, on one with no compose; `auth_impl`, on one that has not installed sign-in; `vite_proxy`, on one that has not installed the [client](../guides/frontend.md); `admin_routes` and `admin_rail`, on one that has not installed the admin shell; `ignore` and `make`, on one whose owner deleted the `.gitignore` or the `Makefile` the skeleton wrote. An optional anchor missing from a file that exists fails the check, except when the file lacks the very line `--fix` would put it under: the file predates the anchor (`schedules`, on a calendar still written as a `vec![]` literal), and the check only warns, with the rewrite to make. A half-deleted anchor, or a hook line found twice, still fails it. |
+| `agents` | [`AGENTS.md`](../guides/agents.md): present, its two zones present, the guide's version matching the CLI's, the inventory matching the project, every declared feature backed by a directory, and, only as a warning, a directory under `src/` that nothing declares. Covered on its own below. |
+| `relations` | The two anchors a model needs to receive a relation: `// <rbs:relations:table>` and `// <rbs:related:table>`, one pair per entity. Outside the anchor registry above, since which file carries them depends on the project's own features. It only turns red on a model that already has a `belongs_to` or `has_many` but is missing one of its two anchors: a state a hand edit is the likely cause of, since [`rbs generate`](./generate.md) never leaves that behind. |
+| `.env` | Every variable declared by `.env.example` is set in `.env`. `.env.example` is the reference because it is versioned and generated alongside the skeleton: a list kept inside the CLI would have been a second truth to keep in sync. A key `.env.example` leaves empty (`KEY=`, `KEY=""`, or `KEY=` followed by a comment) may be missing: the check counts it apart and names it, but does not fail: `RBS_MAIL__SMTP_PASSWORD`, which `mail` declares empty, would otherwise fail `doctor` on a project fresh from `rbs new`. |
 | `versions` | The rbs recorded in `[package.metadata.rbs]`, the `rbs-core` dependency, and the CLI running the diagnosis. |
-| `base` | The driver compiled into the manifest against the URL's scheme, then a TCP connection within three seconds, then the server version — asked of the `migration` crate's binary, since rbs embeds no SQL client. Each engine has its own floor, and each floor has a reason: PostgreSQL 14, the oldest still maintained; MySQL 8.0, for `FOR UPDATE SKIP LOCKED`; SQLite 3.35, for `UPDATE … RETURNING`. |
-| `disposition` | Whether the project mixes the two layouts a fragment can land in: a directory `rbs add` used to write at the root of `src/` — any of `audit`, `cache`, `cors`, `jobs`, `mail`, `observability`, `rate_limit`, `scheduler`, `storage`, `webhooks` — still there alongside a `src/modules/` the project has since started to receive. Only a warning: the fix is a manual move, since rewriting your own `use` statements is not the CLI's to do. `auth` is never counted — it lives at the root by design. |
-| `decimal` | On a SQLite project only, and planned nowhere else: the `Decimal` columns its driver will not read. [`rbs generate`](./generate.md) refuses a `decimal` field under SQLite, on the CRUD as on a migration, but nothing guarded the reverse road — a project moved to SQLite after the fact keeps its `DECIMAL(19,4)` columns and a model in `rust_decimal::Decimal` that sqlx-sqlite declines to bind, and the breakage only shows at runtime. The check names every field and the file carrying it. The scan is textual, like the others: a `Decimal` an edit of your own put into some auxiliary struct of a `model.rs` would be named too — a commented one is not. |
+| `base` | The driver compiled into the manifest against the URL's scheme, then a TCP connection within three seconds, then the server version: asked of the `migration` crate's binary, since rbs embeds no SQL client. Each engine has its own floor, and each floor has a reason: PostgreSQL 14, the oldest still maintained; MySQL 8.0, for `FOR UPDATE SKIP LOCKED`; SQLite 3.35, for `UPDATE … RETURNING`. |
+| `disposition` | Whether the project mixes the two layouts a fragment can land in: a directory `rbs add` used to write at the root of `src/` (any of `audit`, `cache`, `cors`, `jobs`, `mail`, `observability`, `rate_limit`, `scheduler`, `storage`, `webhooks`) still there alongside a `src/modules/` the project has since started to receive. Only a warning: the fix is a manual move, since rewriting your own `use` statements is not the CLI's to do. `auth` is never counted: it lives at the root by design. |
+| `decimal` | On a SQLite project only, and planned nowhere else: the `Decimal` columns its driver will not read. [`rbs generate`](./generate.md) refuses a `decimal` field under SQLite, on the CRUD as on a migration, but nothing guarded the reverse road: a project moved to SQLite after the fact keeps its `DECIMAL(19,4)` columns and a model in `rust_decimal::Decimal` that sqlx-sqlite declines to bind, and the breakage only shows at runtime. The check names every field and the file carrying it. The scan is textual, like the others: a `Decimal` an edit of your own put into some auxiliary struct of a `model.rs` would be named too: a commented one is not. |
 
 A missing anchor breaks nothing until a generation happens, which is exactly why `doctor`
 looks for it before [`rbs generate`](./generate.md) trips over it.
@@ -66,14 +66,14 @@ first would charge three seconds to a diagnosis that fits in two file reads:
       alignez les deux : la feature `sqlx-mysql` de sea-orm au manifeste, ou une URL `postgres://` dans le .env
 ```
 
-That is the contradiction [`rbs new`](./new.md) refuses outright, met here after the fact —
+That is the contradiction [`rbs new`](./new.md) refuses outright, met here after the fact:
 on a project whose `.env` was edited later.
 
 ## The four warnings
 
 Every other verdict above is pass or fail. `agents` can also warn, on one condition only:
 a directory under `src/` that no installed fragment and no feature declared in
-`[package.metadata.rbs]` accounts for — code nobody generated.
+`[package.metadata.rbs]` accounts for: code nobody generated.
 
 {/* rbs:libre raison="exige de modifier le projet à la main : un répertoire sous src/ qu'aucune feature ne déclare" */}
 ```text
@@ -82,13 +82,13 @@ a directory under `src/` that no installed fragment and no feature declared in
 ```
 
 It stays a warning rather than a failure on purpose. Writing by hand what rbs does not
-generate — an endpoint that is not a CRUD, an external HTTP client, a business rule — is
+generate (an endpoint that is not a CRUD, an external HTTP client, a business rule) is
 legitimate and expected; it is the very thing [`AGENTS.md`](../guides/agents.md) tells an
 agent to do when it runs into code rbs has no business generating. Failing the command over
 it would turn `rbs doctor` red on a perfectly healthy project the moment anyone adds that
 kind of code, which would make the check useless in CI. A warning changes neither the exit
 status nor the overall verdict: a project with nothing but a warning still exits 0 and is
-still reported as healthy — only an actual failure does that.
+still reported as healthy: only an actual failure does that.
 
 The second warning belongs to `gardes`, and only exists on a project carrying
 [`auth`](../guides/auth.md): a feature whose `create`, `update` or `delete` calls no
@@ -101,8 +101,8 @@ The second warning belongs to `gardes`, and only exists on a project carrying
 ```
 
 Same reasoning, twice over. An API that writes without asking who is calling is a
-legitimate design — a public catalogue, a service behind a gateway that already
-authenticates — so the finding cannot be a failure. And the guard is recognised by that one
+legitimate design (a public catalogue, a service behind a gateway that already
+authenticates) so the finding cannot be a failure. And the guard is recognised by that one
 call, so a project protecting its writes some other way is named here too.
 
 Since 1.3.0 the check has less to find: on a project carrying `auth`, `rbs generate crud`
@@ -113,7 +113,7 @@ looked for inside each write handler: the banner the generated controller carrie
 `require_role` without guarding anything, and does not answer for it.
 
 The third belongs to `disposition`, on a project that carries both layouts a fragment can
-land in — one of the ten directories `rbs add` used to write at the root of `src/`, still
+land in: one of the ten directories `rbs add` used to write at the root of `src/`, still
 there alongside a `src/modules/` the project has since started to receive:
 
 {/* rbs:libre raison="exige un projet dont une feature a été posée par une version antérieure, à la racine de src/" */}
@@ -123,15 +123,15 @@ there alongside a `src/modules/` the project has since started to receive:
 ```
 
 The remedy is manual, and stays that way: moving `src/mail/` would mean rewriting the
-`use crate::mail::` lines your own code already wrote — an AST the CLI does not touch.
+`use crate::mail::` lines your own code already wrote: an AST the CLI does not touch.
 
-The fourth belongs to `cors`, on a project whose `origins` list is empty — covered with
+The fourth belongs to `cors`, on a project whose `origins` list is empty: covered with
 the other fragment checks below.
 
 ## Installed features
 
 Each feature that carries configuration adds a line of its own, and the line only exists
-on a project that declared the feature. `auth` adds two — its secret, and the `gardes`
+on a project that declared the feature. `auth` adds two: its secret, and the `gardes`
 check above. `jobs` is the one this milestone added:
 
 {/* rbs:libre raison="exige de modifier le projet à la main : la section [jobs] retirée de config/default.toml" */}
@@ -148,7 +148,7 @@ check above. `jobs` is the one this milestone added:
 ```
 
 A feature declared in `[package.metadata.rbs]` whose section has vanished from the
-configuration is a project that compiles and fails at startup — which `doctor` can say
+configuration is a project that compiles and fails at startup, which `doctor` can say
 cold, before you start it. A section commented out does not count as a section.
 
 [`observability`](../guides/observability.md) reads one value rather than merely looking
@@ -162,23 +162,23 @@ for its section: the port its second listener binds may not be the one the API l
       metrics_port = 9090
 ```
 
-The OTLP endpoint is not checked. Its absence is a legitimate mode — a development
-machine has no collector — and not a fault.
+The OTLP endpoint is not checked. Its absence is a legitimate mode (a development
+machine has no collector) and not a fault.
 
 Eight more fragments carry a check of their own. None of them stops compiling when its
 check turns red: a cron expression the startup refuses, a webhook delivery nobody
-registered, an audit table no migration creates — each is a project that builds and then
+registered, an audit table no migration creates: each is a project that builds and then
 misbehaves.
 
 | Feature | What it looks at |
 |---|---|
-| `api-keys` | The delegation `// <rbs:auth_impl>` should carry in `src/auth/mod.rs`, the one line that sends a key to the fragment that judges it. Without it the project compiles, starts, and answers `401` to every key presented — the quietest failure the fragment has. |
-| `cors` | The `[cors]` section, then `origins`. An empty list — what the fragment writes, on purpose — is a warning rather than a failure: it is the safe default, and also the first thing a front end runs into. |
+| `api-keys` | The delegation `// <rbs:auth_impl>` should carry in `src/auth/mod.rs`, the one line that sends a key to the fragment that judges it. Without it the project compiles, starts, and answers `401` to every key presented: the quietest failure the fragment has. |
+| `cors` | The `[cors]` section, then `origins`. An empty list (what the fragment writes, on purpose) is a warning rather than a failure: it is the safe default, and also the first thing a front end runs into. |
 | `rate-limit` | The `[rate_limit]` section. |
-| `scheduler` | Every literal expression passed to `Schedule::every` in `src/modules/scheduler/mod.rs` — or `src/scheduler/mod.rs`, on a project that received the fragment before 1.3.0 and still carries it there — read with the crate and the normalisation the project's own startup uses — five fields gain second zero, six pass, any other count is refused. An expression taken from a constant is left to the startup. |
-| `webhooks` | The line registering `Delivery` in `// <rbs:jobs>` of `src/modules/jobs/mod.rs` — `src/jobs/mod.rs` before 1.3.0, where the line names `crate::webhooks` rather than `crate::modules::webhooks`. Without it, every delivery retries and then fails. |
+| `scheduler` | Every literal expression passed to `Schedule::every` in `src/modules/scheduler/mod.rs` (or `src/scheduler/mod.rs`, on a project that received the fragment before 1.3.0 and still carries it there) read with the crate and the normalisation the project's own startup uses: five fields gain second zero, six pass, any other count is refused. An expression taken from a constant is left to the startup. |
+| `webhooks` | The line registering `Delivery` in `// <rbs:jobs>` of `src/modules/jobs/mod.rs`: `src/jobs/mod.rs` before 1.3.0, where the line names `crate::webhooks` rather than `crate::modules::webhooks`. Without it, every delivery retries and then fails. |
 | `audit` | The `create_audit_log` migration, declared and registered in `migration/src/lib.rs`. |
-| `docker` | `config/production.toml`, the profile the compose's `api` service selects with `RBS_ENV: production` — the one that turns `/docs` off. |
+| `docker` | `config/production.toml`, the profile the compose's `api` service selects with `RBS_ENV: production`: the one that turns `/docs` off. |
 | `ci` | `.github/workflows/ci.yml`, the workflow GitHub runs. The fragment's `.github/dependabot.yml` is left unchecked: without it the CI still runs, its actions just stop being bumped. |
 
 A file one of these fragments wrote and that has since disappeared is restored from Git,
@@ -197,10 +197,10 @@ and the remedy says so: `rbs add` does not replay a feature the manifest already
 
 ## A machine-readable report
 
-`--json` writes the same findings as a single document on standard output — nothing else
-goes there, no colour, no glyphs — so a CI step can name the check that failed instead of
+`--json` writes the same findings as a single document on standard output (nothing else
+goes there, no colour, no glyphs) so a CI step can name the check that failed instead of
 grepping for a cross. The exit code keeps the meaning it already had: 0 when the project is
-healthy, 1 when a check failed — 2 or 3 when the diagnosis could not run, see
+healthy, 1 when a check failed: 2 or 3 when the diagnosis could not run, see
 [exit codes](#exit-codes).
 
 {/* rbs:transcript cmd="rbs doctor --json" setup="rbs new demo --yes --lang fr --database-url postgres://rbs:secret@127.0.0.1:5499/demo" dans="demo" extrait="oui" */}
@@ -224,7 +224,7 @@ $ rbs doctor --json
 }
 ```
 
-`status` is `ok`, `avertissement` or `erreur` — the three states the text rendering draws as
+`status` is `ok`, `avertissement` or `erreur`: the three states the text rendering draws as
 `✓`, `!` and `✗`. `remede` is present only on the checks that carry one. `sain` is false as
 soon as one check failed, which is the same condition as exit code 1.
 
@@ -235,7 +235,7 @@ rbs doctor --json | jq -r '.checks[] | select(.status != "ok") | "\(.name): \(.d
 ## Why it sometimes takes a minute
 
 The `base` check runs the project's own migration binary, which means cargo builds the
-`migration` crate first — a minute or more on a cold target directory. `doctor` announces
+`migration` crate first: a minute or more on a cold target directory. `doctor` announces
 that line before it blocks rather than after, so a silent wait is never mistaken for a
 hang. Cargo's own progress stays out of the report: it is captured, and replayed only when
 the build fails, as the last example on this page shows.
@@ -297,7 +297,7 @@ attention : le projet demande votre attention
 ```
 
 Three failures, five checks still green, and every failing line carries what to do about
-it — the anchor block to paste back, the `.env` line to add, the server to start.
+it: the anchor block to paste back, the `.env` line to add, the server to start.
 
 Exit status 1. A diagnosis that finds something is not a failure of the command, but a
 script has to be able to tell it apart from a healthy project, so the status differs.
@@ -305,8 +305,8 @@ script has to be able to tell it apart from a healthy project, so the status dif
 ## Putting the anchors back
 
 An anchor is two comment lines, and nothing tells you where they used to be once they are
-gone. `--fix` puts them back: each anchor declares the line it sits under — `.merge(docs)`
-for `// <rbs:layers>`, `Ok(Self {` for `// <rbs:state_init>` — and the block goes back
+gone. `--fix` puts them back: each anchor declares the line it sits under: `.merge(docs)`
+for `// <rbs:layers>`, `Ok(Self {` for `// <rbs:state_init>`, and the block goes back
 beneath that line, in the column it had.
 
 Repairing comes before diagnosing, so the `ancres` check of the same report counts what
@@ -314,7 +314,7 @@ has just been put back rather than reporting red on a project the command has ju
 straight.
 
 The output below was captured on a project generated with rbs 1.2.0, and is kept as it
-was: the counts it shows — eleven anchors, four variables — are that project's, and no
+was: the counts it shows (eleven anchors, four variables) are that project's, and no
 project of today gives them. What it illustrates is the order of the two steps, which has
 not moved since.
 
@@ -382,7 +382,7 @@ $ rbs doctor --fix
 
 ## When it declines
 
-A hook line that the file does not carry — or carries twice — no longer says where the
+A hook line that the file does not carry (or carries twice) no longer says where the
 block goes. `--fix` then leaves the anchor where it is not, names it, and the check below
 prints the block to paste, exactly as it did before:
 
@@ -408,14 +408,14 @@ Exit status 1, since a check failed. The other anchor was still put back: an abs
 per anchor, not for the whole run.
 
 Declining is the point, not a shortcoming. `// <rbs:layers>` sits *inside* `trace` and
-`request_id` — a `.layer()` wraps what precedes it — so a layer added at that anchor sees
+`request_id` (a `.layer()` wraps what precedes it) so a layer added at that anchor sees
 the request id and its own short answers, a 429 or a refused preflight, stay in the trace.
 Put the same anchor back two lines lower and none of that holds any more, and nothing would
 say so until someone reads a log. An anchor put back in the wrong place costs more than an
 anchor left missing.
 
 The same applies to an anchor whose two tags did not disappear together: the tag left
-behind does not say where the other one was — between them was everything the anchor held.
+behind does not say where the other one was: between them was everything the anchor held.
 
 Under `--json`, the repair has its own object, so a script does not have to deduce from a
 verdict turned green that something was written:
@@ -450,12 +450,12 @@ standard output carries the document and nothing else.
 
 ## Reachable but unreadable
 
-The output below was captured on a project generated with rbs 1.2.0 — hence the fifteen
+The output below was captured on a project generated with rbs 1.2.0: hence the fifteen
 anchors, the seven variables and the version line. Nothing it illustrates depends on the
 project's age: the two halves of the `base` check fail separately on any version.
 
 The two halves of the `base` check fail separately. Here the host answers on the port, but
-the version could not be read because the `migration` crate did not build — the remedy
+the version could not be read because the `migration` crate did not build: the remedy
 names the command to run by hand:
 
 {/* rbs:libre raison="exige de modifier le projet à la main : une erreur introduite dans la crate migration, et une base qui répond" */}
@@ -498,12 +498,12 @@ Exit status 2.
 
 | Code | Meaning |
 |---|---|
-| 0 | The project is healthy — for the other commands, the command did what it announced. |
-| 1 | A fault in the project: a check failed, or the project stopped the command — an anchor gone, a manifest that does not parse, a `.env` without a database URL. |
-| 2 | A call to correct: run outside a project, an unknown name or feature, a dirty working tree or a conflict without `--force`, a prerequisite feature missing — the code clap already gives a mistyped flag. |
+| 0 | The project is healthy: for the other commands, the command did what it announced. |
+| 1 | A fault in the project: a check failed, or the project stopped the command: an anchor gone, a manifest that does not parse, a `.env` without a database URL. |
+| 2 | A call to correct: run outside a project, an unknown name or feature, a dirty working tree or a conflict without `--force`, a prerequisite feature missing: the code clap already gives a mistyped flag. |
 | 3 | The environment failed: a file that cannot be read or written, a tool that cannot be launched, a service that does not answer, a CLI older than the project. |
 
 `rbs doctor` needs the difference most: a 1 says the diagnosis ran and found something, a 2
-or a 3 that it could not run. The contract holds for every command — `new`, `add`,
-`generate`, `migrate`, `seed`, `dev`, `routes`, `openapi`, `upgrade` — with one exception:
+or a 3 that it could not run. The contract holds for every command (`new`, `add`,
+`generate`, `migrate`, `seed`, `dev`, `routes`, `openapi`, `upgrade`) with one exception:
 when a test fails, [`rbs test`](./test.md) passes on the code `cargo test` returned.

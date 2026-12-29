@@ -1,4 +1,4 @@
-# Plan — `rbs completions` et `rbs doctor --fix`
+# Plan · `rbs completions` et `rbs doctor --fix`
 
 Deux tâches d'`IMPROVE.md` : **#51** puis **#52**. Elles touchent toutes deux `cli.rs` et
 `lib.rs` : elles s'exécutent dans cet ordre, jamais en parallèle.
@@ -7,7 +7,7 @@ Design validé le 2026-09-01. Un commit par tâche, Conventional Commits, sur ce
 
 ---
 
-## Tâche #51 — `rbs completions <bash|zsh|fish|powershell>`
+## Tâche #51 · `rbs completions <bash|zsh|fish|powershell>`
 
 **Décision de design.** La `Command` servant à la génération est enrichie des noms de
 fragments, mais le parseur réel ne l'est pas : poser un `PossibleValuesParser` sur
@@ -27,30 +27,30 @@ qu'aucun binaire ne connaît.
    `mut_arg("feature", …)` avec un `PossibleValuesParser` construit sur
    `embedded_names()`.
 6. Test de non-régression : `Cli::try_parse_from(["rbs", "add", "un-nom-inconnu"])`
-   réussit toujours — le parseur réel n'a pas été touché.
+   réussit toujours : le parseur réel n'a pas été touché.
 7. Brancher la variante `Commands::Completions { shell }` dans `cli.rs` et son bras dans
    `lib.rs::run`. La sortie va sur `stdout` et sur rien d'autre : c'est un flux destiné à
    un `eval`.
-8. Documentation bilingue sous `docs/docs/cli/` — une page en anglais, sa jumelle
+8. Documentation bilingue sous `docs/docs/cli/` : une page en anglais, sa jumelle
    française, dans le même commit, avec l'invocation par shell.
 9. `cargo test -p rbs-cli --lib`, `cargo clippy --workspace --all-targets -- -D warnings`,
    `cargo fmt --all --check`. Lire les sorties avant toute affirmation.
 
 ---
 
-## Tâche #52 — `rbs doctor --fix`
+## Tâche #52 · `rbs doctor --fix`
 
 **Décision de design.** `Anchor` ne porte aucune position ; elle en gagne une, déclarée.
 
 1. Ajouter à `Anchor` (`crates/rbs-cli/src/anchors.rs`) un champ `after: &'static str` :
    le motif de la ligne après laquelle le bloc se repose. Le renseigner pour les onze
-   ancres du registre — `.merge(docs)` pour `layers`, etc. — en vérifiant chaque motif
+   ancres du registre : `.merge(docs)` pour `layers`, etc. : en vérifiant chaque motif
    contre la template qui le porte, sous `templates/project/`.
 2. Test d'abord, dans `doctor/` : sur un projet de fixture amputé d'une ancre, la
    réparation la repose entre les bonnes lignes, à l'indentation de la ligne d'accroche,
    et un `doctor` relancé repasse au vert. Le voir échouer.
 3. Écrire la réparation : elle part de la liste des absentes que `doctor/anchors.rs`
-   calcule déjà, et passe par `plan::Builder` — c'est lui qui porte la restauration en
+   calcule déjà, et passe par `plan::Builder` : c'est lui qui porte la restauration en
    cas d'échec partiel, et le rituel afficher → appliquer.
 4. Test : motif introuvable, ou trouvé deux fois → l'ancre n'est pas reposée, elle est
    nommée, et son bloc reste affiché comme aujourd'hui. Une réparation qui vise à côté

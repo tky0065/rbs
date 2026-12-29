@@ -11,11 +11,10 @@ que le saut traverse.
 
 Il n'écrit que dans `Cargo.toml`, et dans les deux zones réservées d'
 [`AGENTS.md`](../guides/agents.md) ; il crée aussi les deux fichiers dont un projet engendré
-avant eux ne porte aucun — le `CLAUDE.md` d'une ligne qui importe ce guide, et le
-[`Makefile`](./new.md#les-raccourcis-du-projet) des raccourcis du projet — et ne réécrit
-jamais celui qui existe. Nulle part ailleurs. Le reste du projet —
-contrôleurs, configuration, migrations, et tout ce que vous écrivez hors de ces deux
-zones — vous appartient dès l'instant où [`rbs new`](./new.md) l'a posé, et le re-rendre
+avant eux ne porte aucun (le `CLAUDE.md` d'une ligne qui importe ce guide, et le
+[`Makefile`](./new.md#les-raccourcis-du-projet) des raccourcis du projet) et ne réécrit
+jamais celui qui existe. Nulle part ailleurs. Le reste du projet (contrôleurs, configuration, migrations, et tout ce que vous écrivez hors de ces deux
+zones) vous appartient dès l'instant où [`rbs new`](./new.md) l'a posé, et le re-rendre
 sur une version plus récente effacerait votre travail sans que vous l'ayez demandé
 nommément. Le guide, lui, est différent : c'est du texte que rbs produit et versionne, si
 bien qu'un projet mis à niveau doit recevoir le mode d'emploi de la version qu'il fait
@@ -49,7 +48,7 @@ Options :
 ce qui donne à lire ce qu'un saut toucherait avant qu'il n'y touche. Ni `--template-dir` ni `--yes` n'est accepté
 ici : chacun est déclaré sur les commandes qui le lisent.
 
-`--json` rend le plan — ou l'erreur — en un seul document JSON sur la sortie standard,
+`--json` rend le plan (ou l'erreur) en un seul document JSON sur la sortie standard,
 avec `applique` pour dire si le manifeste a été écrit ; les notes de migration partent
 alors sur la sortie d'erreur. [Le guide des agents](../guides/agents.md#lire-un-plan-en-json)
 donne le document et les codes d'erreur.
@@ -96,7 +95,7 @@ est affiché avant qu'un octet ne soit écrit, le manifeste est aligné, et la n
 version que le saut traverse est affichée.
 
 Une note appartient à la version qu'elle introduit, et non à un couple de versions. Une
-mise à niveau qui enjambe plusieurs versions les affiche toutes — sinon la rupture apportée
+mise à niveau qui enjambe plusieurs versions les affiche toutes : sinon la rupture apportée
 par une version intermédiaire disparaîtrait au seul motif qu'on ne s'y est pas arrêté. Un
 projet déjà passé par une note ne la revoit jamais.
 
@@ -138,7 +137,7 @@ index 5fd2f9c..7cf0dc8 100644
 ```
 
 Deux lignes : la métadonnée et la dépendance. Un noyau pris d'un chemin local, par
-`rbs new --core-path` — le mode dans lequel rbs se développe — garde son chemin, une
+`rbs new --core-path` (le mode dans lequel rbs se développe) garde son chemin, une
 dépendance par chemin n'ayant pas de version à monter ; seule la version consignée bouge.
 
 {/* rbs:libre raison="exige un projet engendré par une version antérieure du CLI, que le binaire du dépôt ne sait pas produire" */}
@@ -158,14 +157,14 @@ index 9064e97..77cfedc 100644
  Ce projet est engendré par rbs. **Toute fonctionnalité que rbs couvre passe par le CLI**,
 ```
 
-Seule la version du marqueur d'ouverture bouge ici — le texte du guide lui-même ne change
+Seule la version du marqueur d'ouverture bouge ici : le texte du guide lui-même ne change
 que le jour où une version le reformule vraiment. La zone d'inventaire, en dessous, est
 elle aussi recalculée à chaque mise à niveau, mais ne produit son propre diff que si les
 fragments, les entités ou le moteur de base du projet ont changé depuis la dernière
 écriture : régénérer un contenu identique n'est pas un octet écrit.
 
-Ce que vous avez ajouté hors des deux zones — le titre, `## Notes du projet`, tout ce qui
-vous appartient — reste intact, comme le reste du projet. C'est le contrôle `agents` de
+Ce que vous avez ajouté hors des deux zones (le titre, `## Notes du projet`, tout ce qui
+vous appartient) reste intact, comme le reste du projet. C'est le contrôle `agents` de
 [`rbs doctor`](./doctor.md) qui aurait signalé un guide périmé avant que cette mise à
 niveau ne tourne.
 
@@ -176,7 +175,7 @@ une écriture échoue en cours de route, ce qui avait déjà été écrit est d�
 
 Un `CLAUDE.md` et un `Makefile` sont arrivés en cours de vie du parc. Un projet engendré
 avant eux n'en porte aucun, aucun des deux ne peut donc entrer en conflit avec quoi que ce
-soit, et la mise à niveau les écrit. Un projet qui en porte un le garde octet pour octet —
+soit, et la mise à niveau les écrit. Un projet qui en porte un le garde octet pour octet :
 le `Makefile` porte l'ancre `# <rbs:make>` précisément pour qu'on y ajoute des raccourcis,
 vous comme les fragments, et une mise à niveau qui les écraserait ferait la seule chose que
 cette commande ne fait jamais.
@@ -189,7 +188,7 @@ projet existant inscrit ses raccourcis dans l'ancre qu'il vient de recevoir.
 ## Un saut qui ne traverse aucune note
 
 Toutes les versions ne rompent pas quelque chose. Un saut qui ne traverse aucune note le
-dit plutôt que de se taire — un blanc là où une note était attendue se lit comme un échec :
+dit plutôt que de se taire : un blanc là où une note était attendue se lit comme un échec :
 
 {/* rbs:libre raison="exige un projet engendré par une version antérieure du CLI, que le binaire du dépôt ne sait pas produire" */}
 ```text
@@ -221,7 +220,7 @@ $ rbs upgrade
 ✓ le projet est déjà en rbs 0.4.0 — rien à faire
 ```
 
-Code de sortie 0, et pas un octet écrit — pas même une réécriture de `Cargo.toml` à
+Code de sortie 0, et pas un octet écrit : pas même une réécriture de `Cargo.toml` à
 l'identique. La commande se met sans risque dans un script qui la lance à chaque checkout.
 
 C'est aussi pourquoi la garde Git vient après le plan et non avant : un projet qui n'a rien
@@ -238,8 +237,8 @@ erreur : le projet est en rbs 1.0.0, le CLI en 0.4.0 : `rbs upgrade` ne redescen
 
 Code de sortie 3 : le projet n'est pas en cause, le CLI est trop ancien pour lui. `rbs
 upgrade` ne fait jamais redescendre un projet. Le cas courant est
-celui de deux CLI installés côte à côte — un `cargo install` et un `cargo run` dans un
-clone — et c'est pourquoi le message nomme les deux numéros : c'est la seule façon de
+celui de deux CLI installés côte à côte (un `cargo install` et un `cargo run` dans un
+clone) et c'est pourquoi le message nomme les deux numéros : c'est la seule façon de
 savoir lequel des deux vient d'être lancé.
 
 Un numéro de version qui ne se réduit pas à trois nombres n'est pas tenu pour postérieur.
@@ -256,7 +255,7 @@ erreur : le working tree n'est pas propre : src/main.rs, src/router.rs — commi
 Code de sortie 2. Une mise à niveau qui a quelque chose à écrire réclame un arbre propre,
 pour que la ligne qu'elle change reste discernable des vôtres au prochain `git diff`.
 Commitez, ou passez `--force` pour la forcer. Seuls les fichiers suivis comptent, et cinq
-au plus sont nommés avant que le message ne dise combien il y en a d'autres — un arbre
+au plus sont nommés avant que le message ne dise combien il y en a d'autres : un arbre
 comptant des centaines de modifications noierait le message dans ce qu'il est censé rendre
 lisible.
 
@@ -271,5 +270,5 @@ suivre le fichier de verrouillage à la version qui vient d'être demandée, la 
 les notes ci-dessus concernent votre code.
 
 Puis [`rbs doctor`](./doctor.md), dont le contrôle `versions` compare la version consignée,
-la dépendance `rbs-core` et le CLI qui diagnostique — les trois numéros que cette commande
+la dépendance `rbs-core` et le CLI qui diagnostique : les trois numéros que cette commande
 vient d'aligner.

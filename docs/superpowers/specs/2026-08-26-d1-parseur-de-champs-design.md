@@ -1,4 +1,4 @@
-# Parseur de champs — design
+# Parseur de champs · design
 
 *2026-08-26 · tâche D1 · statut : validé*
 
@@ -23,7 +23,7 @@ modificateur := unique | optional | index
 
 Les espaces autour de chaque séparateur sont ignorés : `"name:string, email:string"`
 et `"name:string,email:string"` sont équivalents. Une chaîne vide produit une liste
-vide, sans erreur — c'est ce que `rbs generate feature` (D10) réutilise pour un
+vide, sans erreur : c'est ce que `rbs generate feature` (D10) réutilise pour un
 squelette sans champ.
 
 `id`, `created_at` et `updated_at` ne se déclarent jamais : ils sont posés par rbs sur
@@ -45,11 +45,11 @@ crates/rbs-cli/src/generate/champs/erreur.rs  erreurs, messages et suggestions
 Rien de tout cela n'entre dans `rbs-core` : la grammaire sert au CLI au moment du
 scaffolding et n'a aucune existence dans le runtime d'un projet généré.
 
-Le nommage suit celui du CLI, qui est en français — `rbs-cli` est un binaire, non une
+Le nommage suit celui du CLI, qui est en français : `rbs-cli` est un binaire, non une
 API publique. Seul `rbs-core`, publié sur crates.io et consommé par du code généré,
 est en anglais.
 
-Aucune commande n'appelle encore `analyser` — le premier appelant est le générateur
+Aucune commande n'appelle encore `analyser` : le premier appelant est le générateur
 d'entité, tâche suivante. Le module `champs` porte donc un `#[allow(dead_code)]` que
 cette tâche-là supprime ; l'attribut est posé sur le seul item concerné, et non sur
 `generate` tout entier, pour que le code mort des générateurs à venir reste visible.
@@ -77,7 +77,7 @@ Les variantes de `TypeChamp` gardent les mots de la grammaire, qui sont invarian
 
 Les modificateurs sont trois booléens plutôt qu'un `Vec<Modificateur>`. L'ensemble est
 fermé, et les consommateurs veulent écrire `champ.unique`, pas parcourir un vecteur.
-Un modificateur paramétré, s'il arrive un jour, cassera cette forme — c'est assumé :
+Un modificateur paramétré, s'il arrive un jour, cassera cette forme : c'est assumé :
 il cassera aussi la grammaire, donc ce design.
 
 ## 5. Projections de types
@@ -94,26 +94,26 @@ variante d'énumération et trois bras de `match`, dans un seul fichier.
 | `Champ::type_rust()` | champ complet | idem, enveloppé dans `Option<…>` si `optionnel` |
 | `Champ::nom_pascal()` | champ complet | le nom en PascalCase, `created_at` → `CreatedAt` |
 | `TypeChamp::methode_migration()` | type nu | méthode du `ColumnDef` SeaORM |
-| `TypeChamp::attribut_column_type()` | type nu | `Option<&str>` — seulement si le type diffère du défaut SeaORM |
+| `TypeChamp::attribut_column_type()` | type nu | `Option<&str>` : seulement si le type diffère du défaut SeaORM |
 
 Table de correspondance :
 
 | Type | `type_rust()` | `methode_migration()` | `attribut_column_type()` |
 |---|---|---|---|
-| `string` | `String` | `string()` | — |
+| `string` | `String` | `string()` | - |
 | `text` | `String` | `text()` | `Some("Text")` |
-| `int` | `i32` | `integer()` | — |
-| `float` | `f64` | `double()` | — |
-| `bool` | `bool` | `boolean()` | — |
-| `uuid` | `Uuid` | `uuid()` | — |
-| `datetime` | `DateTimeWithTimeZone` | `timestamp_with_time_zone()` | — |
+| `int` | `i32` | `integer()` | - |
+| `float` | `f64` | `double()` | - |
+| `bool` | `bool` | `boolean()` | - |
+| `uuid` | `Uuid` | `uuid()` | - |
+| `datetime` | `DateTimeWithTimeZone` | `timestamp_with_time_zone()` | - |
 
 `Champ` implémente `serde::Serialize` à la main : la forme sérialisée expose ses cinq
 champs **et** cinq projections, si bien qu'une template écrit `{@ champ.type_rust @}`
 comme elle écrit `{@ champ.nom @}`. Une méthode Rust n'est pas visible depuis minijinja ;
 sans cette sérialisation, chaque générateur devrait reconstruire une structure de vue.
 Les dix clés sérialisées sont `nom`, `nom_pascal`, `type`, `unique`, `optionnel`,
-`index`, `type_rust`, `type_rust_nu`, `methode_migration` et `attribut_column_type` —
+`index`, `type_rust`, `type_rust_nu`, `methode_migration` et `attribut_column_type` :
 `type` plutôt que `type_`, le soulignement n'existant que pour contourner le mot-clé
 Rust.
 
@@ -128,7 +128,7 @@ Deux de ces clés doublent une projection voisine, chacune pour un appelant pré
 
 Il n'y a pas de projection vers du SQL : les migrations générées sont écrites avec le
 constructeur SeaORM, pas en SQL brut. Une projection sans appelant est une projection
-à ne pas écrire — les deux ci-dessus ont chacune le leur, nommé.
+à ne pas écrire : les deux ci-dessus ont chacune le leur, nommé.
 
 ## 6. Validation
 
@@ -136,25 +136,25 @@ Chaque champ est validé dans cet ordre, et **s'arrête à sa première erreur**
 parseur poursuit néanmoins avec les champs suivants : l'utilisateur voit toutes ses
 fautes en une exécution, pas une par tentative.
 
-1. **Forme** — la partie contient un nom et un type séparés par `:`.
-2. **Nom syntaxique** — `^[a-z][a-z0-9_]*$`, sans `_` final.
-3. **Nom ∉ mots-clés Rust** — mots-clés stricts et réservés des éditions 2015 à 2024,
+1. **Forme** : la partie contient un nom et un type séparés par `:`.
+2. **Nom syntaxique** : `^[a-z][a-z0-9_]*$`, sans `_` final.
+3. **Nom ∉ mots-clés Rust** : mots-clés stricts et réservés des éditions 2015 à 2024,
    en liste littérale. Un champ nommé `type` produirait une entité que rustc refuse.
-4. **Nom ∉ noms imposés** — `id`, `created_at`, `updated_at`. La migration porterait
+4. **Nom ∉ noms imposés** : `id`, `created_at`, `updated_at`. La migration porterait
    deux fois la même colonne.
-5. **Nom ≠ `table`** — la migration dérive `enum Users { Table, Id, … }` ; un champ
+5. **Nom ≠ `table`** : la migration dérive `enum Users { Table, Id, … }` ; un champ
    `table` y ajouterait une seconde variante `Table` (E0428).
-6. **Type connu** — parmi les sept.
-7. **Modificateurs** — connus, sans doublon, et `unique` avec `index` refusé : un
+6. **Type connu** : parmi les sept.
+7. **Modificateurs** : connus, sans doublon, et `unique` avec `index` refusé : un
    index unique *est* un index, la migration en poserait deux sur une seule colonne.
-   Un séparateur sans modificateur derrière lui — `email:string:` — est une faute de
+   Un séparateur sans modificateur derrière lui : `email:string:` : est une faute de
    forme, pas un modificateur au nom vide.
 
 Un dernier contrôle porte sur la chaîne entière plutôt que sur un champ : **deux
 champs ne peuvent pas porter le même nom**. L'entité aurait deux fois le même membre
 (E0124) et la migration poserait deux fois la colonne. Il vient après la validation
-du champ lui-même — un champ fautif par ailleurs signale sa propre faute, pas le
-doublon — et ne s'énonce donc qu'une fois le champ retenu.
+du champ lui-même (un champ fautif par ailleurs signale sa propre faute, pas le
+doublon) et ne s'énonce donc qu'une fois le champ retenu.
 
 Ce qui passe sans commentaire, faute de canal d'avertissement à construire pour un
 gain incertain : `text:unique` (l'index B-tree de PostgreSQL plafonne vers 2704 octets,
@@ -188,11 +188,11 @@ pub(crate) enum NatureErreur {
 
 Les trois champs d'`ErreurChamp` sont lisibles dans la crate : les tests des autres
 modules assertent sur le rang et la nature d'une faute, pas sur le texte rendu, qui
-est une formulation appelée à bouger. La portée reste celle de `pub(crate)` — rien
+est une formulation appelée à bouger. La portée reste celle de `pub(crate)` : rien
 ici n'est une API publique.
 
 La suggestion de `PasEnSnakeCase` est optionnelle : une recasse qui rendrait le nom
-inchangé, ou toujours invalide — un nom accentué, par exemple —, n'aide personne, et
+inchangé, ou toujours invalide (un nom accentué, par exemple), n'aide personne, et
 mieux vaut alors n'afficher aucun indice qu'un indice faux.
 
 `NomCollisionMigration` est distincte de `NomReserve` parce que leurs indices n'ont
@@ -210,7 +210,7 @@ erreur : champ 2 « type » — « type » est un mot-clé Rust
         → essayez « kind » ou « type_ »
 ```
 
-Quand la portion est vide — une virgule finale —, la ligne se passe des guillemets :
+Quand la portion est vide (une virgule finale), la ligne se passe des guillemets :
 `erreur : champ 2 — forme attendue : …`.
 
 Les suggestions sont mécaniques : conversion en snake_case pour un nom mal cassé
@@ -222,8 +222,8 @@ modificateur inconnu, l'énumération des valeurs admises.
 
 ## 8. Tests
 
-Le critère de la tâche — « chaque type et modificateur, plus les messages d'erreur de
-syntaxe » — se décompose ainsi. Ces tests sont écrits avant le code.
+Le critère de la tâche (« chaque type et modificateur, plus les messages d'erreur de
+syntaxe ») se décompose ainsi. Ces tests sont écrits avant le code.
 
 **Analyse nominale**
 - un cas par type, vérifiant `type_`, `type_rust()`, `methode_migration()` et
@@ -243,12 +243,12 @@ syntaxe » — se décompose ainsi. Ces tests sont écrits avant le code.
 - une assertion sur le message rendu pour chacune des dix variantes de `NatureErreur`
 - une chaîne portant trois fautes distinctes remonte trois erreurs, dans l'ordre des champs
 - un champ portant deux fautes ne remonte que la première
-- deux champs homonymes ne remontent qu'une faute, portant le rang du premier — y
+- deux champs homonymes ne remontent qu'une faute, portant le rang du premier : y
   compris quand leurs types diffèrent, et quand un champ fautif les précède
 - une virgule finale se rend sans guillemets vides
 
 ## 9. Ce que ce design n'ouvre pas
 
 Le parseur ne lit aucun fichier, ne touche pas au disque, n'a pas besoin d'un projet
-rbs autour de lui. C'est une fonction pure sur une chaîne — ce qui rend ses tests
+rbs autour de lui. C'est une fonction pure sur une chaîne, ce qui rend ses tests
 instantanés et permet à D2 à D8 de s'appuyer dessus sans montage.

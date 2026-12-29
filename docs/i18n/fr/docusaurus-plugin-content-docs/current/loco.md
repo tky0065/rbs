@@ -12,8 +12,8 @@ pourquoi deux ?
 
 Cette page n'y répond pas par un tableau de fonctionnalités. Un tableau compare deux
 listes le jour où on l'écrit, et ment dès la version suivante de l'autre projet. Ce qui ne
-bouge pas d'une version à l'autre, c'est l'endroit où chacun trace ses frontières — ce que
-le cadre garde, ce qu'il cède, la façon dont le générateur touche vos fichiers — et c'est
+bouge pas d'une version à l'autre, c'est l'endroit où chacun trace ses frontières (ce que
+le cadre garde, ce qu'il cède, la façon dont le générateur touche vos fichiers) et c'est
 cela que la page compare.
 
 :::info[Comment les affirmations sur Loco ont été vérifiées]
@@ -33,14 +33,14 @@ Loco se décrit comme [« fortement inspiré de Rails »](https://github.com/loc
 avec la convention plutôt que la configuration pour premier principe. Sa documentation
 énonce une [directive première](https://loco.rs/docs/explanation/why-batteries-included/) :
 recourir d'abord à un composant intégré, ensuite à un générateur, et ne câbler à la main
-qu'en dernier recours. Les composants intégrés — accès à la base, tâches de fond,
-planificateur, envoi de courriel, stockage, cache, vues, authentification JWT — sont
+qu'en dernier recours. Les composants intégrés (accès à la base, tâches de fond,
+planificateur, envoi de courriel, stockage, cache, vues, authentification JWT) sont
 compilés dans la crate `loco-rs` derrière des features Cargo, et quand l'un ne convient
 pas, Loco offre des points d'extension typés pour le remplacer (même page).
 
 rbs répond par un seul test, appliqué à chaque morceau de code :
 [un développeur voudra-t-il le relire ?](./architecture.md#la-frontière-noyau--généré) Si
-non, il va dans `rbs-core`, une dépendance mise à jour comme n'importe quelle autre — le
+non, il va dans `rbs-core`, une dépendance mise à jour comme n'importe quelle autre : le
 pool de connexions, le type d'erreur et son corps RFC 9457, le formateur de logs. Si oui,
 le CLI l'écrit dans votre `src/`, et il vous appartient. Le noyau est petit à dessein, et
 ne se dote pas d'un composant intégré là où du code engendré suffit : une capacité
@@ -59,7 +59,7 @@ La différence se voit le mieux au démarrage de l'application.
 
 Dans une application Loco, le démarrage est conduit par le cadre. Votre `App` implémente
 le [trait `Hooks`](https://loco.rs/docs/explanation/architecture/), et la séquence de
-démarrage de Loco en appelle les méthodes dans l'ordre — configuration, contexte,
+démarrage de Loco en appelle les méthodes dans l'ordre : configuration, contexte,
 initialiseurs, routes, middlewares. La plupart de ces méthodes ont une implémentation par
 défaut, si bien qu'une `App` minimale n'en implémente qu'une poignée ; on surcharge les
 autres le jour où il faut en changer le comportement (même page). Le
@@ -168,7 +168,7 @@ l'inverse de `sea-orm-cli generate entity`, et à dessein ; voir la référence 
 
 Honnêtement : souvent.
 
-Préférez Loco si vous voulez un cadre plutôt qu'un générateur — un cadre qui possède le
+Préférez Loco si vous voulez un cadre plutôt qu'un générateur : un cadre qui possède le
 cycle de vie, dont les composants intégrés s'améliorent sous vos pieds à chaque version,
 et dont on apprend une fois les conventions pour les retrouver dans tout projet Loco.
 Préférez-le si vous venez de Rails, qu'il
@@ -190,12 +190,12 @@ désinstaller dès le lendemain.
 
 Consultées le 2026-09-22, Loco 1.1.0 :
 
-- [`loco-rs` sur crates.io](https://crates.io/crates/loco-rs) — version, date de publication, et [première version](https://crates.io/crates/loco-rs/versions), 0.1.0, le 2023-11-23
-- [README](https://github.com/loco-rs/loco/blob/v1.1.0/README.md) — l'inspiration de Rails, la convention plutôt que la configuration
-- [Why "batteries included"?](https://loco.rs/docs/explanation/why-batteries-included/) — la directive première, les composants intégrés derrière des features, le code engendré comme point de départ
-- [Architecture: the request lifecycle](https://loco.rs/docs/explanation/architecture/) — le trait `Hooks` et la séquence de démarrage
-- [Add a model](https://loco.rs/docs/how-to/add-model/) — migration appliquée, entités régénérées, `SKIP_MIGRATION`
-- [Override templates](https://loco.rs/docs/how-to/override-templates/) — `.loco-templates/`
-- [Upgrades](https://loco.rs/docs/extras/upgrades/) — la procédure de mise à jour
+- [`loco-rs` sur crates.io](https://crates.io/crates/loco-rs) : version, date de publication, et [première version](https://crates.io/crates/loco-rs/versions), 0.1.0, le 2023-11-23
+- [README](https://github.com/loco-rs/loco/blob/v1.1.0/README.md) : l'inspiration de Rails, la convention plutôt que la configuration
+- [Why "batteries included"?](https://loco.rs/docs/explanation/why-batteries-included/) : la directive première, les composants intégrés derrière des features, le code engendré comme point de départ
+- [Architecture: the request lifecycle](https://loco.rs/docs/explanation/architecture/) : le trait `Hooks` et la séquence de démarrage
+- [Add a model](https://loco.rs/docs/how-to/add-model/) : migration appliquée, entités régénérées, `SKIP_MIGRATION`
+- [Override templates](https://loco.rs/docs/how-to/override-templates/) : `.loco-templates/`
+- [Upgrades](https://loco.rs/docs/extras/upgrades/) : la procédure de mise à jour
 - Source à `v1.1.0` : [`Cargo.toml`](https://github.com/loco-rs/loco/blob/v1.1.0/Cargo.toml), [`src/cli.rs`](https://github.com/loco-rs/loco/blob/v1.1.0/src/cli.rs), [`src/db/entities.rs`](https://github.com/loco-rs/loco/blob/v1.1.0/src/db/entities.rs), [`loco-gen/src/model.rs`](https://github.com/loco-rs/loco/blob/v1.1.0/loco-gen/src/model.rs), les gabarits de [contrôleur](https://github.com/loco-rs/loco/blob/v1.1.0/loco-gen/src/templates/controller/api/controller.t) et de [modèle](https://github.com/loco-rs/loco/blob/v1.1.0/loco-gen/src/templates/model/model.t), le [`main.rs`](https://github.com/loco-rs/loco/blob/v1.1.0/loco-new/base_template/src/bin/main.rs.t), le [`.cargo/config.toml`](https://github.com/loco-rs/loco/blob/v1.1.0/loco-new/base_template/.cargo/config.toml.t) et le [`migration/src/lib.rs`](https://github.com/loco-rs/loco/blob/v1.1.0/loco-new/base_template/migration/src/lib.rs.t) du squelette
 - [`rrgen` 0.6.0](https://docs.rs/crate/rrgen/0.6.0/source/src/lib.rs), le moteur d'injection de Loco, dépendance de `loco-gen` ([`Cargo.toml`](https://github.com/loco-rs/loco/blob/v1.1.0/loco-gen/Cargo.toml))

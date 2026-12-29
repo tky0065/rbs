@@ -7,7 +7,7 @@ title: Cache
 
 `rbs add redis` installs a Redis-backed cache into an existing project: files under
 `src/modules/cache/`, a `[cache]` section in the configuration, and a field on your `AppState`.
-No route, no middleware — the feature is a brick, and what you cache is yours to decide.
+No route, no middleware: the feature is a brick, and what you cache is yours to decide.
 
 Every snippet on this page is taken from
 [`examples/file-drop`](https://github.com/tky0065/rbs/tree/main/examples/file-drop), a
@@ -42,8 +42,8 @@ plan pour …/depot
 ```
 
 The `docker-compose.yml` line above is `redis` inserted into the project's compose, no
-profile attached, so `docker compose up -d` — plain, the one [`rbs dev`](../cli/dev.md)
-runs — brings it up alongside the database.
+profile attached, so `docker compose up -d` (plain, the one [`rbs dev`](../cli/dev.md)
+runs) brings it up alongside the database.
 
 The feature is named `redis` and the module is named `cache`: the first names the crate
 the manifest declares, the second names what your code calls. [`rbs doctor`](../cli/doctor.md)
@@ -51,7 +51,7 @@ reports it under `redis`, the name the manifest carries.
 
 ## Configuration
 
-Defaults live in the feature, not in the core — `rbs-core` opposes nothing to a section it
+Defaults live in the feature, not in the core: `rbs-core` opposes nothing to a section it
 does not know about, so this is the file where they are read and changed:
 
 ```rust file=examples/file-drop/src/modules/cache/config.rs
@@ -60,7 +60,7 @@ does not know about, so this is the file where they are read and changed:
 The installation appends a `[cache]` section to `config/default.toml` carrying those two
 same values, so that the setting is visible where every other setting is.
 `config/{env}.toml` and the `RBS_CACHE__*` environment variables override it like any
-other section — see the [configuration guide](./configuration.md). The password belongs
+other section: see the [configuration guide](./configuration.md). The password belongs
 in the URL: `redis://:secret@host:6379/0`.
 
 ## Construction, and why startup stays synchronous
@@ -69,7 +69,7 @@ in the URL: `redis://:secret@host:6379/0`.
 ```
 
 Nothing connects here. `deadpool` builds a lazy pool that reaches the server on the first
-call, which is what lets `AppState::new` stay synchronous — a constructor that had to
+call, which is what lets `AppState::new` stay synchronous: a constructor that had to
 `await` a connection would make every state field async, and a project would fail to start
 because a cache was down.
 
@@ -109,7 +109,7 @@ prefix would widen it. The keys the server hands back are therefore filtered aga
 ```rust file=examples/file-drop/src/modules/cache/mod.rs region=to_delete
 ```
 
-A deletion cannot be undone — that is the entire argument for re-checking the prefix on
+A deletion cannot be undone: that is the entire argument for re-checking the prefix on
 the side where it is certain.
 
 ## What the example does with it
@@ -120,7 +120,7 @@ the side where it is certain.
 ```
 
 The choice is worth a moment. `COUNT(*)` walks the whole table on every call, while the
-page itself reads only `per_page` rows — so the expensive half is the one worth caching.
+page itself reads only `per_page` rows, so the expensive half is the one worth caching.
 And `Page` is `Serialize` but not `Deserialize`: it can be rendered, not read back, so
 caching the page would mean touching the core.
 
@@ -140,20 +140,20 @@ Four tests need no server at all: the typed round trip through `encode`/`decode`
 missing key that decodes to `None`, the prefix filter, and the glob escaping. They are the
 parts that can be wrong on their own, and `cargo test` runs them.
 
-Three more are `#[ignore]`d because they join the Redis described by the `[cache]` section
-— the full run, TTL expiry, and a prefix carrying a metacharacter.
+Three more are `#[ignore]`d because they join the Redis described by the `[cache]` section:
+the full run, TTL expiry, and a prefix carrying a metacharacter.
 `cargo test -- --ignored` runs those against the project's own server, and
 `RBS_CACHE__URL` overrides the address. See the [testing guide](./testing.md).
 
 ## What it leaves to you
 
-- **what to cache** — the feature caches nothing on its own. The example's choice, a
+- **what to cache**: the feature caches nothing on its own. The example's choice, a
   count rather than a page, is an example and not a rule;
-- **the key layout** — `uploads:` is a convention of the example. Keys are flat strings,
+- **the key layout**: `uploads:` is a convention of the example. Keys are flat strings,
   and nothing enforces a scheme;
-- **stampede protection** — a cold key means every concurrent request rebuilds the value.
+- **stampede protection**: a cold key means every concurrent request rebuilds the value.
   Neither locking nor single-flight is here;
-- **the cache being down** — a Redis that stops answering turns reads into errors, not
+- **the cache being down**: a Redis that stops answering turns reads into errors, not
   into misses. If you would rather degrade than fail, that decision belongs in your
   service, where the source of truth is.
 

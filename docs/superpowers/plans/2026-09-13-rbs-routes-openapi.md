@@ -1,4 +1,4 @@
-# `rbs routes` et `rbs openapi export` — plan d'implémentation
+# `rbs routes` et `rbs openapi export` · plan d'implémentation
 
 > **Pour les agents :** sous-skill requis : `superpowers:executing-plans`.
 > Les étapes se suivent en cases `- [ ]`.
@@ -7,8 +7,8 @@
 commande (`rbs routes [--json]`), et sortir le document OpenAPI sans serveur
 (`rbs openapi export [--out FICHIER]`).
 
-**Architecture :** l'obtention du document — les deux refus (projet sans bibliothèque,
-binaire `openapi` absent) puis `cargo run --quiet --bin openapi` — quitte `client/mod.rs`
+**Architecture :** l'obtention du document (les deux refus (projet sans bibliothèque,
+binaire `openapi` absent) puis `cargo run --quiet --bin openapi`) quitte `client/mod.rs`
 pour un module `openapi.rs` que `client`, `routes` et `openapi export` appellent.
 `client/document.rs` garde l'analyse, étendue à la `security` globale du document.
 `routes.rs` réduit le `Document` en lignes triées et les rend en table ou en JSON.

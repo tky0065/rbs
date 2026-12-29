@@ -6,9 +6,9 @@ title: Envoyer un mail
 # Envoyer un mail
 
 C'est le cinquième tutoriel. Il reprend `demo` juste après [Recevoir un
-fichier](./storage.md) — en cours d'exécution, avec la ressource `uploads` et ses routes
+fichier](./storage.md) : en cours d'exécution, avec la ressource `uploads` et ses routes
 de contenu de cette page. Le cas : dès que `create` réussit, quiconque possède
-`owner_email` reçoit un mail lui disant que son fichier est enregistré — un accusé de
+`owner_email` reçoit un mail lui disant que son fichier est enregistré : un accusé de
 réception pour le dépôt que la page précédente a câblé.
 
 ## Ce qu'il vous faut
@@ -51,34 +51,34 @@ plan pour …/demo
 ```
 
 Comme `storage` avant elle, `mail` ne monte aucune route : ce que vous obtenez, c'est un
-`Mailer` sur `AppState`, et l'appeler — à la création, à la confirmation, ou pour
-n'importe quelle autre décision de votre domaine — reste du code que vous écrivez.
+`Mailer` sur `AppState`, et l'appeler (à la création, à la confirmation, ou pour
+n'importe quelle autre décision de votre domaine) reste du code que vous écrivez.
 `add storage` et `add redis` ne sont pas relancées ici ;
 [`examples/file-drop`](https://github.com/tky0065/rbs/tree/main/examples/file-drop) porte
 les deux à côté de `mail`, câblées dans le service unique que cette page lit plus bas.
 
-L'installation écrit aussi `RBS_MAIL__SMTP_PASSWORD=` dans `.env.example` — vide, et là
+L'installation écrit aussi `RBS_MAIL__SMTP_PASSWORD=` dans `.env.example` : vide, et là
 seulement, jamais dans `.env`. Ce n'est pas le secret tiré au hasard qu'`auth` dépose pour
 sa clé de signature ; c'est un espace à remplir, laissé pour le jour où vous aurez un
 vrai compte à partir duquel envoyer. Ce que la nouvelle section `[mail]` de
 `config/default.toml` porte déjà, c'est un défaut qui fonctionne en développement :
-`smtp_host = "localhost"`, le port `1025`, aucun identifiant — l'adresse du service
+`smtp_host = "localhost"`, le port `1025`, aucun identifiant : l'adresse du service
 `mailpit` que l'installation vient d'ajouter à `docker-compose.yml`. `docker compose up
 -d` le démarre désormais aux côtés de la base, et sa boîte répond sur `:8025`.
 
 **Lisez le compromis avant de câbler un envoi.** Le `create` de `file-drop` envoie
 l'accusé détaché : la réponse HTTP ne l'attend pas, et un envoi manqué ne laisse qu'une
-ligne au journal — ni file ni réessai, le message est perdu pour de bon. C'est un prix
+ligne au journal : ni file ni réessai, le message est perdu pour de bon. C'est un prix
 raisonnable pour une notification que personne n'attend. Ce n'en est pas un pour une
 réinitialisation de mot de passe, ou tout autre courriel que l'appelant attend activement
-et ne peut obtenir autrement — un courriel dont la perte doit être réparable a sa place
+et ne peut obtenir autrement : un courriel dont la perte doit être réparable a sa place
 dans une file qui survit au processus, une autre fonctionnalité et un autre compromis que
 celui que cette page installe.
 
 ## Vérifier
 
 `generate crud` n'a aucune raison de savoir qu'une brique de mail existe, donc rien ne
-câble `Mailer` dans un gestionnaire à votre place — l'appel ci-dessous, `notify`, est du
+câble `Mailer` dans un gestionnaire à votre place : l'appel ci-dessous, `notify`, est du
 code de `file-drop`, lu plus bas sur cette page. Ce que `cargo test` peut vérifier sans
 une seule ligne à vous, c'est la propriété dont cette page parle vraiment : un envoi
 détaché rend-il la main avant que le message ne soit parti ?
@@ -104,7 +104,7 @@ test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; fini
 
 La preuve du compromis lui-même : `send_detached_returns_without_awaiting_the_send` ouvre
 une écoute qui accepte une connexion et ne répond jamais, puis vérifie à la fois que
-l'appel rend la main en moins de 200ms *et* que la connexion a bien eu lieu — un envoi qui
+l'appel rend la main en moins de 200ms *et* que la connexion a bien eu lieu : un envoi qui
 attendrait vraiment resterait bloqué sur ce faux serveur, et un corps de méthode vide
 n'aurait jamais rien connecté. Le test ignoré est la seule vérification réellement en
 conditions réelles : il lui faut le Mailpit que `docker compose up -d` vient de
@@ -113,11 +113,11 @@ démarrer, et c'est `cargo test -- --ignored` qui le lance.
 ## Ce qui a été installé
 
 Trois fichiers, lus depuis
-[`examples/file-drop`](https://github.com/tky0065/rbs/tree/main/examples/file-drop) — la
+[`examples/file-drop`](https://github.com/tky0065/rbs/tree/main/examples/file-drop) : la
 seule commande `add mail` ci-dessus, lancée sur un projet compilé en CI.
 
 :::note
-`file-drop` porte les trois briques v0.3 à la fois — `storage`, `mail` et `redis` — sur un
+`file-drop` porte les trois briques v0.3 à la fois (`storage`, `mail` et `redis`) sur un
 même projet, si bien que son `src/uploads/service.rs` dépose et lit aussi du contenu, et
 met la liste en cache, ce que cette page n'a installé ni l'un ni l'autre. L'extrait
 `notify` ci-dessous est la part de ce fichier que le mail seul explique.
@@ -125,7 +125,7 @@ met la liste en cache, ce que cette page n'a installé ni l'un ni l'autre. L'ext
 
 ### Le cas courant
 
-`send_template` rend un gabarit et envoie le résultat en un seul appel — voici à quoi
+`send_template` rend un gabarit et envoie le résultat en un seul appel : voici à quoi
 ressemble un envoi attendu, celui qu'un appelant peut se permettre d'attendre.
 
 ```rust file=examples/file-drop/src/modules/mail/service.rs region=send_template
@@ -135,7 +135,7 @@ ressemble un envoi attendu, celui qu'un appelant peut se permettre d'attendre.
 
 `send_detached` applique le même compromis à un message déjà construit : il lance sa
 propre tâche et rend la main avant même que l'envoi commence, si bien que rien n'attend
-dessus — ni file, ni réessai, et un envoi manqué n'atteint que le journal. `notify`
+dessus : ni file, ni réessai, et un envoi manqué n'atteint que le journal. `notify`
 ci-dessous fait le même choix à la main, un cran plus tôt, pour un gabarit plutôt qu'un
 `Message` déjà prêt.
 
@@ -145,7 +145,7 @@ ci-dessous fait le même choix à la main, un cran plus tôt, pour un gabarit pl
 ### Le point d'appel
 
 `notify` est ce que le `create` de `file-drop` appelle une fois la ligne écrite : il
-lance sa propre tâche, et une erreur d'envoi va au journal — jamais vers la réponse HTTP,
+lance sa propre tâche, et une erreur d'envoi va au journal : jamais vers la réponse HTTP,
 déjà repartie avec un `201`.
 
 ```rust file=examples/file-drop/src/uploads/service.rs region=notify

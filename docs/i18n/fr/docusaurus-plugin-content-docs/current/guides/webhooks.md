@@ -6,20 +6,20 @@ title: Webhooks
 # Webhooks sortants
 
 `rbs add webhooks` donne au projet de quoi dire au dehors ce qui vient d'arriver : des
-fichiers sous `src/modules/webhooks/` — `target.rs` compris —, une migration pour la table
+fichiers sous `src/modules/webhooks/` (`target.rs` compris), une migration pour la table
 `webhook_subscriptions`, trois routes, et un POST HTTP signé vers chaque abonné qui écoute.
 
 **Le fragment livre ; il ne décide pas de ce qui mérite d'être dit.** Rien n'est émis tant
 que votre code n'appelle pas `webhooks::emit`. Installée et jamais appelée, la feature n'a
-aucun effet observable — et c'est délibéré : lesquelles de vos écritures méritent de sortir
+aucun effet observable, et c'est délibéré : lesquelles de vos écritures méritent de sortir
 du processus est une question que seul votre domaine tranche.
 
-Elle exige `jobs`, parce que la file sait déjà livrer-avec-réessais — réserver une ligne
-sans double dépilage, `attempts`, `available_at`, `last_error` — et qu'un second mécanisme
+Elle exige `jobs`, parce que la file sait déjà livrer-avec-réessais (réserver une ligne
+sans double dépilage, `attempts`, `available_at`, `last_error`) et qu'un second mécanisme
 de réessai n'aurait laissé que deux boucles à maintenir. Elle exige aussi `auth`, qui
 entraîne `mail` et `rate-limit` : une création d'abonnement laissée ouverte permettrait à
 n'importe qui de faire livrer chez lui les événements du projet, et `user.created` porte
-des adresses. Sur un projet nu, les cinq descendent dans un seul plan — en voici un
+des adresses. Sur un projet nu, les cinq descendent dans un seul plan : en voici un
 extrait :
 
 {/* rbs:transcript cmd="rbs add webhooks" setup="rbs new demo --yes --database-url postgres://rbs:secret@localhost:5432/demo && git add -A && git -c user.email=rbs@example.com -c user.name=rbs commit -q -m init" dans="demo" extrait="oui" */}
@@ -68,7 +68,7 @@ Trois migrations l'accompagnent, `mail` n'en écrivant aucune :
 ```
 
 Ici l'événement est `order.created`, émis dans la même transaction qui inscrit la création
-au journal d'audit — voir le [guide audit](./audit.md) pour la trace qu'elle partage.
+au journal d'audit : voir le [guide audit](./audit.md) pour la trace qu'elle partage.
 
 `emit` prend un `&C: ConnectionTrait` et non une connexion, et c'est tout l'intérêt :
 **passez-lui la transaction qui porte votre changement, et les livraisons naissent si et
@@ -89,7 +89,7 @@ Trois routes, toutes exigeant un jeton valide :
 
 | Route | Effet |
 |---|---|
-| `POST /webhooks/subscriptions` | Inscrit une URL et les motifs qu'elle écoute. **Rend le secret — cette fois-là et jamais plus.** |
+| `POST /webhooks/subscriptions` | Inscrit une URL et les motifs qu'elle écoute. **Rend le secret : cette fois-là et jamais plus.** |
 | `GET /webhooks/subscriptions` | Liste tous les abonnements, révoqués compris, sans leurs secrets |
 | `DELETE /webhooks/subscriptions/{id}` | En révoque un, en datant `revoked_at` |
 
@@ -106,7 +106,7 @@ Les trois routes exigent `Role::Admin`. Un abonnement livre les événements du 
 l'a créé, et `/auth/register` est ouvert : sous un simple jeton valide, n'importe qui
 pourrait se faire livrer tous les événements, ou révoquer l'abonnement d'un autre. Pour
 ouvrir une route à tout compte, remplacez `Role::Admin` par `Role::User` sur son appel à
-`require_role` — voir le [guide auth](./auth.md) pour la garde.
+`require_role` : voir le [guide auth](./auth.md) pour la garde.
 
 ### Où une livraison peut aller
 
@@ -117,19 +117,19 @@ boucle locale, privée, de lien local ou de CGNAT, ni `localhost` ; la requête 
 résolveur du client HTTP, qui écarte toute adresse non publique au moment de la
 connexion : aucun nom ne peut changer de réponse entre le contrôle et l'envoi, ni donc
 atteindre un service interne. Le client des livraisons ignore les réglages de mandataire
-de l'environnement — `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY` : derrière un mandataire, une
+de l'environnement : `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY` : derrière un mandataire, une
 livraison HTTPS part en tunnel `CONNECT`, c'est le mandataire qui résout la cible, et le
 résolveur ne verrait jamais que l'hôte du mandataire. Sur un réseau dont la seule sortie
 est un mandataire obligatoire, la porte est alors fermée pour de bon : aucune livraison ne
-part, et aucune clé ne la rouvre — une cible que le résolveur ne voit jamais est une cible
+part, et aucune clé ne la rouvre : une cible que le résolveur ne voit jamais est une cible
 dont rien ne répond. Les redirections ne sont jamais suivies : un 3xx est une livraison
 échouée comme tout autre hors 2xx. Une livraison dont la cible est interdite est
-abandonnée, non réessayée — rien ne changerait au cinquième essai.
+abandonnée, non réessayée : rien ne changerait au cinquième essai.
 
 En `development`, toutes ces règles sont levées : un receveur sur `http://localhost:4000`
 est le cas nominal d'un poste de travail. `development` est aussi le profil que reçoit un
-processus quand `RBS_ENV` n'est posé nulle part — un hôte mal configuré devient silencieux,
-pas strict — un déploiement doit donc le poser explicitement, en `production` ou sous tout
+processus quand `RBS_ENV` n'est posé nulle part (un hôte mal configuré devient silencieux,
+pas strict) un déploiement doit donc le poser explicitement, en `production` ou sous tout
 autre nom de profil.
 
 ## Les motifs d'événement
@@ -145,7 +145,7 @@ Trois formes, et pas une de plus :
 Le tri se fait en Rust et non en SQL, délibérément : la recherche dans un tableau JSON n'a
 pas de forme commune à PostgreSQL, MySQL et SQLite, et les motifs à préfixe l'auraient de
 toute façon interdite. Le prix est une lecture de la table des abonnements par événement
-émis — sans conséquence tant que les abonnés se comptent en centaines, et ce qu'il faudra
+émis, sans conséquence tant que les abonnés se comptent en centaines, et ce qu'il faudra
 reprendre s'ils se comptent un jour en millions.
 
 ## Ce que lit le receveur
@@ -169,8 +169,8 @@ Trois en-têtes l'accompagnent :
 | `X-Rbs-Event` | le nom de l'événement, lisible sans ouvrir le corps |
 | `X-Rbs-Delivery` | l'`id` de l'enveloppe, **stable d'un réessai à l'autre** |
 
-C'est par le dernier qu'un receveur déduplique. La file peut livrer deux fois — une réponse
-perdue après que le travail a été fait y suffit — et sans cet identifiant, rien ne le lui
+C'est par le dernier qu'un receveur déduplique. La file peut livrer deux fois (une réponse
+perdue après que le travail a été fait y suffit) et sans cet identifiant, rien ne le lui
 dirait.
 
 ## Vérifier la signature
@@ -184,8 +184,8 @@ HMAC-SHA256(secret, "<horodatage>.<corps brut>")
 
 **L'horodatage entre dans la signature**, et c'est ce qui ferme le rejeu : un tiers qui capte
 une livraison ne peut pas la resservir plus tard sous une date fraîche sans invalider le
-condensat. Un receveur doit refuser un horodatage trop éloigné de sa propre horloge — cinq
-minutes est la tolérance d'usage — et comparer les condensats en temps constant.
+condensat. Un receveur doit refuser un horodatage trop éloigné de sa propre horloge (cinq
+minutes est la tolérance d'usage) et comparer les condensats en temps constant.
 
 ```js
 const [t, v1] = header.split(',').map((part) => part.split('=')[1]);
@@ -204,13 +204,13 @@ et ce sont ces octets-là qui sont signés puis envoyés.
 ## Livraison, réessais et doublons
 
 Une émission enfile un job par abonné qui écoute ; le worker fait le reste. Les réessais,
-l'attente entre deux tentatives, `attempts` et `last_error` sont ceux de la file, inchangés
-— voir le [guide jobs](./jobs.md).
+l'attente entre deux tentatives, `attempts` et `last_error` sont ceux de la file, inchangés :
+voir le [guide jobs](./jobs.md).
 
 **L'abonnement est désigné par son identifiant, non recopié dans le job.** L'URL et le secret
 sont relus au dépilage, si bien qu'un secret tourné s'applique aux livraisons déjà en file
-et qu'une révocation les arrête. Une livraison dont l'abonnement a été révoqué — ou supprimé
-— se termine en succès sans requête HTTP : il n'y a rien à livrer et rien à réessayer, et
+et qu'une révocation les arrête. Une livraison dont l'abonnement a été révoqué, ou supprimé :
+se termine en succès sans requête HTTP : il n'y a rien à livrer et rien à réessayer, et
 rendre une erreur dépenserait cinq tentatives sur une ligne qui ne compte plus.
 
 Toute réponse hors 2xx vaut échec, **4xx comprises**. Un receveur qui répond 400 à une
@@ -244,9 +244,9 @@ rapporte rien tout en coûtant à chaque écriture.
 ```
 
 Un seul réglage : le temps laissé au receveur pour répondre. Au-delà, la livraison compte
-pour un échec et repart en réessai — un endpoint lent ne doit pas retenir un worker.
+pour un échec et repart en réessai : un endpoint lent ne doit pas retenir un worker.
 `config/{env}.toml` et `RBS_WEBHOOKS__TIMEOUT_SECS` le surchargent comme pour toute autre
-section — voir le [guide de configuration](./configuration.md).
+section : voir le [guide de configuration](./configuration.md).
 
 Le client HTTP vit dans l'`AppState` et se construit une fois au démarrage : un
 `reqwest::Client` porte son pool de connexions, et le reconstruire à chaque livraison
@@ -267,18 +267,18 @@ La moitié qui touche la base est celle qui justifie la conception :
 - un abonnement révoqué ne reçoit rien ;
 - une livraison dont l'abonnement a été révoqué entre l'émission et le dépilage **réussit
   sans requête HTTP** ;
-- **une émission annulée avec sa transaction n'enfile rien** — le test qui fait de la
+- **une émission annulée avec sa transaction n'enfile rien** : le test qui fait de la
   signature `&C: ConnectionTrait` autre chose qu'une coquetterie.
 
 ## Ce qu'elle vous laisse
 
-- **ce qui mérite d'être émis** — `emit` est appelée par votre code ou par personne ;
-- **la forme de vos charges utiles** — aucun versionnage de l'enveloppe au-delà du `v1` de
+- **ce qui mérite d'être émis** : `emit` est appelée par votre code ou par personne ;
+- **la forme de vos charges utiles** : aucun versionnage de l'enveloppe au-delà du `v1` de
   la signature, et aucun schéma publié aux abonnés ;
-- **les webhooks entrants** — le fragment signe ce qu'il envoie et ne vérifie rien de ce
+- **les webhooks entrants** : le fragment signe ce qu'il envoie et ne vérifie rien de ce
   qu'il reçoit ;
-- **le disjoncteur** — un endpoint mort depuis une semaine est réessayé comme un autre, et
+- **le disjoncteur** : un endpoint mort depuis une semaine est réessayé comme un autre, et
   rien ne désactive un abonnement qui ne répond jamais ;
-- **un journal des livraisons** — le `last_error` du job dit pourquoi la dernière tentative
+- **un journal des livraisons** : le `last_error` du job dit pourquoi la dernière tentative
   a échoué, et le job parti, la trace l'est aussi. [`rbs add audit`](./audit.md) est le
   fragment qui en garde un.

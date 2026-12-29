@@ -1,4 +1,4 @@
-# Patch de `Cargo.toml` — plan d'implémentation
+# Patch de `Cargo.toml` · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:test-driven-development pour chaque tâche. Les étapes se suivent en cochant les `- [ ]`.
 
@@ -19,7 +19,7 @@ deux variantes et `Constructeur::patcher` les route. Aucune écriture disque nou
 - Branche dédiée `e3-patch-cargo-toml`, jamais `main`.
 - Ne toucher **ni** `TODO.md` **ni** `crates/rbs-cli/src/ancres.rs` **ni**
   `crates/rbs-cli/src/doctor/` : ils appartiennent à la branche E2 qui tourne en parallèle.
-- Dans `plan/mod.rs`, ne modifier que `patcher` et, si nécessaire, l'enum `Erreur` — E2
+- Dans `plan/mod.rs`, ne modifier que `patcher` et, si nécessaire, l'enum `Erreur` : E2
   touche `inserer` dans le même fichier. Ne pas reformater.
 - `ajouter_feature` (`metadata.rs:145`) garde son contrat : `generate/commande.rs:124`
   l'appelle. Ne pas la casser en factorisant.
@@ -31,9 +31,9 @@ deux variantes et `Constructeur::patcher` les route. Aucune écriture disque nou
 
 ## File Structure
 
-- Modify: `crates/rbs-cli/src/metadata.rs` — deux fonctions pures et leurs variantes d'erreur
-- Modify: `crates/rbs-cli/src/plan/action.rs:29-34` — `PatchToml` gagne deux variantes
-- Modify: `crates/rbs-cli/src/plan/mod.rs` — `patcher` route les trois variantes
+- Modify: `crates/rbs-cli/src/metadata.rs` : deux fonctions pures et leurs variantes d'erreur
+- Modify: `crates/rbs-cli/src/plan/action.rs:29-34` : `PatchToml` gagne deux variantes
+- Modify: `crates/rbs-cli/src/plan/mod.rs` : `patcher` route les trois variantes
 
 ---
 
@@ -45,7 +45,7 @@ deux variantes et `Constructeur::patcher` les route. Aucune écriture disque nou
 **Interfaces:**
 - Produces: `pub fn ajouter_dependance(texte: &str, dep: &Dependance, nom: &str) -> Result<Option<String>, Erreur>`
 - Produces: `pub struct Dependance { pub nom: String, pub version: String, pub features: Vec<String> }`
-- `Ok(None)` si la dépendance est déjà déclarée **avec au moins ce qui est demandé** —
+- `Ok(None)` si la dépendance est déjà déclarée **avec au moins ce qui est demandé** :
   décider et documenter : une version différente est un conflit, pas un silence.
 - La table `[dependencies]` peut être absente d'un manifeste : la créer.
 
@@ -152,11 +152,11 @@ Run: `cargo test -p rbs-cli --bins metadata::` → Expected: FAIL.
 
 Run: `cargo test -p rbs-cli --bins metadata::` → Expected: PASS.
 
-- [ ] **Step 3: Commit** — sujet : `feat(cli): active une feature sur une dépendance déjà déclarée`
+- [ ] **Step 3: Commit** : sujet : `feat(cli): active une feature sur une dépendance déjà déclarée`
 
 ---
 
-### Task 3: Le critère `✓` — préservation à l'octet près
+### Task 3: Le critère `✓` · préservation à l'octet près
 
 `✓ Test : commentaires et formatage du fichier préservés à l'octet près hors zone modifiée.`
 
@@ -186,7 +186,7 @@ attendues diffèrent :
 Run: `cargo test -p rbs-cli --bins metadata::` → Expected: PASS, ou FAIL révélant un vrai
 défaut de préservation à corriger.
 
-- [ ] **Step 2: Commit** — sujet : `test(cli): prouve qu'un patch de manifeste ne déborde pas de sa ligne`
+- [ ] **Step 2: Commit** : sujet : `test(cli): prouve qu'un patch de manifeste ne déborde pas de sa ligne`
 
 ---
 
@@ -218,7 +218,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
 
-- [ ] **Step 3: Commit** — sujet : `feat(cli): étend le plan aux deux patchs de dépendance`
+- [ ] **Step 3: Commit** : sujet : `feat(cli): étend le plan aux deux patchs de dépendance`
 
 ## Après le plan
 

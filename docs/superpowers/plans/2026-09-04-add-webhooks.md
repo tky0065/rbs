@@ -1,8 +1,8 @@
-# `rbs add webhooks` — plan d'implémentation
+# `rbs add webhooks` · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** livrer le fragment `webhooks` — webhooks sortants signés HMAC-SHA256, table
+**Goal:** livrer le fragment `webhooks` : webhooks sortants signés HMAC-SHA256, table
 d'abonnements, livraison par la file `jobs` existante.
 
 **Architecture:** un répertoire `crates/rbs-cli/templates/features/webhooks/` déposé sur le
@@ -80,7 +80,7 @@ docs/docs/guides/{jobs,scheduler}.md  le renvoi vers webhooks, l'ancre cassée d
 CHANGELOG.md, CHANGELOG.fr.md         section `## [Unreleased]`
 ```
 
-**Chemin de vérification rapide** (à rejouer après chaque tâche qui touche une template) —
+**Chemin de vérification rapide** (à rejouer après chaque tâche qui touche une template) :
 `cargo check` sur un projet réel prend des secondes, la passe Docker des minutes :
 
 ```bash
@@ -146,7 +146,7 @@ la nouvelle :
 ```
 
 Ajouter aussi, dans le même module de tests, le contrôle que la template porte l'ancre et
-son accroche — l'ancre vit dans un fichier de fragment, que le balayage des templates du
+son accroche : l'ancre vit dans un fichier de fragment, que le balayage des templates du
 squelette ne visite pas :
 
 ```rust
@@ -228,7 +228,7 @@ cargo fmt --all --check
 Attendu : `test result: ok`, aucun avertissement.
 
 Vérifier de plus que le rendu de la template reste du Rust que rustfmt accepte : le chemin
-de vérification rapide en tête de plan, sans `rbs add webhooks` (qui n'existe pas encore) —
+de vérification rapide en tête de plan, sans `rbs add webhooks` (qui n'existe pas encore) :
 `rbs add jobs` suffit, puis `cargo fmt --check` dans le projet engendré.
 
 - [ ] **Step 5 : commiter**
@@ -299,7 +299,7 @@ Attendu : panique sur la lecture de `webhooks/feature.toml`, fichier absent.
 
 - [ ] **Step 3 : écrire le manifeste et les trois templates**
 
-`feature.toml` — le manifeste **n'est pas** une template minijinja, sauf le champ `content`
+`feature.toml` : le manifeste **n'est pas** une template minijinja, sauf le champ `content`
 des ancres, qui l'est :
 
 ```toml
@@ -434,7 +434,7 @@ timeout_secs = 10
 """
 ```
 
-`migration.rs.jinja` — sur le moule de `jobs/migration.rs.jinja` :
+`migration.rs.jinja` : sur le moule de `jobs/migration.rs.jinja` :
 
 ```rust
 use sea_orm_migration::prelude::*;
@@ -531,7 +531,7 @@ enum WebhookSubscriptions {
 }
 ```
 
-`model.rs.jinja` — sur le moule de `jobs/model.rs.jinja`, avec les deux ancres de relation
+`model.rs.jinja` : sur le moule de `jobs/model.rs.jinja`, avec les deux ancres de relation
 qu'y pose la convention :
 
 ```rust
@@ -576,7 +576,7 @@ impl ActiveModelBehavior for ActiveModel {
 }
 ```
 
-`config.rs.jinja` — calqué sur `scheduler/config.rs.jinja` :
+`config.rs.jinja` : calqué sur `scheduler/config.rs.jinja` :
 
 ```rust
 use serde::Deserialize;
@@ -610,8 +610,8 @@ fn default_timeout() -> u64 {
 ```bash
 cargo test -p rbs-cli --lib 2>&1 | tail -10
 ```
-Attendu : `test result: ok`. Le fragment n'est pas encore installable — les sept autres
-templates manquent — c'est la tâche suivante.
+Attendu : `test result: ok`. Le fragment n'est pas encore installable (les sept autres
+templates manquent) c'est la tâche suivante.
 
 - [ ] **Step 5 : commiter**
 
@@ -631,9 +631,9 @@ Message : `feat(webhooks): pose la table des abonnements et son manifeste`.
 **Interfaces:**
 - Consumes: rien.
 - Produces:
-  - `pub fn sign(secret: &str, timestamp: i64, body: &[u8]) -> String` — le `v1` seul, en
+  - `pub fn sign(secret: &str, timestamp: i64, body: &[u8]) -> String` : le `v1` seul, en
     hexadécimal minuscule ;
-  - `pub fn header(secret: &str, timestamp: i64, body: &[u8]) -> String` — la valeur
+  - `pub fn header(secret: &str, timestamp: i64, body: &[u8]) -> String` : la valeur
     complète de l'en-tête, `t=<timestamp>,v1=<hex>` ;
   - `pub const HEADER: &str = "x-rbs-signature";`
   - `pub const HEADER_EVENT: &str = "x-rbs-event";`
@@ -713,7 +713,7 @@ Message : `feat(webhooks): signe les livraisons en HMAC-SHA256 horodaté`.
 
 ---
 
-## Task 4 : le modèle de données du projet — dto, repository, service
+## Task 4 : le modèle de données du projet · dto, repository, service
 
 **Files:**
 - Create: `crates/rbs-cli/templates/features/webhooks/dto.rs.jinja`
@@ -724,9 +724,9 @@ Message : `feat(webhooks): signe les livraisons en HMAC-SHA256 horodaté`.
 - Consumes: `super::model` (Task 2), `super::delivery::{Delivery, Event}` (Task 5),
   `super::matches` (Task 6).
 - Produces:
-  - `dto::CreateSubscription { url: String, events: Vec<String> }` — `Deserialize`,
+  - `dto::CreateSubscription { url: String, events: Vec<String> }` : `Deserialize`,
     `ToSchema`, `Validate` ;
-  - `dto::SubscriptionCreated { id, url, events, secret, created_at }` — `Serialize`,
+  - `dto::SubscriptionCreated { id, url, events, secret, created_at }` : `Serialize`,
     `ToSchema` ;
   - `dto::SubscriptionResponse { id, url, events, revoked_at, created_at }` ;
   - `repository::{actifs, find, create, revoke}` ;
@@ -783,7 +783,7 @@ pub struct SubscriptionResponse {
 - [ ] **Step 2 : écrire `repository.rs.jinja`**
 
 Seule couche qui construit une requête SeaORM. Générique sur `ConnectionTrait` là où
-l'appelant peut passer une transaction — c'est ce qui rend l'émission transactionnelle.
+l'appelant peut passer une transaction : c'est ce qui rend l'émission transactionnelle.
 
 ```rust
 use rbs_core::{Error, Result};
@@ -976,13 +976,13 @@ fn reponse(abonnement: repository::Model) -> Result<SubscriptionResponse> {
 
 - [ ] **Step 4 : vérifier le rendu des trois templates**
 
-Elles ne compilent pas encore seules — `delivery` et `matches` arrivent aux tâches 5 et 6.
+Elles ne compilent pas encore seules : `delivery` et `matches` arrivent aux tâches 5 et 6.
 Se contenter du rendu minijinja :
 
 ```bash
 cargo test -p rbs-cli --lib templates:: 2>&1 | tail -10
 ```
-Attendu : `test result: ok` — `each_template_renders_with_the_context_of_a_creation` couvre
+Attendu : `test result: ok` : `each_template_renders_with_the_context_of_a_creation` couvre
 le squelette ; pour les fragments, la preuve vient du `cargo check` de la Task 6.
 
 - [ ] **Step 5 : commiter**
@@ -995,7 +995,7 @@ Message : `feat(webhooks): enfile une livraison par abonné dans la transaction 
 
 ---
 
-## Task 5 : la livraison — l'enveloppe, le job, le client
+## Task 5 : la livraison · l'enveloppe, le job, le client
 
 **Files:**
 - Create: `crates/rbs-cli/templates/features/webhooks/delivery.rs.jinja`
@@ -1344,7 +1344,7 @@ rapide en tête de plan, avec `rbs add webhooks`, et rediriger :
 ```bash
 … | tee "$SCRATCH/webhooks-check.txt" | tail -40
 ```
-Attendu : `cargo check --workspace` du projet engendré aboutit. Corriger jusque-là — toute
+Attendu : `cargo check --workspace` du projet engendré aboutit. Corriger jusque-là : toute
 erreur relevée ici appartient à cette tâche, y compris dans les templates des tâches 2 à 5.
 
 Vérifier aussi que le projet reste formaté et que l'ancre du registre a bien reçu sa ligne :
@@ -1371,8 +1371,7 @@ Message : `feat(webhooks): monte les trois routes d'abonnement derrière l'authe
 - Create: `crates/rbs-cli/templates/features/webhooks/tests.rs.jinja`
 
 **Interfaces:**
-- Consumes: tout le fragment. Le verrou de base est celui de `jobs` —
-  `crate::jobs::tests::verrou_base()` — pour la raison qu'énonce `scheduler/tests.rs.jinja` :
+- Consumes: tout le fragment. Le verrou de base est celui de `jobs` (  `crate::jobs::tests::verrou_base()`) pour la raison qu'énonce `scheduler/tests.rs.jinja` :
   deux verrous indépendants laisseraient chaque suite effacer ce que l'autre vient d'écrire.
 - Produces: les onze noms de tests que la Task 8 exigera nommément.
 
@@ -1422,7 +1421,7 @@ Sur le moule de `scheduler/tests.rs.jinja`. Points imposés :
 - le test transactionnel ouvre `db.begin()`, appelle `emit(&transaction, …)`, puis
   `transaction.rollback()`, et vérifie que la file est vide ;
 - le test de la livraison révoquée construit un `Delivery` à la main et appelle
-  `job.run(&state)`, dont il attend `Ok(())` — l'abonnement étant révoqué, aucune requête
+  `job.run(&state)`, dont il attend `Ok(())` : l'abonnement étant révoqué, aucune requête
   HTTP n'est émise et le test n'a besoin d'aucun serveur.
 
 Un commentaire de tête doit dire, comme `scheduler/tests.rs.jinja`, pourquoi les tests avec
@@ -1436,7 +1435,7 @@ Régénérer le projet de démonstration (chemin de vérification rapide), puis 
 cd "$SCRATCH/webhooks-demo/demo-api" && cargo test --workspace 2>&1 | tee "$SCRATCH/webhooks-projet.txt" | tail -25
 ```
 Attendu : les cinq tests sans base passent ; les cinq autres sont `ignored`. Les cinq avec
-base demandent un PostgreSQL migré — c'est `integration_webhooks` qui les joue (Task 8).
+base demandent un PostgreSQL migré : c'est `integration_webhooks` qui les joue (Task 8).
 
 - [ ] **Step 3 : commiter**
 
@@ -1469,7 +1468,7 @@ Copie fidèle de la structure d'`integration_scheduler.rs`, avec :
   `rbs add webhooks`, `rbs migrate up`, puis les deux flux `cargo test` et
   `cargo test -- --ignored` ;
 - dans `project_with_webhooks_on`, l'assertion que les fragments requis ont été entraînés :
-  `src/jobs/mod.rs`, `src/auth/mod.rs` **et** `src/rate-limit`… — la feature s'appelle
+  `src/jobs/mod.rs`, `src/auth/mod.rs` **et** `src/rate-limit`… : la feature s'appelle
   `rate-limit` mais son module est `src/rate_limit/mod.rs` : vérifier le nom réel sur le
   projet engendré avant d'écrire l'assertion ;
 - l'assertion que l'ancre du registre a reçu la livraison :
@@ -1483,9 +1482,9 @@ Copie fidèle de la structure d'`integration_scheduler.rs`, avec :
 ```
 
 - `every_file_the_fragment_ships_is_declared_in_its_manifest`, copié tel quel avec
-  `webhooks` à la place de `scheduler` — il ne demande ni Docker ni compilation.
+  `webhooks` à la place de `scheduler` : il ne demande ni Docker ni compilation.
 
-**Pas de test sur les trois moteurs** : un commentaire de tête doit le dire et pourquoi —
+**Pas de test sur les trois moteurs** : un commentaire de tête doit le dire et pourquoi,
 ce que webhooks ajoute au schéma est une colonne JSON et une date nullable, or
 `integration_jobs::the_dequeue_never_hands_the_same_job_twice_on_the_three_engines` prouve
 déjà la colonne JSON de la file sur les trois.
@@ -1611,7 +1610,7 @@ devient « douze en Rust ». Le compte de `doctor` sur un projet sans compose re
 d'une unité au total.
 
 Corriger au passage le renvoi cassé de `docs/docs/guides/scheduler.md`, qui pointe
-`#the-eleven-features` quand le titre d'`add.md` dit « The twelve features » — l'ancre
+`#the-eleven-features` quand le titre d'`add.md` dit « The twelve features » : l'ancre
 devient `#the-thirteen-features` des deux côtés, et son pendant français
 `#les-treize-features`.
 
@@ -1636,7 +1635,7 @@ Dans `docs/docs/cli/add.md` et son pendant français, ajouter `webhooks` au tabl
 features avec sa description et ses fichiers, sur le format des douze autres.
 
 Ajouter dans `docs/docs/guides/jobs.md` (et sa traduction) un paragraphe court : le registre
-porte désormais une ancre, et c'est par elle qu'un fragment y inscrit un job — `webhooks`
+porte désormais une ancre, et c'est par elle qu'un fragment y inscrit un job : `webhooks`
 est le premier à s'en servir.
 
 - [ ] **Step 4 : les deux CHANGELOG**
@@ -1683,7 +1682,7 @@ cargo test -p rbs-cli --no-fail-fast --test integration_webhooks --test integrat
 ```
 `integration_examples` compare les quatre projets d'`examples/` octet à octet : la treizième
 ancre change `src/jobs/mod.rs`, et l'exemple `newsletter-queue` porte `jobs`. **Il faut donc
-régénérer cet exemple** — par diff entre deux générations, jamais par écrasement :
+régénérer cet exemple** : par diff entre deux générations, jamais par écrasement :
 `examples/README.md` donne la commande exacte. C'est une correction du lot, non une nouvelle
 tâche.
 

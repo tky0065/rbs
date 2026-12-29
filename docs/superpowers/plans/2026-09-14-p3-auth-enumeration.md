@@ -1,4 +1,4 @@
-# Parcours auth sans oracle — plan d'implémentation
+# Parcours auth sans oracle · plan d'implémentation
 
 > **Pour l'agent :** SOUS-SKILL REQUIS : superpowers:executing-plans. Les étapes se cochent (`- [ ]`).
 
@@ -8,8 +8,8 @@ en query string ; qu'un compte vérifié ne se revérifie pas ; que `one_time_to
 
 **Architecture :** tout vit dans le fragment `crates/rbs-cli/templates/features/auth/`
 (chemins ci-dessous relatifs à ce répertoire sauf mention). La requête HTTP ne fait plus que
-`normalise` + `SELECT` (+ Argon2 et l'`INSERT` pour `register`) ; tout le reste — purge,
-invalidation, émission du jeton, rendu du courriel — part dans un `tokio::spawn` dont les
+`normalise` + `SELECT` (+ Argon2 et l'`INSERT` pour `register`) ; tout le reste (purge,
+invalidation, émission du jeton, rendu du courriel) part dans un `tokio::spawn` dont les
 erreurs vont au journal.
 
 **Design validé** (le 2026-09-14, par le mainteneur) :
@@ -40,7 +40,7 @@ erreurs vont au journal.
   puis `git rev-list --count HEAD..improve/p3-secu` doit rendre 0.
 - `examples/blog-auth` et `examples/event-hub` portent `auth` : ils se régénèrent par
   **diff entre deux générations** (ancien CLI / nouveau CLI, commandes exactes dans
-  `examples/README.md`), jamais par écrasement — ils portent des éditions manuelles et des
+  `examples/README.md`), jamais par écrasement : ils portent des éditions manuelles et des
   marqueurs `// region:` cités par la doc. `patch --no-backup-if-mismatch` (un `.orig`
   laissé casse `integration_examples`). L'oracle est
   `cargo test -p rbs-cli --test integration_examples`.
@@ -79,7 +79,7 @@ erreurs vont au journal.
   (adapter le chemin de `FlowConfig` à celui que `mod.rs.jinja` expose).
 - [ ] `link` : `format!("{}/{path}#token={token}", self.app_url.trim_end_matches('/'))`, et
   ajouter au `///` la raison du fragment. Ajouter `pub fn page(&self, path: &str) -> String`
-  (même réconciliation de barre, sans jeton) dont `link` se sert — la tâche 4 l'emploie.
+  (même réconciliation de barre, sans jeton) dont `link` se sert : la tâche 4 l'emploie.
 - [ ] Doc EN + FR mise à jour (le tutoriel montre `…/reset-password#token=…`).
 - [ ] `cargo test -p rbs-cli --lib` vert ; commit `fix(auth): passe les jetons des liens dans le fragment`.
 
@@ -119,7 +119,7 @@ erreurs vont au journal.
 - `service::verification::send_link_detached(db: &DatabaseConnection, mail: &Mailer, flows: &FlowConfig, utilisateur: repository::Model)` : clone `db`/`mail`/`flows` et lance `open` + `notify` dans un `tokio::spawn` ; erreurs → `tracing::error!(user_id = %…, %error, "…")`. La tâche 4 l'appelle.
 
 - [ ] `feature.toml` : `[cargo.tokio] features = ["time"]`, avec le *pourquoi* (les tests
-  attendent une tâche détachée) — imiter `scheduler/feature.toml`.
+  attendent une tâche détachée) : imiter `scheduler/feature.toml`.
 - [ ] Aide de test dans `tests/mod.rs.jinja` :
   ```rust
   /// Attend qu'une condition devienne vraie, cinq secondes au plus.
@@ -140,7 +140,7 @@ erreurs vont au journal.
   }
   ```
 - [ ] Test de purge dans `tests/password.rs.jinja` :
-  `an_emission_purges_the_expired_tokens_of_every_account` — compte A avec un jeton échu
+  `an_emission_purges_the_expired_tokens_of_every_account` : compte A avec un jeton échu
   (aide existante `:56`), compte B : `request_reset(&db, 3600, &b)` → le jeton échu de A
   n'existe plus. Le voir échouer.
 - [ ] Adapter `forgetting_a_registered_address_is_accepted_and_opens_a_token` (et son
@@ -171,18 +171,18 @@ pour le `tests.rs` engendré des CRUD sous auth.
   `UniqueConstraintViolation`. Supprimer `ADRESSE_PRISE` (les deux variantes de langue) et
   son export ; mettre à jour tous les appelants de `create`.
 - [ ] `service::register(...) -> Result<()>` : Argon2 **avant** le `find_by_email` (dans
-  les deux branches — commenter pourquoi) ; neuve → `create` → `Some(cree)` →
+  les deux branches : commenter pourquoi) ; neuve → `create` → `Some(cree)` →
   `verification::send_link_detached(db, mail, flows, cree)` ; prise, ou `None` en course →
   relire le compte et `warn_taken` : un `tokio::spawn` qui rend `inscription.html` avec
   `forgot_url => flows.page("forgot-password")` via `notify`.
 - [ ] Gabarit `inscription.html.jinja` : même facture que `verification.html.jinja` (HTML
-  `lang="fr"`, `{{ }}` minijinja) — « quelqu'un a tenté de créer un compte avec cette
+  `lang="fr"`, `{{ }}` minijinja) : « quelqu'un a tenté de créer un compte avec cette
   adresse ; si c'était vous, connectez-vous ou réinitialisez votre mot de passe ; sinon il
   n'y a rien à faire ».
 - [ ] Contrôleur : `Result<StatusCode>` → `StatusCode::ACCEPTED`, sans corps ; `utoipa`
   : `202 "inscription reçue, que l'adresse soit neuve ou non"`, `422` ; retirer 201/409.
 - [ ] Aide de test `register(api, email)` : après le 202, attendre par `eventually` que le
-  compte existe et porte au moins un jeton de vérification — sans quoi la tâche détachée
+  compte existe et porte au moins un jeton de vérification, sans quoi la tâche détachée
   de `register` peut invalider le jeton qu'un test s'ouvre juste après. Une inscription en
   double trouve ce jeton aussitôt.
 - [ ] Tests de `tests/session.rs.jinja` réécrits :
@@ -210,7 +210,7 @@ pour le `tests.rs` engendré des CRUD sous auth.
   202 d'inscription (projets neufs ; un projet existant garde son code), les émissions
   détachées, les liens en fragment ; sous *Fixed* / *Corrigé* la date de vérification et
   la purge. Même nombre d'items dans les deux fichiers.
-- [ ] `crates/rbs-cli/notes/1.5.0.md` : une section courte — index à créer à la main sur
+- [ ] `crates/rbs-cli/notes/1.5.0.md` : une section courte : index à créer à la main sur
   un projet déjà migré (`CREATE INDEX idx_one_time_tokens_expires_at ON one_time_tokens (expires_at);`),
   et les fichiers à reprendre du fragment pour avoir le nouveau comportement.
 - [ ] Vérifications (chacune lue, résultat réel dans le message de commit) :

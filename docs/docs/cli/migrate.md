@@ -7,7 +7,7 @@ title: rbs migrate
 
 Drives the project's migrations. `up`, `down` and `status` wrap the binary of the project's
 own `migration` crate: SeaORM's engine is not reimplemented, only made readable. `new`
-needs nobody — neither cargo nor a running database.
+needs nobody: neither cargo nor a running database.
 
 :::note
 rbs speaks French in its help screens and in its output. Every terminal block on this page
@@ -70,7 +70,7 @@ Options :
 ## Which database
 
 `up`, `down` and `status` read the project's `.env` and take the target from
-`RBS_DATABASE__URL` — the variable the core's configuration already uses to fill
+`RBS_DATABASE__URL`: the variable the core's configuration already uses to fill
 `database.url`, not a `DATABASE_URL` known to rbs alone. They then shell out to `cargo`,
 which means the `migration` crate is compiled on the first run.
 
@@ -167,7 +167,7 @@ erreur : la crate migration a échoué (code 101)
 
 ## `down`
 
-Rolls back the last applied migration — one, not all:
+Rolls back the last applied migration: one, not all:
 
 {/* rbs:transcript cmd="rbs migrate down" setup="rbs new demo --yes --lang fr --database-url postgres://rbs:secret@localhost:5432/demo && rbs generate crud articles --fields titre:string --force && rbs migrate up && rbs migrate new add_tags_index" dans="demo" base="oui" extrait="oui" */}
 ```text
@@ -186,7 +186,7 @@ $ rbs migrate status
 
 ## Failures
 
-Outside a project — the search walks up from the current directory looking for a
+Outside a project: the search walks up from the current directory looking for a
 `Cargo.toml` that carries `[package.metadata.rbs]`, which is also what keeps a command run
 from `migration/src` from targeting the wrong root:
 

@@ -1,8 +1,8 @@
-# U1 — Workflow de publication sur tag
+# U1 · Workflow de publication sur tag
 
 **Conception.** Le livrable n'est pas la publication, c'est la **garde**. Publier tient en
 deux lignes de YAML ; ce qui demande du soin est le refus d'un tag `v0.4.0` posé sur un
-workspace resté à `0.1.0` — crates.io ne reprend rien, et la version fautive resterait.
+workspace resté à `0.1.0` : crates.io ne reprend rien, et la version fautive resterait.
 
 La garde ne peut pas se prouver en posant un tag. Elle vit donc dans un script,
 `.github/scripts/garde-version.sh`, que `release.yml` appelle et qu'un step de `ci.yml`
@@ -12,7 +12,7 @@ instrument absent.
 
 Elle lit la version par `cargo pkgid`, non par un `grep` sur `Cargo.toml` : l'outil officiel
 plutôt qu'un parseur TOML fait main. La sortie est
-`path+file:///…/crates/rbs-core#0.1.0`, dont le numéro s'extrait par `sed 's/.*[@#]//'` —
+`path+file:///…/crates/rbs-core#0.1.0`, dont le numéro s'extrait par `sed 's/.*[@#]//'` :
 la forme `…#nom@version` apparaissant quand le répertoire ne porte pas le nom du paquet.
 
 Elle compare le tag aux versions des **deux crates publiées**, et non au seul
@@ -20,7 +20,7 @@ Elle compare le tag aux versions des **deux crates publiées**, et non au seul
 jour où l'une en sortirait, une garde qui ne lit que le workspace deviendrait silencieusement
 fausse. Le coût est d'une ligne.
 
-L'ordre `rbs-core` puis `rbs-cli` n'est pas une dépendance Cargo — `rbs-cli` ne dépend pas
+L'ordre `rbs-core` puis `rbs-cli` n'est pas une dépendance Cargo : `rbs-cli` ne dépend pas
 de `rbs-core`. C'est que `new.rs:238` engendre `rbs-core = "<version du CLI>"` : un CLI
 installable avant que le noyau existe produirait des projets qui ne résolvent pas. Pour la
 même raison, aucune attente d'indexation n'est nécessaire entre les deux publications.
@@ -42,7 +42,7 @@ de le traiter.
    formé (`0.4.0` sans `v`, `v0.4`), puis compare le numéro aux versions de `rbs-core` et
    `rbs-cli`. En cas d'écart, écrit **les deux numéros** sur `stderr` et sort en 1. `set -eu`.
 2. Écrire `.github/workflows/release.yml` : `on: push: tags: ['v*']`,
-   `permissions: contents: read`, un job — checkout, `dtolnay/rust-toolchain@stable`,
+   `permissions: contents: read`, un job : checkout, `dtolnay/rust-toolchain@stable`,
    `Swatinem/rust-cache@v2`, la garde, `cargo publish --dry-run --locked` des deux crates,
    puis `cargo publish --locked` des deux, `CARGO_REGISTRY_TOKEN` en `env`.
    Reprendre les versions d'actions de `ci.yml` (`actions/checkout@v7`).

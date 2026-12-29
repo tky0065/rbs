@@ -6,21 +6,21 @@ title: Webhooks
 # Outgoing webhooks
 
 `rbs add webhooks` gives a project a way to tell the outside world what just happened:
-files under `src/modules/webhooks/` — `target.rs` included — a migration for the
+files under `src/modules/webhooks/` (`target.rs` included) a migration for the
 `webhook_subscriptions` table, three routes, and a signed HTTP POST for every subscriber
 that listens.
 
 **The fragment delivers; it does not decide what is worth telling.** Nothing is emitted
 until your own code calls `webhooks::emit`. Installed and never called, the feature has no
-observable effect — which is deliberate: which of your writes deserve to leave the process
+observable effect, which is deliberate: which of your writes deserve to leave the process
 is a question only your domain answers.
 
-It requires `jobs`, because the queue already knows how to deliver-with-retries — reserving
-a row without double-dequeuing, `attempts`, `available_at`, `last_error` — and a second
+It requires `jobs`, because the queue already knows how to deliver-with-retries (reserving
+a row without double-dequeuing, `attempts`, `available_at`, `last_error`) and a second
 retry mechanism would have left two loops to maintain instead of one. It requires `auth`
 too, which in turn pulls `mail` and `rate-limit`: a subscription endpoint left open would
 let anyone have the project's events delivered to their own server, and `user.created`
-carries addresses. On a bare project all five go down in a single plan — here is an excerpt
+carries addresses. On a bare project all five go down in a single plan: here is an excerpt
 of it:
 
 {/* rbs:transcript cmd="rbs add webhooks" setup="rbs new demo --yes --database-url postgres://rbs:secret@localhost:5432/demo && git add -A && git -c user.email=rbs@example.com -c user.name=rbs commit -q -m init" dans="demo" extrait="oui" */}
@@ -60,7 +60,7 @@ plan pour …/demo
   rbs migrate up, inscrivez un abonné par POST /webhooks/subscriptions — son secret n'est rendu qu'à cet instant — puis appelez webhooks::emit dans vos services
 ```
 
-Three migrations come with it — `mail` writes none — so
+Three migrations come with it (`mail` writes none) so
 [`rbs migrate up`](../cli/migrate.md) is the next command.
 
 ## Emitting an event
@@ -69,14 +69,14 @@ Three migrations come with it — `mail` writes none — so
 ```
 
 Here the event is `order.created`, emitted in the same transaction that records the
-creation in the audit log — see the [audit guide](./audit.md) for the trace it shares.
+creation in the audit log: see the [audit guide](./audit.md) for the trace it shares.
 
 `emit` takes a `&C: ConnectionTrait` rather than a connection, and that is the whole point:
 **hand it the transaction carrying your change, and the deliveries exist if and only if
 that change is committed.** A `user.created` delivered for a signup that was rolled back is
 a lie no retry can take back.
 
-It returns how many deliveries were enqueued. Nobody listening is not an error — a project
+It returns how many deliveries were enqueued. Nobody listening is not an error: a project
 with no webhook configured emits into the void, which is the nominal case.
 
 The payload is anything that is `Serialize`, and in practice it is the DTO you already
@@ -90,7 +90,7 @@ Three routes, all requiring a valid token:
 
 | Route | Effect |
 |---|---|
-| `POST /webhooks/subscriptions` | Registers a URL and the patterns it listens to. **Returns the secret — this once and never again.** |
+| `POST /webhooks/subscriptions` | Registers a URL and the patterns it listens to. **Returns the secret: this once and never again.** |
 | `GET /webhooks/subscriptions` | Lists every subscription, revoked ones included, without their secrets |
 | `DELETE /webhooks/subscriptions/{id}` | Revokes one, by stamping `revoked_at` |
 
@@ -106,28 +106,28 @@ everyone's secrets at once.
 The three routes require `Role::Admin`. A subscription delivers the project's events to
 whoever created it, and `/auth/register` is open: under a merely valid token, anyone could
 have every event delivered to them, or revoke someone else's subscription. To open a route
-to any account, replace `Role::Admin` with `Role::User` on its `require_role` call — see
+to any account, replace `Role::Admin` with `Role::User` on its `require_role` call: see
 the [auth guide](./auth.md) for the guard.
 
 ### Where a delivery may go
 
 A subscription URL is checked twice. At registration, outside the `development` profile,
 it must be `https` and its host must not be a loopback, private, link-local or
-carrier-grade NAT address — nor `localhost`; the request gets a 400 naming the rule. At
+carrier-grade NAT address: nor `localhost`; the request gets a 400 naming the rule. At
 delivery, the host is resolved once, inside the HTTP client's resolver, which drops every
 non-public address at connection time: no name can change its answer between the check and
 the request, and so none reaches an internal service. The delivery client ignores the
-environment's proxy settings — `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`: through a proxy,
+environment's proxy settings: `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`: through a proxy,
 an HTTPS delivery is tunnelled with `CONNECT`, the proxy resolves the target itself, and
 the resolver would only ever see the proxy's own host. On a network whose only route out
 is a mandatory proxy, that closes the door for good: no delivery leaves at all, and no key
-reopens it — a target the resolver never sees is a target nothing vouches for. Redirects
+reopens it: a target the resolver never sees is a target nothing vouches for. Redirects
 are never followed: a 3xx is a failed delivery like any other non-2xx. A delivery whose
-target is blocked is abandoned, not retried — nothing would change on the fifth attempt.
+target is blocked is abandoned, not retried: nothing would change on the fifth attempt.
 
 In `development` every rule is lifted: a receiver on `http://localhost:4000` is the normal
 case on a workstation. `development` is also what a process gets when `RBS_ENV` is unset
-anywhere — an unconfigured host is a silent one, not a strict one — so a deployment must
+anywhere (an unconfigured host is a silent one, not a strict one) so a deployment must
 set it explicitly, to `production` or to any other profile name.
 
 ## Event patterns
@@ -142,7 +142,7 @@ Three forms, and not one more:
 
 The sorting happens in Rust and not in SQL, which is deliberate: searching a JSON array has
 no form common to PostgreSQL, MySQL and SQLite, and prefix patterns would have ruled it out
-anyway. The price is one read of the subscriptions table per event emitted — without
+anyway. The price is one read of the subscriptions table per event emitted: without
 consequence as long as subscribers number in the hundreds, and the thing to revisit if they
 ever number in the millions.
 
@@ -167,8 +167,8 @@ Three headers come with it:
 | `X-Rbs-Event` | the event name, readable without opening the body |
 | `X-Rbs-Delivery` | the envelope's `id`, **stable across retries** |
 
-The last one is how a receiver deduplicates. The queue can deliver twice — a response lost
-after the work was done is enough — and without that identifier nothing would say so.
+The last one is how a receiver deduplicates. The queue can deliver twice (a response lost
+after the work was done is enough) and without that identifier nothing would say so.
 
 ## Verifying the signature
 
@@ -181,8 +181,8 @@ HMAC-SHA256(secret, "<timestamp>.<raw body>")
 
 **The timestamp is inside the signature**, and that is what closes replay: a third party who
 captures a delivery cannot re-serve it later under a fresh date without invalidating the
-digest. A receiver should reject a timestamp too far from its own clock — five minutes is
-the usual tolerance — and compare digests in constant time.
+digest. A receiver should reject a timestamp too far from its own clock (five minutes is
+the usual tolerance) and compare digests in constant time.
 
 ```js
 const [t, v1] = header.split(',').map((part) => part.split('=')[1]);
@@ -201,12 +201,12 @@ those bytes are what get signed and sent.
 ## Delivery, retries and duplicates
 
 An emission enqueues one job per listening subscriber; the worker does the rest. Retries,
-backoff, `attempts` and `last_error` are the queue's, unchanged — see the
+backoff, `attempts` and `last_error` are the queue's, unchanged: see the
 [jobs guide](./jobs.md).
 
 **The subscription is named by its id, not copied into the job.** URL and secret are re-read
 at dequeue time, so a rotated secret applies to deliveries already queued, and a revocation
-stops them. A delivery whose subscription has been revoked — or deleted — ends in success
+stops them. A delivery whose subscription has been revoked (or deleted) ends in success
 without an HTTP request: there is nothing to deliver and nothing to retry, and returning an
 error would spend five attempts on a row that no longer matters.
 
@@ -240,8 +240,8 @@ nothing while costing every write.
 ```
 
 One setting: how long a receiver is given to answer. Past that, the delivery counts as a
-failure and goes back for a retry — a slow endpoint must not hold a worker.
-`config/{env}.toml` and `RBS_WEBHOOKS__TIMEOUT_SECS` override it like any other section —
+failure and goes back for a retry: a slow endpoint must not hold a worker.
+`config/{env}.toml` and `RBS_WEBHOOKS__TIMEOUT_SECS` override it like any other section:
 see the [configuration guide](./configuration.md).
 
 The HTTP client lives in `AppState` and is built once at boot: a `reqwest::Client` carries
@@ -263,18 +263,18 @@ The database half is what justifies the design:
 - a revoked subscription is not delivered to;
 - a delivery whose subscription was revoked between emission and dequeue **succeeds without
   an HTTP request**;
-- **an emission rolled back with its transaction enqueues nothing** — the test that makes
+- **an emission rolled back with its transaction enqueues nothing**: the test that makes
   the `&C: ConnectionTrait` signature more than a stylistic choice.
 
 ## What it leaves to you
 
-- **what is worth emitting** — `emit` is called by your code or by nobody;
-- **the shape of your payloads** — no versioning of the envelope beyond `v1` on the
+- **what is worth emitting**: `emit` is called by your code or by nobody;
+- **the shape of your payloads**: no versioning of the envelope beyond `v1` on the
   signature, and no schema published to subscribers;
-- **incoming webhooks** — the fragment signs what it sends and verifies nothing it
+- **incoming webhooks**: the fragment signs what it sends and verifies nothing it
   receives;
-- **circuit breaking** — an endpoint that has been dead for a week is retried like any
+- **circuit breaking**: an endpoint that has been dead for a week is retried like any
   other, and nothing disables a subscription that never answers;
-- **a delivery log** — `last_error` on the job says why the last attempt failed, and once
+- **a delivery log**: `last_error` on the job says why the last attempt failed, and once
   the job is gone, so is the trace. [`rbs add audit`](./audit.md) is the fragment for
   keeping a record.

@@ -1,4 +1,4 @@
-# La prose de la documentation garantie par un test — design
+# La prose de la documentation garantie par un test · design
 
 **Date** : 2026-09-02
 **Tâches couvertes** : `IMPROVE.md` 123, 109, 99.
@@ -6,8 +6,8 @@
 ## Le problème
 
 Quatre blocs de `docs/docs/getting-started.md` et `docs/docs/cli/new.md` ont vécu périmés
-sur trois axes à la fois — compte de fichiers du squelette, nombre de features connues,
-fichiers déposés par `auth` et par `generate crud` — et la prose raisonnait sur leurs
+sur trois axes à la fois (compte de fichiers du squelette, nombre de features connues,
+fichiers déposés par `auth` et par `generate crud`) et la prose raisonnait sur leurs
 chiffres. Quatre autres pages citent des transcripts `rbs doctor` annonçant onze ancres
 quand `anchors.rs` en porte douze. Les deux guides d'observabilité citent des blocs écrits
 à la main, quand `CLAUDE.md` pose que la documentation ne cite aucune ligne écrite à la
@@ -21,7 +21,7 @@ sorties citées en prose.
 
 Un bloc de transcript est un **oracle** : il dit ce qu'une commande rend. Un oracle qui
 n'est jamais rejoué se périme sans bruit. On lui donne donc la même garantie qu'au code
-d'`examples/` — un test qui rejoue la commande et compare octet à octet, à la
+d'`examples/` : un test qui rejoue la commande et compare octet à octet, à la
 normalisation près.
 
 ## Architecture
@@ -30,7 +30,7 @@ normalisation près.
 
 Chaque bloc gardé est précédé d'un commentaire MDX, invisible au rendu Docusaurus.
 Un commentaire HTML ne convient pas : Docusaurus compile ces pages en MDX, qui refuse
-`<!--` — le site ne se construit plus.
+`<!--` : le site ne se construit plus.
 
 ```markdown
 {/* rbs:transcript cmd="rbs new demo-api --database-url postgres://rbs:rbs@localhost:5432/demo" */}
@@ -63,7 +63,7 @@ la sortie comme dans le bloc attendu :
 - toute durée (`in 0.11s`, `en 1.2 s`), par `<durée>` ;
 - la version du CLI, par `<version>` ;
 - la version du moteur de base (`postgres 18.6`), par `<moteur>` ;
-- les séquences ANSI, effacées — le binaire est lancé sans TTY, il n'en écrit pas, mais
+- les séquences ANSI, effacées : le binaire est lancé sans TTY, il n'en écrit pas, mais
   la garantie ne coûte rien.
 
 La comparaison porte sur les lignes non vides, espaces de fin retirés.
@@ -81,7 +81,7 @@ une jumelle française qui dérive est une jumelle qui ment.
 ### Ce qui n'entre pas
 
 Le test ne rejoue pas les commandes des guides qui exigent un service tiers (un collecteur
-OTLP, un SMTP) : ces blocs restent hors garde, et la tâche 99 les traite autrement — en
+OTLP, un SMTP) : ces blocs restent hors garde, et la tâche 99 les traite autrement : en
 tirant leurs extraits d'un exemple compilé en CI plutôt qu'en les rejouant.
 
 ## Les trois tâches
@@ -94,8 +94,8 @@ prose ensemble sur `docs/docs/getting-started.md`, `docs/docs/cli/doctor.md`, le
 jumelles françaises et le JSON `docs/i18n/fr/…/cli/doctor.md`, puis marque ces blocs
 `base="oui"`.
 
-**99** installe `observability` sur `examples/newsletter-queue` — un projet déjà compilé
-en CI et déjà couvert par le test de non-dérive — met à jour ses deux `README` et fait
+**99** installe `observability` sur `examples/newsletter-queue` (un projet déjà compilé
+en CI et déjà couvert par le test de non-dérive) met à jour ses deux `README` et fait
 tirer aux deux guides leurs extraits de ce code, comme les autres pages le font déjà.
 
 ## Ce qui prouve que c'est fait

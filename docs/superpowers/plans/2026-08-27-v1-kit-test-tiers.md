@@ -3,7 +3,7 @@
 ## Constat
 
 `V1` ne peut pas être cochée par le projet : son critère nomme une personne extérieure,
-et la répétition à blanc du 2026-08-27 a montré ce qu'une répétition interne trouve —
+et la répétition à blanc du 2026-08-27 a montré ce qu'une répétition interne trouve :
 les frictions mécaniques, jamais les cognitives. Le geste qui reste est de faire jouer le
 parcours par un tiers. Il manque pour cela l'instrument : de quoi partir, quoi consigner,
 et à quelle condition la case se coche.
@@ -21,7 +21,7 @@ lecture de `docs/superpowers/` : `2026-08-27-v1-frictions.md` y décrit précis�
 murs que le test cherche à voir se dresser à nouveau.
 
 Le point d'entrée du testeur est l'accueil du dépôt, non le guide de démarrage. Depuis la
-correction de D1 et D2, le `README` ne porte plus le parcours mais y renvoie — savoir si
+correction de D1 et D2, le `README` ne porte plus le parcours mais y renvoie : savoir si
 un tiers suit ce renvoi fait partie de ce qui se mesure.
 
 ## Preuve

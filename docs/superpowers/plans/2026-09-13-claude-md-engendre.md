@@ -1,12 +1,12 @@
-# `CLAUDE.md` engendré — plan d'implémentation
+# `CLAUDE.md` engendré · plan d'implémentation
 
 > **Pour les agents :** SOUS-SKILL REQUIS : superpowers:executing-plans. Étapes à cocher (`- [ ]`).
 
 **But :** `rbs new` écrit un `CLAUDE.md` d'une ligne, `@AGENTS.md` ; `rbs upgrade` le crée
 s'il manque et ne réécrit jamais un existant.
 
-**Architecture :** deux constantes dans `crates/rbs-cli/src/agents.rs` — le nom du fichier
-et son contenu — lues par `new.rs` (écriture après `AGENTS.md`) et par `upgrade.rs`
+**Architecture :** deux constantes dans `crates/rbs-cli/src/agents.rs` (le nom du fichier
+et son contenu) lues par `new.rs` (écriture après `AGENTS.md`) et par `upgrade.rs`
 (`builder.create` seulement si `!builder.exists`). Pas de template du squelette : un
 `--template-dir` qui ne porte que le squelette doit recevoir le fichier comme il reçoit
 `AGENTS.md`, et `upgrade` a besoin du même contenu.
@@ -113,7 +113,7 @@ pub(crate) const CLAUDE_CONTENU: &str = "@AGENTS.md\n";
 - `cli/new.md` : transcriptions 21 → 22 fichiers (20 → 21 sous SQLite), liste des fichiers
   (`blog/CLAUDE.md`), « vingt » → « vingt-deux ».
 - `getting-started.md`, `tutorials/setup.md` : 21 → 22 fichiers.
-- `cli/upgrade.md` : ce que la commande écrit — plus un `CLAUDE.md` absent.
+- `cli/upgrade.md` : ce que la commande écrit : plus un `CLAUDE.md` absent.
 - [ ] `integration_docs` (rapide) vert ; `cd docs && npm run clear && npm run build` → 0.
 
 ### Tâche 5 : vérification et commit

@@ -1,4 +1,4 @@
-# F10 (suite) — Deux tests non portables révélés par la matrice
+# F10 (suite) · Deux tests non portables révélés par la matrice
 
 ## Constat
 
@@ -17,16 +17,16 @@ c'est son *sens* qui compte.
 
 ## Correctifs
 
-1. `new.rs` — analyser le manifeste et comparer `dependencies.rbs-core.path` au chemin
+1. `new.rs` : analyser le manifeste et comparer `dependencies.rbs-core.path` au chemin
    absolu attendu. Refabriquer l'attendu avec `toml_edit` aurait été tautologique : le
    test rejouerait le code testé. L'analyse est aussi plus forte que `contains`, puisqu'elle
    prouve au passage que le manifeste est du TOML valide.
-2. `templates.rs` — comparer des `Path` plutôt que des `String`.
+2. `templates.rs` : comparer des `Path` plutôt que des `String`.
 
 ## Preuve
 
 Non reproductible en local : ni runner ni émulation Windows. La non-régression se prouve
-sur macOS, le correctif se prouve en CI — ce pour quoi la matrice existe.
+sur macOS, le correctif se prouve en CI : ce pour quoi la matrice existe.
 
 La portée est close, elle n'est pas supposée : le job Windows exécute tous les tests non
 `ignored`, et exactement deux avaient échoué.

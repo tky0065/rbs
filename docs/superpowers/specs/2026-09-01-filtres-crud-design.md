@@ -24,7 +24,7 @@ Toutes les conditions se composent en **ET**. Il n'y a ni `or`, ni groupe imbriq
 `in` : c'est un moteur de requêtes qu'il faudrait alors engendrer, tester et borner contre
 les requêtes pathologiques.
 
-**La pagination reste en chaîne de requête** — `POST /articles/filter?page=2&per_page=50`.
+**La pagination reste en chaîne de requête** : `POST /articles/filter?page=2&per_page=50`.
 `Pagination` est un `FromRequestParts` (`crates/rbs-core/src/pagination.rs:73`) qui
 s'applique à n'importe quelle requête : la dupliquer dans le corps donnerait deux sources
 pour une même donnée.
@@ -34,14 +34,14 @@ pour une même donnée.
 Elle suit la règle du projet : au noyau ce qui n'a aucune raison de varier, au projet ce
 que l'utilisateur voudra lire et modifier.
 
-### `crates/rbs-core/src/filter.rs` — les opérateurs
+### `crates/rbs-core/src/filter.rs` · les opérateurs
 
 Trois types, dont aucun ne connaît de colonne ni d'entité :
 
 | Type | Rôle |
 |---|---|
 | `Comparison<T>` | `eq`, `gt`, `gte`, `lt`, `lte`, `is_null` sur un scalaire ordonné |
-| `TextMatch` | `eq`, `contains`, `is_null` — `contains` rend un `LIKE '%…%'`, dont la casse suit la collation du moteur |
+| `TextMatch` | `eq`, `contains`, `is_null` : `contains` rend un `LIKE '%…%'`, dont la casse suit la collation du moteur |
 | `Sort` | une liste de colonnes préfixées, `-` pour décroissant |
 
 Tous trois sont `Deserialize` et `ToSchema`. `Sort` ne fait qu'analyser la syntaxe du
@@ -53,11 +53,11 @@ une valeur nue vaut `eq`, un objet nomme ses opérateurs. `"published": true` et
 client écrit dans le cas courant. `"is_null": false` signifie « la colonne n'est pas nulle » ;
 sur une colonne non `optional`, l'opérateur reste accepté et ne retire rien.
 
-`rbs-core` est en `1.2.0`, **non publiée** — crates.io s'arrête à `1.1.0`. L'ajout, qui est
+`rbs-core` est en `1.2.0`, **non publiée** : crates.io s'arrête à `1.1.0`. L'ajout, qui est
 purement additif, entre dans la version en cours : ni montée de version ni note de
 migration.
 
-### `src/<module>/filter.rs` — les colonnes
+### `src/<module>/filter.rs` · les colonnes
 
 Le CLI engendre un septième fichier par feature. Il porte le type nommé d'après l'entité,
 dont chaque champ vient de `--fields` :
@@ -81,7 +81,7 @@ par la fonction `column_of` engendrée, qui nomme les colonnes acceptées.
 
 **La couche reste celle du repository** : `filter.rs` construit des conditions SeaORM, et
 `repository.rs` est son seul client. Le controller et le service ne font que transporter le
-type — la règle « seul le repository construit une requête » ne bouge pas.
+type : la règle « seul le repository construit une requête » ne bouge pas.
 
 ## Ce qui est filtrable
 
@@ -90,7 +90,7 @@ offert que sur `string` et `text`.
 
 Aucune restriction aux colonnes indexées : `published:bool` est l'exemple canonique du
 champ que l'on veut filtrer, et il n'est pas indexé. Le fichier engendré porte donc le
-commentaire qui énonce le coût — un filtre sur une colonne sans index parcourt la table,
+commentaire qui énonce le coût : un filtre sur une colonne sans index parcourt la table,
 `index` s'ajoute dans `--fields`.
 
 ## Le montage
@@ -109,7 +109,7 @@ engendrés existants en dépendent.
 ## Ce que la tâche traîne derrière elle
 
 - le `#[utoipa::path]` de la route, et le corps déclaré à l'ancre `<rbs:openapi>` ;
-- un scénario dans `templates/feature/tests.rs.jinja` : créer, filtrer, retrouver — lui
+- un scénario dans `templates/feature/tests.rs.jinja` : créer, filtrer, retrouver : lui
   aussi `#[ignore]`, comme ses voisins depuis la tâche 87 ;
 - les quatre projets d'`examples/` régénérés, `integration_examples` étant l'oracle ;
 - la page de documentation bilingue, dont les extraits sont tirés d'`examples/` et non

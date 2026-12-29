@@ -38,7 +38,7 @@ Du même endroit que pour [`rbs generate client`](./client.md), par le même cod
 `rbs new` écrit un troisième binaire, `src/bin/openapi.rs`, qui imprime ce que
 `ApiDoc::openapi()` rend. `rbs openapi export` lance `cargo run --quiet --bin openapi` à la
 racine du projet. La compilation du projet part sur la sortie d'erreur, pour que la sortie
-standard ne porte que le document — `rbs openapi export > openapi.json` et `--out
+standard ne porte que le document : `rbs openapi export > openapi.json` et `--out
 openapi.json` écrivent les mêmes octets.
 
 Le texte est analysé avant d'être écrit. Un binaire retouché pour imprimer autre chose
@@ -48,14 +48,14 @@ refuserait.
 ## Le contrat mémorisé
 
 Ce `cargo run` est une compilation complète en profil dev d'un projet Axum + SeaORM +
-utoipa — de l'ordre de la minute sur cible froide, et les trois commandes qui lisent le
+utoipa : de l'ordre de la minute sur cible froide, et les trois commandes qui lisent le
 contrat se tapent d'ordinaire l'une après l'autre. Le document est donc mémorisé sous
 `target/rbs/openapi.json`, à côté du condensat SHA-256 des sources qui l'ont produit,
 `target/rbs/openapi.sha256`. Sources inchangées, réponse immédiate.
 
 Le condensat couvre le chemin **et** le contenu de chaque fichier de `src/` et de
 `migration/src/`, plus `Cargo.lock`. Un fichier retouché, renommé ou supprimé le change,
-et une montée de dépendance aussi — elle déplace le contrat sans toucher une ligne du
+et une montée de dépendance aussi : elle déplace le contrat sans toucher une ligne du
 projet. `target/` est déjà ignoré par git et déjà effacé par `cargo clean`, et c'est le
 motif de cet emplacement plutôt qu'un répertoire à soi : il n'y a rien de nouveau à
 apprendre à nettoyer.
@@ -65,8 +65,8 @@ tronqué, une source illisible se soldent tous par une simple recompilation.
 
 `rbs openapi export` n'a délibérément pas de `--from` : c'est la commande qui *produit* le
 contrat, et lire un fichier pour en écrire un autre la réduirait à une copie. Quand il faut
-contourner le contrat mémorisé, ce qu'on veut est une recompilation — `rm -rf target/rbs`,
-ou `cargo clean` — et non un fichier à lire.
+contourner le contrat mémorisé, ce qu'on veut est une recompilation (`rm -rf target/rbs`,
+ou `cargo clean`) et non un fichier à lire.
 
 ## Figer le contrat
 

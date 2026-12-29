@@ -49,17 +49,17 @@ plan pour …/demo
 quoi que ce soit : un middleware de comptage se pose dans `// <rbs:layers>`, à une
 position qui suit `trace` et `request_id`, si bien qu'une requête qu'il refuse porte
 tout de même un identifiant de requête et atteint le journal ; et un second listener
-HTTP, lancé depuis `// <rbs:startup>`, se met à servir une route — `/metrics` — avant
+HTTP, lancé depuis `// <rbs:startup>`, se met à servir une route (`/metrics`) avant
 même que le listener de l'API ne se soit lié. `config/default.toml` a gagné une section
 `[observability]` qui porte le port de ce listener : `metrics_port = 9090`, distinct du
 `8080` de `server.port` à dessein, ce dont traite la section suivante. Les traces sont
-l'autre moitié de l'installation — elles quittent le processus par le noyau dès que
-`OTEL_EXPORTER_OTLP_ENDPOINT` nomme un collecteur — mais rien plus bas n'y touche ;
+l'autre moitié de l'installation (elles quittent le processus par le noyau dès que
+`OTEL_EXPORTER_OTLP_ENDPOINT` nomme un collecteur) mais rien plus bas n'y touche ;
 cette page traite des métriques de bout en bout.
 
 La séparation est délibérée, et c'est tout le sens du port de `config/default.toml` qui
 ne rejoint pas celui de `server.port` : les métriques publient la topologie interne du
-service — ses routes, leur volumétrie, sa version — à quiconque peut les atteindre, et
+service (ses routes, leur volumétrie, sa version) à quiconque peut les atteindre, et
 les exposer sur le port de l'API demanderait une règle de reverse-proxy à chaque
 déploiement pour les empêcher de fuir au-delà de la lisière. Donnez-leur plutôt un
 listener à elles, et la règle qui les garde internes devient une règle de pare-feu,
@@ -78,8 +78,8 @@ INFO   demo                démarrage  adresse=127.0.0.1:8080
 ```
 
 La preuve que les deux listeners sont levés avant que quoi que ce soit ne leur demande
-quoi que ce soit : la ligne des métriques s'affiche en premier — `// <rbs:startup>`
-s'exécute avant même que `router()` ne construise le `Router` de l'API — et la seconde
+quoi que ce soit : la ligne des métriques s'affiche en premier (`// <rbs:startup>`
+s'exécute avant même que `router()` ne construise le `Router` de l'API) et la seconde
 confirme l'API elle-même, sur le port que chaque tutoriel précédent a déjà employé.
 
 ## Vérifier
@@ -137,18 +137,18 @@ http_request_duration_seconds_count{method="GET",path="<hors route>"} 1
 ```
 
 La preuve de la même séparation, vue de l'autre côté : ce listener répond, dans le
-format que scrute Prometheus, et la réponse ne doit rien à `curl` qui la lit — rien ici
+format que scrute Prometheus, et la réponse ne doit rien à `curl` qui la lit : rien ici
 ne compte cette requête même, parce que le middleware ci-dessus n'est posé que sur le
 `Router` de l'API, jamais sur celui-ci. L'unique série présente est le `404` d'un
 instant plus tôt : `<hors route>`, une étiquette fixe plutôt que le chemin littéral
 qu'un scanner aurait tenté, est ce qui empêche une requête sans route d'ouvrir une série
-qui lui soit propre — la propriété que garde à dessein le test de la section suivante,
+qui lui soit propre : la propriété que garde à dessein le test de la section suivante,
 pour les routes qui, elles, existent.
 
 ## Ce qui a été installé
 
 Trois extraits, lus depuis
-[`examples/newsletter-queue`](https://github.com/tky0065/rbs/tree/main/examples/newsletter-queue) —
+[`examples/newsletter-queue`](https://github.com/tky0065/rbs/tree/main/examples/newsletter-queue) :
 la même commande montrée plus haut, lancée sur un projet compilé en CI. Rien ici n'est
 propre au domaine : un projet ne portant qu'`observability` écrit les trois mêmes
 fichiers.
@@ -156,8 +156,8 @@ fichiers.
 ### La configuration
 
 `add observability` écrit une seule clé nouvelle, `metrics_port`, volontairement
-distincte de `server.port` : les métriques publient la topologie interne du service — ses
-routes, son trafic, ses versions — et les poser sur le port de l'API demanderait à chaque
+distincte de `server.port` : les métriques publient la topologie interne du service (ses
+routes, son trafic, ses versions) et les poser sur le port de l'API demanderait à chaque
 déploiement une règle de reverse-proxy pour les cacher.
 
 ```toml file=examples/newsletter-queue/config/default.toml region=metriques
@@ -170,13 +170,13 @@ déploiement une règle de reverse-proxy pour les cacher.
 
 `bind` est la seule étape faillible de toute l'installation : un `metrics_port` qui
 entre en collision avec `server.port`, ou avec tout autre écoute déjà prise, échoue
-ici — avant que le listener de l'API lui-même ne se lie, et avec un message qui nomme
+ici : avant que le listener de l'API lui-même ne se lie, et avec un message qui nomme
 l'adresse qui n'aurait pas pu s'ouvrir.
 
 ### Le garde-fou de la cardinalité
 
 Chaque série ci-dessus porte `path`, et chacune d'elles a lu `<hors route>` plutôt que
-`/metrics` ou `/health` littéralement — cette discipline, une route à paramètre en
+`/metrics` ou `/health` littéralement : cette discipline, une route à paramètre en
 dépend tout autant, et elle n'est pas optionnelle : étiquetez une série par l'adresse
 qu'un appelant a réellement tapée, et `/articles/{id}` ouvre une série par article jamais
 demandé plutôt qu'une seule pour la route. Un collecteur a une limite dure au nombre de
@@ -188,7 +188,7 @@ quelques mois, dès que cette discipline se relâche.
 
 ## Pour aller plus loin
 
-- [Observabilité](../guides/observability.md) couvre les traces en entier — l'export
+- [Observabilité](../guides/observability.md) couvre les traces en entier : l'export
   que la configuration de cette page n'a jamais activé, et comment il se compose avec
   l'abonné que le noyau installe.
 - [Logs](../guides/logs.md) couvre l'abonné sur lequel les traces se greffent, et le

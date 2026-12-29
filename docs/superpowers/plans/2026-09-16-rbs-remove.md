@@ -1,10 +1,10 @@
-# `rbs remove <fragment>` — plan d'implémentation
+# `rbs remove <fragment>` · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Désinstaller un fragment posé par `rbs add` — fichiers, ancres, migration, dépendances, sections de configuration, métadonnées — en refusant plutôt qu'en devinant.
+**Goal:** Désinstaller un fragment posé par `rbs add` (fichiers, ancres, migration, dépendances, sections de configuration, métadonnées) en refusant plutôt qu'en devinant.
 
-**Architecture:** La décision structurante est la bascule de `plan::File.after` de `String` vers `Option<String>`, qui fait entrer l'absence au cœur du plan : la porte des conflits, la restauration tout-ou-rien, l'affichage et l'idempotence la traversent sans être élargis. Par-dessus, `src/remove/{mod,desinstallation}.rs` est le miroir d'`add/{mod,installation}.rs` — `mod` lit, refuse et rend un `Planned` ; `desinstallation` parcourt le manifeste du fragment à l'envers.
+**Architecture:** La décision structurante est la bascule de `plan::File.after` de `String` vers `Option<String>`, qui fait entrer l'absence au cœur du plan : la porte des conflits, la restauration tout-ou-rien, l'affichage et l'idempotence la traversent sans être élargis. Par-dessus, `src/remove/{mod,desinstallation}.rs` est le miroir d'`add/{mod,installation}.rs` : `mod` lit, refuse et rend un `Planned` ; `desinstallation` parcourt le manifeste du fragment à l'envers.
 
 **Tech Stack:** Rust 1.98, `toml_edit`, `minijinja`, `clap`, `thiserror`, `assert_cmd`, `tempfile`, `testcontainers`.
 
@@ -15,34 +15,33 @@
 - **Branche** : `remove-fragment`. Jamais de commit sur `main`.
 - **Commits** : Conventional Commits, sujet en français, verbe en tête au présent, sans
   majuscule ni point final. Le `CLAUDE.md` dit « à l'impératif », mais la pratique du dépôt
-  est l'indicatif de troisième personne — le sujet décrit *ce que le commit fait au dépôt*.
+  est l'indicatif de troisième personne : le sujet décrit *ce que le commit fait au dépôt*.
   Sur tous les verbes irréguliers du corpus : `rend` (41), `fait` (26), `dit` (20),
   `inscrit` (15), `lit` (14), `écrit` (10), `met` (7), et jamais `rends`, `fais` ni `dis`.
   Suivre le corpus, pas la lettre. Aucun identifiant de tâche, aucun renvoi à un fichier de suivi, aucune ligne `Co-Authored-By` ni `Claude-Session`. Le corps porte le *pourquoi* et un intertitre `Vérifications :` avec les commandes réellement lancées et leurs chiffres.
-- **Noms de tests en anglais**, `snake_case`, phrase complète — `a_conflict_rejects_the_plan_before_the_first_write`. Commentaires et documentation en français.
+- **Noms de tests en anglais**, `snake_case`, phrase complète : `a_conflict_rejects_the_plan_before_the_first_write`. Commentaires et documentation en français.
 - **Commentaires** : le *pourquoi*, jamais le *quoi*. `#![warn(missing_docs)]` ne concerne que `rbs-core`, pas `rbs-cli`.
 - **Bloquant en CI**, à relancer à chaque tâche : `cargo fmt --all --check` et `cargo clippy --workspace --all-targets -- -D warnings`.
 - **Aucune conversation avec la base** dans tout le code de `remove`.
 - **Aucun scan des références** depuis le code de l'utilisateur.
 - **Aucune template modifiée** : `integration_examples` doit rester vert sans régénération d'`examples/`.
 - Toolchain locale possiblement en retard sur la CI : `rustup update` avant la passe finale.
-- **Preuve que les tests discriminent.** Un rouge obtenu par une fonction absente — « la
-  fonction n'existe pas encore », donc une erreur de compilation — ne prouve rien de la
+- **Preuve que les tests discriminent.** Un rouge obtenu par une fonction absente (« la
+  fonction n'existe pas encore », donc une erreur de compilation) ne prouve rien de la
   qualité des assertions. Pour chaque comportement neuf, le rapport doit porter une
   **mutation délibérée** : casser l'implémentation d'une manière qui **laisse le code
   compiler**, lancer le test couvrant, coller sa sortie rouge réelle, restaurer. C'est le
-  standard du dépôt — plusieurs entrées de son backlog portent un « rouge prouvé » obtenu
+  standard du dépôt : plusieurs entrées de son backlog portent un « rouge prouvé » obtenu
   ainsi. Une mutation qui casse la compilation ne compte pas.
 - **Les sorties de commandes se collent, ne s'affirment pas.** `cargo fmt --all --check` et
   `cargo clippy --workspace --all-targets -- -D warnings` déclarés verts en prose, sans
-  trace, sont un constat de revue. **Une commande qui n'émet rien quand tout va bien —
-  `cargo fmt --all --check` en premier lieu — n'a pas de sortie à coller : prouve-la par son
+  trace, sont un constat de revue. **Une commande qui n'émet rien quand tout va bien (  `cargo fmt --all --check` en premier lieu) n'a pas de sortie à coller : prouve-la par son
   code de retour**, `cargo fmt --all --check; echo "exit: $?"`, et colle ces deux lignes.
   « Silencieux, code de sortie 0 » écrit en prose n'est pas une trace, c'est une affirmation.
 - **Un wrapper de `Builder` reçoit ses propres tests, au niveau `Builder`.** Tester la
   fonction pure qu'il appelle ne suffit pas : le wrapper calcule un statut, propage des
   erreurs et projette sur `files()`, et rien de tout cela n'est exercé par un test de la
-  couche du dessous. Le précédent du dépôt est établi — `Builder::supprimer` en a trois,
+  couche du dessous. Le précédent du dépôt est établi : `Builder::supprimer` en a trois,
   `Builder::retirer_lignes` en a cinq. Au minimum : un retrait effectif à `Status::AFaire`,
   un retrait sans effet à `Status::DejaFait`, et la propagation de l'erreur spécifique.
 - **Une mutation par comportement neuf**, pas une par tâche. Le chemin de succès, le
@@ -60,7 +59,7 @@
 
 **Interfaces:**
 - Consomme : rien.
-- Produit : `File.after: Option<String>` — `None` signifie *ce fichier ne doit plus exister*. `combined_status(origin: Option<&str>, after: Option<&str>) -> Status`. `Builder::project_onto(path, before, after: Option<String>, statut)`.
+- Produit : `File.after: Option<String>` : `None` signifie *ce fichier ne doit plus exister*. `combined_status(origin: Option<&str>, after: Option<&str>) -> Status`. `Builder::project_onto(path, before, after: Option<String>, statut)`.
 
 Refactor pur : aucun comportement existant ne change, tous les appelants rendent `Some(...)`. Les vingt-huit assertions `plan.files()[0].after` de `plan/mod.rs` deviennent `.after.as_deref()`.
 
@@ -128,7 +127,7 @@ fn a_removal_rolled_back_restores_the_file() {
 - [ ] **Step 2: Lancer le test et le voir échouer**
 
 Run: `cargo test -p rbs-cli --lib -- plan::application::tests::a_file_projected_absent_is_removed_from_disk`
-Expected: FAIL à la compilation — `expected String, found Option<_>` sur le champ `after`.
+Expected: FAIL à la compilation : `expected String, found Option<_>` sur le champ `after`.
 
 - [ ] **Step 3: Basculer le type**
 
@@ -186,12 +185,12 @@ fn write(&mut self, root: &Path, file: &File) -> io::Result<()> {
 
 `Log::undo` ne bouge pas : il restaure déjà `Some` par écriture et `None` par `remove_file`.
 
-Tous les autres appelants — `Builder::create`, `insert`, `patch`, les helpers de test de `json.rs` et `render.rs` — passent `Some(...)`. Les assertions `.after` de `plan/mod.rs` deviennent `.after.as_deref()`.
+Tous les autres appelants (`Builder::create`, `insert`, `patch`, les helpers de test de `json.rs` et `render.rs`) passent `Some(...)`. Les assertions `.after` de `plan/mod.rs` deviennent `.after.as_deref()`.
 
 - [ ] **Step 4: Lancer les tests et les voir passer**
 
 Run: `cargo test -p rbs-cli --lib`
-Expected: PASS — 1569 passés, 0 échoué (les 1567 d'avant plus les deux neufs).
+Expected: PASS : 1569 passés, 0 échoué (les 1567 d'avant plus les deux neufs).
 
 - [ ] **Step 5: Lint puis commit**
 
@@ -263,7 +262,7 @@ fn an_already_absent_file_makes_the_removal_a_no_op() {
 - [ ] **Step 2: Lancer et voir échouer**
 
 Run: `cargo test -p rbs-cli --lib -- plan::tests::a_file_matching_its_render_is_removed_without_force`
-Expected: FAIL — `no method named 'supprimer' found for struct 'Builder'`.
+Expected: FAIL : `no method named 'supprimer' found for struct 'Builder'`.
 
 - [ ] **Step 3: Implémenter**
 
@@ -329,7 +328,7 @@ git commit -m "feat(plan): planifie le retrait d'un fichier conforme à son rend
 - Test: `crates/rbs-cli/src/anchors.rs` (module `tests`)
 
 **Interfaces:**
-- Consomme : `line_of`, `Missing`, `Anchor` — existants.
+- Consomme : `line_of`, `Missing`, `Anchor` : existants.
 - Produit : `anchors::retire(source: &str, anchor: &Anchor, lines: &[String]) -> Result<String, Missing>`.
 
 Symétrique d'`insert`, mais sans la branche `sorted` : retirer une ligne d'un bloc trié le laisse trié.
@@ -382,7 +381,7 @@ fn a_missing_anchor_is_reported() {
 - [ ] **Step 2: Lancer et voir échouer**
 
 Run: `cargo test -p rbs-cli --lib -- anchors::tests::the_named_line_leaves_and_its_neighbours_stay`
-Expected: FAIL — `cannot find function 'retire' in this scope`.
+Expected: FAIL : `cannot find function 'retire' in this scope`.
 
 - [ ] **Step 3: Implémenter**
 
@@ -440,7 +439,7 @@ git commit -m "feat(anchors): retire d'un bloc les lignes qu'un fragment y avait
 
 ### Task 4: `Builder::retirer_lignes`
 
-> **Correction du contrôleur (R5) — effet de bord obligatoire.** Ajouter une variante à
+> **Correction du contrôleur (R5) : effet de bord obligatoire.** Ajouter une variante à
 > `Effect` ou à `PatchToml` casse aussitôt le `match` exhaustif de
 > `From<&Effect> for EffectJson` (`crates/rbs-cli/src/plan/json.rs`), et le projet ne
 > compile plus. Pose donc dans le même commit le **bras minimal** de sérialisation, sans
@@ -455,7 +454,7 @@ git commit -m "feat(anchors): retire d'un bloc les lignes qu'un fragment y avait
 - Consomme : `anchors::retire` (tâche 3), `File.after: Option<String>` (tâche 1).
 - Produit : `Effect::RetirerLignes { anchor: Anchor, lines: Vec<String> }` ; `Builder::retirer_lignes(&mut self, anchor: Anchor, lines: &[String]) -> Result<(), Error>`.
 
-Une ancre optionnelle dont le fichier porteur manque n'est pas une faute : il n'y a rien à retirer, et c'est un succès silencieux — non une `Sautee`, qui sert à annoncer un bloc *à coller*.
+Une ancre optionnelle dont le fichier porteur manque n'est pas une faute : il n'y a rien à retirer, et c'est un succès silencieux : non une `Sautee`, qui sert à annoncer un bloc *à coller*.
 
 - [ ] **Step 1: Écrire les tests qui échouent**
 
@@ -495,7 +494,7 @@ fn an_optional_anchor_without_its_file_removes_nothing() {
 - [ ] **Step 2: Lancer et voir échouer**
 
 Run: `cargo test -p rbs-cli --lib -- plan::tests::a_planned_removal_drops_the_line_from_the_projected_file`
-Expected: FAIL — `no method named 'retirer_lignes'`.
+Expected: FAIL : `no method named 'retirer_lignes'`.
 
 - [ ] **Step 3: Implémenter**
 
@@ -563,7 +562,7 @@ git commit -m "feat(plan): planifie le retrait de lignes d'une ancre"
 
 ### Task 5: Les trois inverses du manifeste Cargo
 
-> **Correction du contrôleur (R5) — effet de bord obligatoire.** Ajouter une variante à
+> **Correction du contrôleur (R5) : effet de bord obligatoire.** Ajouter une variante à
 > `Effect` ou à `PatchToml` casse aussitôt le `match` exhaustif de
 > `From<&Effect> for EffectJson` (`crates/rbs-cli/src/plan/json.rs`), et le projet ne
 > compile plus. Pose donc dans le même commit le **bras minimal** de sérialisation, sans
@@ -576,7 +575,7 @@ git commit -m "feat(plan): planifie le retrait de lignes d'une ancre"
 - Test: `crates/rbs-cli/src/metadata.rs` (module `tests`)
 
 **Interfaces:**
-- Consomme : `parse`, `enable_feature` — existants.
+- Consomme : `parse`, `enable_feature` : existants.
 - Produit :
   - `metadata::remove_feature(text: &str, feature: &str, name: &str) -> Result<Option<String>, Error>`
   - `metadata::remove_dependency(text: &str, dep: &str, name: &str) -> Result<Option<String>, Error>`
@@ -640,7 +639,7 @@ fn a_feature_leaves_a_dependency_and_its_siblings_stay() {
 - [ ] **Step 2: Lancer et voir échouer**
 
 Run: `cargo test -p rbs-cli --lib -- metadata::tests::the_feature_leaves_the_array_and_the_others_keep_their_order`
-Expected: FAIL — `cannot find function 'remove_feature'`.
+Expected: FAIL : `cannot find function 'remove_feature'`.
 
 - [ ] **Step 3: Implémenter**
 
@@ -736,7 +735,7 @@ git commit -m "feat(metadata): inverse l'inscription d'une feature, d'une dépen
 
 ### Task 6: Le retrait d'une section de configuration
 
-> **Correction du contrôleur (R5) — effet de bord obligatoire.** Ajouter une variante à
+> **Correction du contrôleur (R5) : effet de bord obligatoire.** Ajouter une variante à
 > `Effect` ou à `PatchToml` casse aussitôt le `match` exhaustif de
 > `From<&Effect> for EffectJson` (`crates/rbs-cli/src/plan/json.rs`), et le projet ne
 > compile plus. Pose donc dans le même commit le **bras minimal** de sérialisation, sans
@@ -779,7 +778,7 @@ fn an_absent_section_rewrites_nothing() {
 - [ ] **Step 2: Lancer et voir échouer**
 
 Run: `cargo test -p rbs-cli --lib -- plan::text::tests::the_section_leaves_and_the_rest_of_the_document_survives`
-Expected: FAIL — `cannot find function 'remove_section'`.
+Expected: FAIL : `cannot find function 'remove_section'`.
 
 - [ ] **Step 3: Implémenter**
 
@@ -819,12 +818,12 @@ git commit -m "feat(plan): retire d'un document de configuration la section d'un
 ### Task 7: Les nouvelles variantes en JSON
 
 > **Correction du contrôleur (R5).** Les bras de sérialisation des variantes ont déjà été
-> posés, au minimum, par les tâches qui les ont introduites — sans quoi elles n'auraient pas
+> posés, au minimum, par les tâches qui les ont introduites, sans quoi elles n'auraient pas
 > compilé. Ton travail ici est donc : **les tests** qui les gardent, les variantes de
 > `PatchTomlJson` qui manqueraient encore, et la vérification que chaque bras rend bien le
 > nom attendu. Ne t'étonne pas de trouver le code déjà en place ; vérifie-le.
 
-> **Correction du contrôleur (R3) — prime sur le code de l'étape 1 ci-dessous.**
+> **Correction du contrôleur (R3) : prime sur le code de l'étape 1 ci-dessous.**
 > Le helper `json_of(&[Action…])` **n'existe pas**. Le module de tests de
 > `crates/rbs-cli/src/plan/json.rs` construit par `minimal_plan(effect, statut)` puis
 > `document(&plan)`, qui rend un `serde_json::Value`. Suis cet idiome : assertions sur
@@ -864,7 +863,7 @@ fn each_removal_effect_carries_its_name_in_the_document() {
 - [ ] **Step 2: Lancer et voir échouer**
 
 Run: `cargo test -p rbs-cli --lib -- plan::json::tests::each_removal_effect_carries_its_name_in_the_document`
-Expected: FAIL — `non-exhaustive patterns` sur `From<&Effect> for EffectJson`, le `match` ne couvrant pas les variantes neuves.
+Expected: FAIL : `non-exhaustive patterns` sur `From<&Effect> for EffectJson`, le `match` ne couvrant pas les variantes neuves.
 
 - [ ] **Step 3: Implémenter**
 
@@ -907,9 +906,9 @@ git commit -m "feat(plan): sérialise les effets de retrait dans le document JSO
 
 ---
 
-### Task 8: `remove::desinstallation` — le parcours inverse du manifeste
+### Task 8: `remove::desinstallation` · le parcours inverse du manifeste
 
-> **Correction du contrôleur (R10) — un fichier `if_absent` ne se supprime JAMAIS.**
+> **Correction du contrôleur (R10) : un fichier `if_absent` ne se supprime JAMAIS.**
 > Mon texte disait qu'il « est traité comme les autres : il a été posé ou il ne l'a pas
 > été ». C'est faux, et une revue l'a prouvé : `docker/config/production.toml.jinja` et
 > `project/config/production.toml.jinja` sont identiques octet pour octet, donc le rendu
@@ -917,18 +916,18 @@ git commit -m "feat(plan): sérialise les effets de retrait dans le document JSO
 > `--force` un fichier que le squelette écrit sur tout projet. Pire, `docker-compose.yml`
 > est `if_absent` lui aussi, et `mail` comme `redis` y insèrent leurs services : le
 > supprimer emporterait le travail d'autres fragments installés.
-> `if_absent` veut dire « ne le pose que s'il manque » — le fragment y désavoue la
+> `if_absent` veut dire « ne le pose que s'il manque » : le fragment y désavoue la
 > paternité du fichier quand il préexiste, et le retrait ne peut pas savoir lequel des deux
 > cas s'est produit. **Ces fichiers sont signalés dans `laissees`, comme les variables
 > d'environnement, jamais supprimés.**
 
-> **Correction du contrôleur (R8) — le point de montage ne se supprime jamais.**
+> **Correction du contrôleur (R8) : le point de montage ne se supprime jamais.**
 > `installation::ouvre_le_point_de_montage` crée `src/modules/mod.rs` s'il manque, puis y
 > insère `pub mod <feature>;`. L'inverse s'arrête à la ligne : **retire le `pub mod`, ne
 > supprime jamais le fichier**, même s'il devient vide. D'autres fragments et les CRUD
 > engendrés y vivent aussi, et `lib.rs` porte un `mod modules;` qu'un fichier supprimé
 > casserait, là où un fichier vide ne gêne personne. Corollaire pour l'ordre : aucune ancre
-> que tu vides ne vit dans un fichier que le même plan supprime — les ancres sont dans le
+> que tu vides ne vit dans un fichier que le même plan supprime : les ancres sont dans le
 > squelette, les fichiers supprimés appartiennent au fragment. Si tu rencontres un contre
 > -exemple, arrête-toi et signale-le plutôt que de deviner.
 
@@ -1116,20 +1115,20 @@ fn two_migrations_of_the_same_suffix_stop_the_command() {
 - [ ] **Step 2: Lancer et voir échouer**
 
 Run: `cargo test -p rbs-cli --lib -- remove::desinstallation`
-Expected: FAIL — le module n'existe pas.
+Expected: FAIL : le module n'existe pas.
 
 - [ ] **Step 3: Implémenter**
 
 `actions` parcourt le manifeste dans cet ordre, miroir d'`installation::actions` :
 
-1. **Les fichiers** — `a_deposer` rendu public à `crate` depuis `add::installation`, ou son jumeau local. Chaque destination est rendue puis `builder.supprimer(&destination, &rendu)`. Un fichier `if_absent` est traité comme les autres : il a été posé ou il ne l'a pas été, et `supprimer` rend `DejaFait` dans le second cas.
-2. **La migration** — `migration_de` ; si trouvée, `builder.supprimer(&path, &rendu)` puis, pour chaque `mount::for_migration(&module)`, `builder.retirer_lignes(mount.anchor, &mount.lines)`.
-3. **Les ancres** — pour chaque `DeclaredInsertion`, la ligne rendue puis `builder.retirer_lignes`. `before` n'est pas vérifié : il garde une insertion, pas un retrait.
-4. **Les dépendances** — pour chaque `DeclaredDependency` absente de `reclamees.dependencies`, `PatchToml::RetirerDependance`. Sinon, une ligne dans `laissees`.
-5. **Les features cargo** — pour chaque `(crate, PatchCrate)`, chaque feature absente de `reclamees.cargo[crate]` donne `PatchToml::RetirerFeatureADependance`. La crate elle-même n'est jamais retirée par ce chemin.
-6. **Les sections de configuration** — `builder.retirer_section(&section.file, &section.section)`.
-7. **Les variables d'environnement** — **rien**, une ligne dans `laissees` par variable.
-8. **La métadonnée** — `PatchToml::RetirerFeature(name)`.
+1. **Les fichiers** : `a_deposer` rendu public à `crate` depuis `add::installation`, ou son jumeau local. Chaque destination est rendue puis `builder.supprimer(&destination, &rendu)`. Un fichier `if_absent` est traité comme les autres : il a été posé ou il ne l'a pas été, et `supprimer` rend `DejaFait` dans le second cas.
+2. **La migration** : `migration_de` ; si trouvée, `builder.supprimer(&path, &rendu)` puis, pour chaque `mount::for_migration(&module)`, `builder.retirer_lignes(mount.anchor, &mount.lines)`.
+3. **Les ancres**, pour chaque `DeclaredInsertion`, la ligne rendue puis `builder.retirer_lignes`. `before` n'est pas vérifié : il garde une insertion, pas un retrait.
+4. **Les dépendances**, pour chaque `DeclaredDependency` absente de `reclamees.dependencies`, `PatchToml::RetirerDependance`. Sinon, une ligne dans `laissees`.
+5. **Les features cargo**, pour chaque `(crate, PatchCrate)`, chaque feature absente de `reclamees.cargo[crate]` donne `PatchToml::RetirerFeatureADependance`. La crate elle-même n'est jamais retirée par ce chemin.
+6. **Les sections de configuration** : `builder.retirer_section(&section.file, &section.section)`.
+7. **Les variables d'environnement** : **rien**, une ligne dans `laissees` par variable.
+8. **La métadonnée** : `PatchToml::RetirerFeature(name)`.
 
 - [ ] **Step 4: Lancer et voir passer**
 
@@ -1146,11 +1145,11 @@ git commit -m "feat(remove): parcourt à l'envers ce que le manifeste d'un fragm
 
 ---
 
-### Task 9: `remove::mod` — les quatre refus
+### Task 9: `remove::mod` · les quatre refus
 
 > **Correction du contrôleur (R2).** `Retires.migration` (tâche 8) est un
-> `Option<String>` — le chemin du fichier retrouvé ; `Planned.migration` ci-dessous est un
-> `bool` — le rapport n'a besoin que de savoir s'il faut avertir. `plan_for` convertit par
+> `Option<String>` : le chemin du fichier retrouvé ; `Planned.migration` ci-dessous est un
+> `bool` : le rapport n'a besoin que de savoir s'il faut avertir. `plan_for` convertit par
 > `.is_some()`. Les deux types divergent à dessein.
 
 **Files:**
@@ -1246,11 +1245,11 @@ fn a_second_removal_does_nothing() {
 - [ ] **Step 2: Lancer et voir échouer**
 
 Run: `cargo test -p rbs-cli --lib -- remove::tests`
-Expected: FAIL — `cannot find function 'plan_for' in module 'remove'`.
+Expected: FAIL : `cannot find function 'plan_for' in module 'remove'`.
 
 - [ ] **Step 3: Implémenter**
 
-Les dépendants se calculent en lisant le `feature.toml` de chaque fragment installé et en gardant ceux dont `feature.requires` contient le partant, **puis en propageant jusqu'au point fixe** : `webhooks` exige `auth`, qui exige `mail`, donc retirer `mail` nomme les deux. La fermeture transitive et non le seul cercle direct — nommer `auth` sans nommer `webhooks` enverrait l'utilisateur retirer `auth`, pour se heurter aussitôt à un second refus qu'on savait venir.
+Les dépendants se calculent en lisant le `feature.toml` de chaque fragment installé et en gardant ceux dont `feature.requires` contient le partant, **puis en propageant jusqu'au point fixe** : `webhooks` exige `auth`, qui exige `mail`, donc retirer `mail` nomme les deux. La fermeture transitive et non le seul cercle direct : nommer `auth` sans nommer `webhooks` enverrait l'utilisateur retirer `auth`, pour se heurter aussitôt à un second refus qu'on savait venir.
 
 - [ ] **Step 4: Lancer et voir passer**
 
@@ -1269,16 +1268,16 @@ git commit -m "feat(remove): refuse avant d'écrire ce qu'un dépendant exige en
 
 ### Task 10: Le branchement de la commande
 
-> **Correction du contrôleur (R11) — `remove::Error` n'est pas encore classée.**
+> **Correction du contrôleur (R11) : `remove::Error` n'est pas encore classée.**
 > La tâche 9 a signalé, sans l'implémenter, que `remove::Error` ne porte ni `Codee` ni
-> `Classee` : ni son brief ni celui-ci ne les mentionnaient. **Tu en as besoin** — c'est toi
+> `Classee` : ni son brief ni celui-ci ne les mentionnaient. **Tu en as besoin** : c'est toi
 > qui câbles `--json` et l'appel `echec(&error, error.remedy(), json)` de `lib.rs`, qui
 > exigent un code stable en `snake_case` et une famille de sortie. Implémente-les sur le
 > modèle d'`add::Error`, et vérifie que chaque variante reçoit le bon code de sortie :
 > `Faute` (1) pour ce que le projet porte, `Usage` (2) pour un mauvais appel, `Environnement`
 > (3) pour un fichier illisible ou un service injoignable.
 
-> **Correction du contrôleur (R9) — un commentaire qui ment, trouvé par une revue.**
+> **Correction du contrôleur (R9) : un commentaire qui ment, trouvé par une revue.**
 > Le doc-commentaire de `Builder::retirer_section` (`crates/rbs-cli/src/plan/mod.rs`, vers
 > la ligne 650) affirme que « les tests de `text::remove_section` en prouvent déjà le
 > contrat ». C'est faux et cela a été établi : le wrapper a depuis ses trois tests propres,
@@ -1288,20 +1287,20 @@ git commit -m "feat(remove): refuse avant d'écrire ce qu'un dépendant exige en
 > affirmation. Ce dépôt a déjà dû nettoyer une fois des commentaires devenus faux ; ils ne
 > doivent pas revenir par cette porte.
 
-> **Correction du contrôleur (R7) — trouvé par une revue, hors de son diff.**
+> **Correction du contrôleur (R7) : trouvé par une revue, hors de son diff.**
 > `Plan::bilan` (`crates/rbs-cli/src/plan/mod.rs`) classe chaque fichier écrit en *créé* ou
 > *modifié* selon `before.is_some()`, sans connaître la suppression. Le bilan que tu
 > affiches annoncerait donc un fichier **supprimé** comme « modifié ». Corrige `bilan` pour
-> compter les suppressions à part, et dis-les dans le bilan de `remove` — un utilisateur à
+> compter les suppressions à part, et dis-les dans le bilan de `remove` : un utilisateur à
 > qui l'on annonce « 7 fichiers modifiés » après une désinstallation est mal renseigné.
 
 > **Correction du contrôleur (R6).** La tâche 2 a posé deux `#[allow(dead_code)]`
-> — sur `Builder::supprimer` (`plan/mod.rs`) et `Effect::Supprimer` (`plan/action.rs`) —
+> : sur `Builder::supprimer` (`plan/mod.rs`) et `Effect::Supprimer` (`plan/action.rs`) :
 > parce que rien ne les appelait encore. **C'est ta tâche qui câble l'appel : retire-les.**
 > Recense-les par `grep -rn 'allow(dead_code)' crates/rbs-cli/src --include='*.rs'` et
 > retire-les tous. **Piège à éviter** : ce grep remonte aussi `anchors.rs` vers la ligne
 > 1346, où un test préexistant manipule et assertionne la *chaîne littérale*
-> `"#[allow(dead_code)]"` — il n'a rien à voir avec notre séquence et **ne doit pas être
+> `"#[allow(dead_code)]"` : il n'a rien à voir avec notre séquence et **ne doit pas être
 > touché**. Au dernier relevé (fin de la tâche 4) les attributs réels étaient au nombre de
 > cinq : `plan/mod.rs` sur `supprimer` et `retirer_lignes`, `plan/action.rs` sur
 > `Effect::Supprimer` et `Effect::RetirerLignes`, `anchors.rs` sur `retire`. Les tâches 5 à
@@ -1309,10 +1308,10 @@ git commit -m "feat(remove): refuse avant d'écrire ce qu'un dépendant exige en
 > `#[allow(dead_code)]` oublié avec un commentaire devenu faux est un défaut que ce dépôt a
 > déjà dû nettoyer une fois ; il ne doit pas revenir par cette porte.
 
-> **Correction du contrôleur (R1) — prime sur l'étape 1 ci-dessous.**
+> **Correction du contrôleur (R1) : prime sur l'étape 1 ci-dessous.**
 > Le test `a_dry_run_writes_nothing` **ne va pas ici** : il appelle `empreinte` et
 > `assert_intact`, qui vivent dans `crates/rbs-cli/tests/common/mod.rs` et ne sont
-> atteignables que depuis un test d'intégration — `src/lib.rs` n'en a aucun équivalent.
+> atteignables que depuis un test d'intégration : `src/lib.rs` n'en a aucun équivalent.
 > Il est déplacé en tâche 11. Cette tâche ne garde que le test de parsing clap, et sa
 > ligne `Test:` se lit `crates/rbs-cli/src/cli.rs` seul.
 
@@ -1357,7 +1356,7 @@ fn a_dry_run_writes_nothing() {
 - [ ] **Step 2: Lancer et voir échouer**
 
 Run: `cargo test -p rbs-cli --lib -- cli::tests::the_removal_takes_the_same_flags_as_the_installation`
-Expected: FAIL — `no variant named 'Remove'`.
+Expected: FAIL : `no variant named 'Remove'`.
 
 - [ ] **Step 3: Implémenter**
 
@@ -1418,23 +1417,23 @@ git commit -m "feat(cli): branche la commande de retrait d'une feature"
 
 ---
 
-### Task 11: La preuve — un projet qui compile après le retrait
+### Task 11: La preuve · un projet qui compile après le retrait
 
-> **Correction du contrôleur (R12) — le test doit prouver plus que la compilation.**
+> **Correction du contrôleur (R12) : le test doit prouver plus que la compilation.**
 > Une revue a établi qu'un retrait pourtant propre faisait **échouer `rbs doctor`** : la
 > feature quittait le manifeste sans que l'inventaire d'`AGENTS.md` soit rafraîchi, et
-> `doctor/agents.rs` compare les deux. La tâche 10 l'a corrigé — mais ce test-ci est le seul
+> `doctor/agents.rs` compare les deux. La tâche 10 l'a corrigé, mais ce test-ci est le seul
 > témoin permanent possible, et il ne lançait pas `doctor`.
 > **Ajoute-le** : après le retrait, lance `rbs doctor` sur le projet engendré et exige un
 > succès. Un projet qui vient de subir un retrait propre doit se diagnostiquer sans faute,
 > pas seulement compiler. Sans ce témoin, la garde qu'on vient de poser se redégraderait en
-> silence — c'est le défaut que cette séquence a déjà rencontré trois fois.
+> silence : c'est le défaut que cette séquence a déjà rencontré trois fois.
 
 > **Correction du contrôleur (R1).** Cette tâche reçoit en plus le test
 > `a_dry_run_writes_nothing` que la tâche 10 ne pouvait pas porter, **sans `#[ignore]`** :
 > il ne compile pas le projet engendré, donc il tourne sur chaque PR. Il pose un projet,
 > lance `rbs remove cors --dry-run`, et vérifie par `common::empreinte` puis
-> `common::assert_intact` que rien n'a été écrit — même forme que son précédent dans
+> `common::assert_intact` que rien n'a été écrit : même forme que son précédent dans
 > `integration_add.rs`.
 
 **Files:**
@@ -1536,7 +1535,7 @@ Aucun code à écrire d'avance : ce test est l'oracle. Tout échec ici désigne 
 - [ ] **Step 4: Lancer et voir passer**
 
 Run: `cargo test -p rbs-cli --test integration_remove -- --ignored --no-fail-fast`
-Expected: PASS — 3 passés, 0 échoué. Compter les secondes : ces tests compilent, ils dureront des minutes.
+Expected: PASS : 3 passés, 0 échoué. Compter les secondes : ces tests compilent, ils dureront des minutes.
 
 - [ ] **Step 5: Commit**
 
@@ -1550,7 +1549,7 @@ git commit -m "test(remove): prouve qu'un projet compile encore après le retrai
 
 ### Task 12: La documentation
 
-> **Correction du contrôleur (R14) — quatre instructions de ce texte sont périmées.**
+> **Correction du contrôleur (R14) : quatre instructions de ce texte sont périmées.**
 > Vérifié dans le dépôt avant le dispatch ; suis cette note plutôt que le texte ci-dessous.
 > 1. **Ne touche PAS `templates/agents/{en,fr}.md.jinja`.** La ligne `rbs remove` y est déjà
 >    (tâche 10), et les cinq `examples/*/AGENTS.md` la portent. Y retoucher rendrait
@@ -1559,19 +1558,19 @@ git commit -m "test(remove): prouve qu'un projet compile encore après le retrai
 >    (`{type: 'autogenerated', dirName: '.'}`), et `docs/docs/cli/_category_.json` gouverne la
 >    section. Une page neuve y apparaît seule. En revanche les pages CLI portent un
 >    `sidebar_position` en tête (`new: 1`, `add: 3`, `doctor: 5`, `seed: 7`, `upgrade: 8`,
->    `completions: 9`…) : ta page neuve en a besoin d'un, choisi de façon cohérente — relève
+>    `completions: 9`…) : ta page neuve en a besoin d'un, choisi de façon cohérente : relève
 >    les positions occupées avant de trancher, et vérifie le rendu.
 > 3. **`CHANGELOG.fr.md` manque de la liste** : le dépôt tient une jumelle française et la
->    règle bilingue s'applique. Il n'existe aucune section « Unreleased » — la dernière
+>    règle bilingue s'applique. Il n'existe aucune section « Unreleased » : la dernière
 >    publiée est `[1.5.0] — 2026-09-12` : crée-la, dans les deux langues.
 > 4. **La dernière ligne de la passe finale ne t'appartient pas** : cocher `IMPROVE.md` et
 >    clore la branche sont le travail du contrôleur. Ne les fais pas.
 
-> **Correction du contrôleur (R13) — une dérive documentaire causée par la tâche 10.**
+> **Correction du contrôleur (R13) : une dérive documentaire causée par la tâche 10.**
 > `docs/docs/guides/agents.md` (vers la ligne 268) et sa jumelle française montrent un
 > exemple de document `--json` avec `"fichiers": {"crees": 4, "modifies": 5}`. Il est
 > désormais **incomplet** : la sérialisation porte un troisième champ `supprimes`, et cela
-> pour **toutes** les commandes, `add` compris. Aucune transcription ne garde cette page —
+> pour **toutes** les commandes, `add` compris. Aucune transcription ne garde cette page :
 > rien ne rougit en CI, elle ment simplement par omission, dans les deux langues.
 > Corrige-la en même temps que le reste, et pose-toi la question de la garder : c'est
 > exactement le défaut que ce dépôt connaît déjà, dix-neuf guides sans témoin dont un qui
@@ -1623,9 +1622,9 @@ git commit -m "docs(cli): documente le retrait d'une feature dans les deux langu
 
 ## Passe finale
 
-- [ ] `rustup update` — la toolchain locale peut être en retard sur la CI, et un clippy vert en 1.96 ne dit rien de la 1.98.
+- [ ] `rustup update` : la toolchain locale peut être en retard sur la CI, et un clippy vert en 1.96 ne dit rien de la 1.98.
 - [ ] `cargo fmt --all --check` et `cargo clippy --workspace --all-targets -- -D warnings`.
-- [ ] `cargo test --workspace` puis `cargo test -p rbs-core --all-features` — `--workspace` ne compile pas les `#[cfg(feature = "auth")]` du noyau.
-- [ ] `cargo test -p rbs-cli --test integration_examples` — doit passer **sans régénération** : aucune template n'a changé.
+- [ ] `cargo test --workspace` puis `cargo test -p rbs-core --all-features` : `--workspace` ne compile pas les `#[cfg(feature = "auth")]` du noyau.
+- [ ] `cargo test -p rbs-cli --test integration_examples` : doit passer **sans régénération** : aucune template n'a changé.
 - [ ] Les suites lentes, **un job par suite** : une seule commande dépasse les 600 s du shell.
 - [ ] Cocher la tâche dans `IMPROVE.md` avec la date et les chiffres réels, puis `superpowers:finishing-a-development-branch`.

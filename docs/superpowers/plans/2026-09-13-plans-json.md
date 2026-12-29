@@ -1,11 +1,11 @@
-# `--json` sur les plans et les erreurs — plan d'implémentation
+# `--json` sur les plans et les erreurs · plan d'implémentation
 
 > **Pour les agents :** sous-skill requis : `superpowers:subagent-driven-development`.
 > Les étapes se suivent en cases `- [ ]`.
 
 **But :** sous `--json`, `add`, `generate crud|feature|client` et `upgrade` n'écrivent sur
-la sortie standard qu'un document JSON — leur plan, contenu complet des fichiers créés
-compris, ou leur erreur avec un code stable — pour qu'un agent cesse de parser de l'ANSI.
+la sortie standard qu'un document JSON (leur plan, contenu complet des fichiers créés
+compris, ou leur erreur avec un code stable) pour qu'un agent cesse de parser de l'ANSI.
 
 **Architecture :** une vue dédiée `plan/json.rs`, sur le modèle de `doctor/json.rs` : des
 structures `Serialize` propres à la sortie, construites depuis `Plan`, sans aucun
@@ -47,19 +47,19 @@ auxquels les autres délèguent. `lib.rs` choisit le rendu : texte inchangé, ou
 | `arbre_sale` | `WorkingTreeSale` |
 | `fichier_inaccessible` | `Acces`, `plan::Error::Acces` |
 | `manifeste_illisible` | `Metadata`, `plan::Error::Metadata` |
-| `ancre_absente` | `plan::Error::Anchor` — `bloc` = `anchor.block()` |
-| `ancre_mal_placee` | `plan::Error::MalPlacee` — `bloc` = le bloc à remonter |
+| `ancre_absente` | `plan::Error::Anchor` : `bloc` = `anchor.block()` |
+| `ancre_mal_placee` | `plan::Error::MalPlacee` : `bloc` = le bloc à remonter |
 | `fichier_absent` | `plan::Error::FichierAbsent` |
 | `manifeste_absent` | `plan::Error::ManifesteAbsent` |
 | `toml_invalide` | `plan::Error::Toml` |
-| `zone_absente` | `plan::Error::ZoneAbsente` — `bloc` = `zone.block()` |
+| `zone_absente` | `plan::Error::ZoneAbsente` : `bloc` = `zone.block()` |
 | `plan_incoherent` | `plan::Error::DejaProjete` |
 | `conflit` | `application::Error::Conflit` |
 | `ecriture_impossible` | `application::Error::Ecriture` |
 | `feature_inconnue`, `fragment_sans_manifeste`, `fragment_invalide`, `template_absente`, `ancre_inconnue`, `rendu_impossible`, `env_illisible`, `url_indecomposable` | `add` |
 | `nom_invalide`, `champs_invalides`, `feature_deja_presente`, `rendu_impossible`, `relation_invalide`, `migration_absente`, `homonyme`, `feature_absente`, `role_sans_auth`, `role_inconnu`, `upload_sans_storage`, `storage_hors_modules`, `colonne_reservee`, `enfant_sans_cle`, … | `generate crud|feature` (une par variante) |
-| `sans_bibliotheque`, `sans_binaire_openapi`, `cargo_introuvable`, `projet_ne_compile_pas` | `generate client` — `client::Error::Openapi(openapi::Obtention::…)` depuis la factorisation OpenAPI |
-| `document_illisible`, `client_irrendable` | `generate client` — `Document`, `Rendu` |
+| `sans_bibliotheque`, `sans_binaire_openapi`, `cargo_introuvable`, `projet_ne_compile_pas` | `generate client` : `client::Error::Openapi(openapi::Obtention::…)` depuis la factorisation OpenAPI |
+| `document_illisible`, `client_irrendable` | `generate client` : `Document`, `Rendu` |
 | `cli_anterieur`, `agents_illisible` | `upgrade` |
 
 ---
@@ -103,8 +103,8 @@ fn remede(&self) -> Option<String>; fn bloc(&self) -> Option<String>; }`),
 **Fichiers :** `crates/rbs-cli/src/cli.rs`, `crates/rbs-cli/src/lib.rs`, tests
 `crates/rbs-cli/tests/integration_json.rs`.
 
-- [ ] `#[arg(long)] json: bool` — « Rend le plan, ou l'erreur, en un document JSON sur la
-  sortie standard. » — sur `Add`, `Crud`, `Feature`, `Client`, `Upgrade` ; tests de parsing.
+- [ ] `#[arg(long)] json: bool` : « Rend le plan, ou l'erreur, en un document JSON sur la
+  sortie standard. » : sur `Add`, `Crud`, `Feature`, `Client`, `Upgrade` ; tests de parsing.
 - [ ] `lib.rs` : `commande` = `add`, `generate crud`, `generate feature`, `generate client`,
   `upgrade`. Sous `--json` : ni plan texte ni lignes de succès ni conseils ; les
   avertissements (zone d'`AGENTS.md` manquante et son bloc, CRUD laissés ouverts par
@@ -129,5 +129,5 @@ fn remede(&self) -> Option<String>; fn bloc(&self) -> Option<String>; }`),
 - [ ] `cli/add.md`, `cli/generate.md`, `cli/upgrade.md` : section `--json` (EN+FR) ;
   `guides/agents.md` (EN+FR) : le document, la table des codes, un exemple tiré d'une
   exécution réelle (`rbs add cors --dry-run --json`, tronqué avec mention).
-- [ ] `cli/generate.md` (EN+FR) : les blocs `rbs:transcript` de `rbs generate crud --help` et `rbs generate feature --help` gagnent la ligne `--json`, recopiée de la sortie réelle — `integration_docs` les compare au caractère ; `cargo test -p rbs-cli --test integration_docs --no-fail-fast` vert.
+- [ ] `cli/generate.md` (EN+FR) : les blocs `rbs:transcript` de `rbs generate crud --help` et `rbs generate feature --help` gagnent la ligne `--json`, recopiée de la sortie réelle : `integration_docs` les compare au caractère ; `cargo test -p rbs-cli --test integration_docs --no-fail-fast` vert.
 - [ ] `cd docs && npm run build` → 0 ; commit `docs(cli): documente la sortie --json des plans`.

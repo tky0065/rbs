@@ -6,7 +6,7 @@ title: rbs new
 # `rbs new`
 
 Creates a project that runs as it is: a Cargo workspace, a `migration` crate, the
-`/health` and `/health/live` routes, a `.env` and a Git repository. Nothing is compiled and no database is contacted —
+`/health` and `/health/live` routes, a `.env` and a Git repository. Nothing is compiled and no database is contacted:
 the command writes files and stops.
 
 :::note
@@ -47,14 +47,14 @@ letter and hold only letters, digits, `-` and `_`. Left out, it becomes the firs
 
 | Flag | Effect |
 |---|---|
-| `--database-url <URL>` | Connection URL written to the project's `.env` as `RBS_DATABASE__URL`. Absent, the question is asked — or the default is taken under `--yes`. |
+| `--database-url <URL>` | Connection URL written to the project's `.env` as `RBS_DATABASE__URL`. Absent, the question is asked, or the default is taken under `--yes`. |
 | `--database <MOTEUR>` | The engine the project will run on: `postgres`, `mysql` or `sqlite`. Defaults to `postgres`. |
-| `--with <FEATURES>` | Features to install at creation, comma-separated. Installed for real — see below. |
-| `--preset <PRESET>` | A named set of features: `api`, `worker` or `full`. It adds to `--with` rather than replacing it — see [below](#a-preset-names-a-set). |
-| `--core-path <CHEMIN>` | Points the generated manifest at a local `rbs-core` checkout instead of the published crate — the mode rbs is developed in, described [below](#building-against-a-local-core). |
+| `--with <FEATURES>` | Features to install at creation, comma-separated. Installed for real: see below. |
+| `--preset <PRESET>` | A named set of features: `api`, `worker` or `full`. It adds to `--with` rather than replacing it: see [below](#a-preset-names-a-set). |
+| `--core-path <CHEMIN>` | Points the generated manifest at a local `rbs-core` checkout instead of the published crate: the mode rbs is developed in, described [below](#building-against-a-local-core). |
 | `--lang <LANGUE>` | Language of the project: the generated [`AGENTS.md`](../guides/agents.md) and the HTTP response language (`[server] lang`, see [the errors guide](../guides/errors.md#the-language-of-the-body)). `fr` or `en`. Absent, deduced from `LC_ALL`, then `LANG`. |
 | `--template-dir <CHEMIN>` | Renders the project from a directory of templates instead of the ones embedded in the binary. |
-| `-y`, `--yes` | Asks nothing: takes the defaults and runs. The project name must then be given as an argument — it is the one answer with no default. |
+| `-y`, `--yes` | Asks nothing: takes the defaults and runs. The project name must then be given as an argument: it is the one answer with no default. |
 
 `--yes` is declared on `rbs new` alone, the one command that asks anything, and
 `--template-dir` on `rbs new` and [`rbs add`](./add.md). No other command accepts either:
@@ -87,7 +87,7 @@ Pour plus d'informations, essayez « --help ».
 ```
 
 Without the flag, `postgres` stays the default, and a manifest with no `database` key reads
-back as a PostgreSQL project — no project created before this flag existed changes
+back as a PostgreSQL project: no project created before this flag existed changes
 behaviour.
 
 :::warning
@@ -95,8 +95,8 @@ behaviour.
 `postgres://` URL is a refusal, raised during the verification phase and therefore before
 the first file is written.
 
-The same contradiction reached after the fact — by editing the `.env` of an existing
-project — is what [`rbs doctor`](./doctor.md) reports, naming both values.
+The same contradiction reached after the fact (by editing the `.env` of an existing
+project) is what [`rbs doctor`](./doctor.md) reports, naming both values.
 :::
 
 SQLite is the one that changes the shape of the project rather than a line of it: no
@@ -146,13 +146,13 @@ blog/src/state.rs
 
 `src/lib.rs` and `src/main.rs` split what used to be one file, and the split is there for a
 reason: `src/main.rs` and `src/seeds/main.rs` are two separate crate roots, so one cannot
-reach the other's modules directly. `src/lib.rs` is what both share — `AppState`, the
-router, and, once [`rbs generate`](./generate.md) has run, every feature's model — so the
+reach the other's modules directly. `src/lib.rs` is what both share (`AppState`, the
+router, and, once [`rbs generate`](./generate.md) has run, every feature's model) so the
 seeds binary reaches an entity through the library rather than through a `#[path]`
 attribute of its own. `src/main.rs` keeps only startup: build the state, mount the router,
 bind the listener.
 
-`docker-compose.yml` is the generated compose, covered below — its port here is `55432`,
+`docker-compose.yml` is the generated compose, covered below: its port here is `55432`,
 taken from the URL rather than the engine's own `5432`.
 
 `git init` runs last. Should it fail, the project is still complete: the command says so
@@ -188,11 +188,11 @@ Shortcuts for demo - make <target>
   clean        delete the build artifacts
 ```
 
-Target names are the same whatever `--lang` says — they are shortcuts for `cargo`, `npm`
-and `docker compose`, which have one set of names each — and only the descriptions follow
+Target names are the same whatever `--lang` says (they are shortcuts for `cargo`, `npm`
+and `docker compose`, which have one set of names each) and only the descriptions follow
 the language of the project.
 
-On Windows the shortcuts assume a `make` is installed — the one Git Bash or scoop provides,
+On Windows the shortcuts assume a `make` is installed: the one Git Bash or scoop provides,
 for instance. Without one, nothing is lost: the recipes are plain `cargo`, `npm` and
 `docker compose` commands, which the `Makefile` shows and which run as they are.
 
@@ -202,7 +202,7 @@ project that is the binary alone; [`rbs add frontend`](./add.md) adds the client
 server to the same list, and `make dev` then serves both.
 
 The `# <rbs:make>` anchor at the foot of the file is where a fragment adds a shortcut of
-its own — `front`, `front-build` and `typecheck` for the client, `image` for `docker`. A
+its own: `front`, `front-build` and `typecheck` for the client, `image` for `docker`. A
 fragment adds one only when it brings one more executable to run: `jobs` runs inside the
 binary, `observability` sends its traces from it, and neither has a command to wrap.
 
@@ -220,7 +220,7 @@ database = "postgres"
 lang = "fr"
 ```
 
-`version` is the rbs that generated the project — [`rbs doctor`](./doctor.md) compares it
+`version` is the rbs that generated the project: [`rbs doctor`](./doctor.md) compares it
 to its own, and [`rbs upgrade`](./upgrade.md) is what moves it. `database` is the engine
 the project was created for. `features` grows as [`rbs generate`](./generate.md) and
 [`rbs add`](./add.md) install things, and it is what turns a second run of the same
@@ -231,7 +231,7 @@ manifest is already versioned.
 
 ## The language of AGENTS.md
 
-`rbs new` also writes [`AGENTS.md`](../guides/agents.md) at the project root — the manual
+`rbs new` also writes [`AGENTS.md`](../guides/agents.md) at the project root: the manual
 for rbs, written for an agent rather than a human. `--lang` chooses the language it is
 written in:
 
@@ -251,8 +251,8 @@ $ grep lang demo-api/Cargo.toml
 lang = "en"
 ```
 
-Without the flag, the language is deduced from the environment — `LC_ALL` first, then
-`LANG` — a value starting with `fr` giving French, any other non-empty value giving
+Without the flag, the language is deduced from the environment (`LC_ALL` first, then
+`LANG`) a value starting with `fr` giving French, any other non-empty value giving
 English, and no value at all giving French. Either way the choice is recorded as `lang` in
 `[package.metadata.rbs]` above, which is what lets [`rbs add`](./add.md) and
 [`rbs upgrade`](./upgrade.md) keep writing the file in the project's language rather than
@@ -260,7 +260,7 @@ in the language of whoever happens to run the command next.
 
 The same choice is also written as `lang` under `[server]` in `config/default.toml`,
 which a generated project reads at run time to decide the language of its HTTP
-responses — and which `add` and `generate` read back from the same file, not from
+responses, and which `add` and `generate` read back from the same file, not from
 `[package.metadata.rbs]`, to write client-facing messages in that language when they
 scaffold something later. See [the errors guide](../guides/errors.md#the-language-of-the-body)
 for which HTTP responses and generated messages each of those two settings actually
@@ -269,11 +269,11 @@ decides.
 ## The three questions
 
 Without `--yes`, and for each answer no flag supplied, `rbs new` asks for the project name,
-the PostgreSQL URL — default `postgres://postgres:postgres@localhost:5432/<name>`, with
-dashes turned into underscores — and the features to install.
+the PostgreSQL URL (default `postgres://postgres:postgres@localhost:5432/<name>`, with
+dashes turned into underscores) and the features to install.
 
 `--yes` short-circuits before the first question is printed, which is what keeps the
-command usable in CI. The name is the one answer it cannot supply — there is no default
+command usable in CI. The name is the one answer it cannot supply: there is no default
 worth writing to a directory you would then have to rename:
 
 {/* rbs:transcript cmd="rbs new --yes" */}
@@ -317,7 +317,7 @@ project rather than from the directory the command ran in.
 
 Two commands then read the manifest differently. [`rbs doctor`](./doctor.md) reports the
 core as taken from a local path instead of naming a version, and
-[`rbs upgrade`](./upgrade.md) leaves the dependency alone — a path has no version to
+[`rbs upgrade`](./upgrade.md) leaves the dependency alone: a path has no version to
 raise.
 
 ## Templates from disk
@@ -368,12 +368,12 @@ $ rbs new site --with auth --lang fr --yes
 ```
 
 `auth` on its own brings `mail` and `rate-limit` with it, and the report names all three,
-each with its own advice: what the pass writes, you read — whether you typed it or not.
+each with its own advice: what the pass writes, you read: whether you typed it or not.
 
 The order installed is derived from the fragments rather than from the order they were
 typed in. A fragment goes before the ones that require it, and before the ones that insert
-into an anchor whose file it writes — `docker` lays down the compose that `mail` extends
-with its service — and the name settles the rest, so that two equivalent `--with` render
+into an anchor whose file it writes (`docker` lays down the compose that `mail` extends
+with its service) and the name settles the rest, so that two equivalent `--with` render
 the same project. Every feature is installed in one pass, so each fragment sees the ones
 laid down with it: `--with rate-limit,redis` counts in Redis, wherever `redis` sits in
 the list.
@@ -405,10 +405,10 @@ $ rbs new with-demo --database-url postgres://rbs:secret@localhost:5432/with_dem
   cargo run              # ou `rbs dev`, qui enchaîne les deux
 ```
 
-`storage,auth,docker` was typed; `docker` went first, because `mail` — which `auth`
-requires — extends the compose it writes; then `mail` and `rate-limit`, ahead of the
+`storage,auth,docker` was typed; `docker` went first, because `mail` (which `auth`
+requires) extends the compose it writes; then `mail` and `rate-limit`, ahead of the
 `auth` that requires them; `storage`, which nothing constrains, closes the list by name.
-That is the order `[package.metadata.rbs]` records them in — the same one a second `rbs
+That is the order `[package.metadata.rbs]` records them in: the same one a second `rbs
 add` of any of them would leave untouched.
 
 A name that is no feature at all is refused before the first file is written:
@@ -438,7 +438,7 @@ guarantees, instead of leaning on an implication that could change.
 
 **The two flags add up.** `--preset api --with mail` installs the four of `api` plus `mail`,
 without repeating what both name, and in the order of the features rather than the order you
-typed — two equivalent invocations must produce two identical projects.
+typed: two equivalent invocations must produce two identical projects.
 
 ```bash
 rbs new shop --preset api --with mail --yes
@@ -447,7 +447,7 @@ rbs new shop --preset api --with mail --yes
 ## The generated compose
 
 Unless one of the four cases below applies, `rbs new` writes a `docker-compose.yml` next to
-the project, holding the database its URL describes — the identifiers, the database name
+the project, holding the database its URL describes: the identifiers, the database name
 and the published port all read from it, none of them retyped. The compose is committed
 and `.env` is not, so it names the three values rather than spelling them out, and Compose
 interpolates them from the `.env` sitting beside it:
@@ -491,14 +491,14 @@ anchors [`rbs doctor`](./doctor.md) checks.
 
 Four cases write nothing:
 
-- **a SQLite project** — there is no server to run, and its URL has neither host nor port
+- **a SQLite project**: there is no server to run, and its URL has neither host nor port
   to carry into a compose;
-- **a URL whose host is not local** — the container would only duplicate a database
+- **a URL whose host is not local**: the container would only duplicate a database
   already reachable elsewhere;
-- **a URL without credentials** — valid, accepted by `--database-url`, but the official
+- **a URL without credentials**: valid, accepted by `--database-url`, but the official
   PostgreSQL image refuses to initialize without a password: a compose that cannot start
   is worse than no compose;
-- **a URL the parser refuses outright** — an unencoded separator in the password, or a
+- **a URL the parser refuses outright**: an unencoded separator in the password, or a
   Unix socket such as `postgres:///demo`, stops it rather than guess at a host or a
   database name: nothing is derived, so there is nothing to write a compose from. This is
   the one case `rbs new` warns about, and the only one that needs it: the three above are
@@ -518,7 +518,7 @@ Twenty-two files, not twenty-three: the count is how you tell, since nothing in 
 the compose by absence.
 
 A project created before rbs 1.1.0 has no compose either, and running
-[`rbs upgrade`](./upgrade.md) does not add one — the compose file is no more part of what
+[`rbs upgrade`](./upgrade.md) does not add one: the compose file is no more part of what
 it touches than `.env` is. [`rbs add docker`](./add.md) writes a whole compose in that
 case, deployment services included.
 
@@ -545,4 +545,4 @@ erreur : `4chan` n'est pas un nom de projet utilisable : lettres, chiffres, `-` 
 ```
 
 Both exit with status 2 and write nothing: the call is what needs correcting. A directory
-that refuses writing exits with 3 instead — see [exit codes](./doctor.md#exit-codes).
+that refuses writing exits with 3 instead: see [exit codes](./doctor.md#exit-codes).

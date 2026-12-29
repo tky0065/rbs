@@ -15,7 +15,7 @@ septembre :
 
 1. **SSRF par l'URL d'abonnement webhook.** `dto.rs.jinja` ne pose que `#[validate(url)]`,
    `delivery.rs.jinja` construit le `reqwest::Client` sans politique de redirection et
-   POSTe vers l'URL telle quelle. Un admin — ou l'attaquant qui tient son jeton — fait
+   POSTe vers l'URL telle quelle. Un admin (ou l'attaquant qui tient son jeton) fait
    livrer un corps JSON signé sur `http://169.254.169.254/…`, sur `http://10.0.0.5:9200`,
    ou sur une URL publique qui répond 302 vers l'interne, et la file le rejoue cinq fois.
 2. **Un jeton de rafraîchissement fermé permet de fermer le compte à volonté.** Une seule
@@ -31,7 +31,7 @@ septembre :
    `Victime@ex.fr`, la victime clique le lien de vérification, le compte de l'attaquant
    porte son adresse vérifiée.
 
-## 1. SSRF — `webhooks`
+## 1. SSRF · `webhooks`
 
 ### À l'abonnement
 
@@ -43,7 +43,7 @@ fragment :
 - hôte littéral refusé s'il n'est pas public : loopback, privé (10/8, 172.16/12,
   192.168/16), link-local (169.254/16, dont le point de métadonnées), CGNAT (100.64/10),
   non spécifié, multicast, `::1`, ULA `fc00::/7`, IPv4 mappées en IPv6, et le nom
-  `localhost` — sauf en `development`.
+  `localhost` : sauf en `development`.
 
 Le refus est un `Error::BadRequest` dont le message nomme la règle enfreinte, pas la
 plage : « une URL de webhook doit être en https » ou « l'hôte de l'URL n'est pas une
@@ -54,7 +54,7 @@ adresse publique ».
 Le `reqwest::Client` partagé reçoit deux choses :
 
 - `redirect(reqwest::redirect::Policy::none())` : un 3xx est une réponse hors 2xx, donc un
-  échec, donc un réessai — le receveur qui redirige est en panne du point de vue de
+  échec, donc un réessai : le receveur qui redirige est en panne du point de vue de
   l'émetteur ;
 - un résolveur DNS maison, `target::Resolver`, implémentant `reqwest::dns::Resolve` :
   il résout par `tokio::net::lookup_host` puis **filtre** les adresses rendues avec la même
@@ -93,7 +93,7 @@ forcé hors développement par la construction du `Sender` de test) ; le test ex
 
 `integration_webhooks.rs` : ses deux listes de noms s'allongent des tests neufs.
 
-## 2. Rotation et fermeture distinctes — `auth`
+## 2. Rotation et fermeture distinctes · `auth`
 
 ### Schéma
 
@@ -108,7 +108,7 @@ nulles ; c'est la condition de `open_sessions_of`, de `revoke_sessions_of` et de
 
 - `rotate(db, id) -> Result<Rotation>` pose `replaced_at` où les deux colonnes sont nulles.
   Quand l'`UPDATE` ne touche rien, la fonction relit la ligne : `Rotation::Closed` si
-  `revoked_at` est posé, sinon `Rotation::Replayed` si `replaced_at` l'est — et dans ce
+  `revoked_at` est posé, sinon `Rotation::Replayed` si `replaced_at` l'est, et dans ce
   cas elle ferme aussi la ligne rejouée, pour que le rejeu ne soit instruit qu'une fois.
   Sans cette fermeture, un jeton tourné puis rejoué resterait un bouton pour déconnecter
   le titulaire à chaque reconnexion : le trou du point 2, déplacé d'une colonne. Le
@@ -139,7 +139,7 @@ existant `replaying_a_refresh_closes_the_other_sessions_of_the_account` reste ve
 `the_table_carries_the_fingerprint_and_never_the_token` s'étend à la colonne neuve si le
 test lit les colonnes.
 
-## 3. Jeton d'accès révocable — `auth` + `rbs-core`
+## 3. Jeton d'accès révocable · `auth` + `rbs-core`
 
 ### Le crochet, dans le noyau
 
@@ -168,9 +168,9 @@ d'une méthode fournie : non cassant, `impl HasAuth for AppState {}` compile tou
 compte et refuse en `Unauthorized` :
 
 - si le compte n'existe plus ;
-- si `claims.iat <= sessions_revoked_at.timestamp()` — la seconde de la révocation
+- si `claims.iat <= sessions_revoked_at.timestamp()` : la seconde de la révocation
   comprise, `iat` n'ayant pas mieux que la seconde ;
-- si `claims.role != utilisateur.role.to_value()` — le client rafraîchit et repart avec le
+- si `claims.role != utilisateur.role.to_value()` : le client rafraîchit et repart avec le
   rôle courant.
 
 Coût : une lecture de `users` par requête qui extrait `Identity`, et uniquement celles-là.
@@ -203,11 +203,11 @@ ALTER TABLE users ADD COLUMN sessions_revoked_at timestamptz NULL;
 `an_access_token_issued_before_a_reset_is_refused` (reset, puis l'ancien Bearer sur
 `/auth/me` → 401) ; `the_pair_returned_by_change_password_works_at_once` (l'existant
 `changing_the_password_returns_a_usable_pair_and_closes_the_others` le couvre s'il rejoue
-la paire — à vérifier, sinon l'étendre) ; `a_demoted_admin_is_refused_with_its_old_token`
+la paire : à vérifier, sinon l'étendre) ; `a_demoted_admin_is_refused_with_its_old_token`
 (rôle changé en base, ancien Bearer sur une route admin → 401) ; dans `rbs-core`, un test
 d'`extract.rs` avec un état dont `accept` refuse → 401.
 
-## 4. Adresse normalisée — `auth`
+## 4. Adresse normalisée · `auth`
 
 `service/mod.rs.jinja` porte `pub(super) fn normalise(email: &str) -> String` :
 `trim()` puis `to_lowercase()`. Appliquée à l'entrée de `register`, `login`,

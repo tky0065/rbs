@@ -1,4 +1,4 @@
-# F12 — Publication du site sur GitHub Pages
+# F12 · Publication du site sur GitHub Pages
 
 ## Décision
 
@@ -9,13 +9,13 @@ Le filtre `paths:` du workflow ignorait `examples/`, d'où le site tire pourtant
 extraits (F2). Une modification d'un exemple changeait le contenu rendu sans déclencher de
 reconstruction : le site publié aurait servi du code périmé, silencieusement. Un
 déploiement qui sert de l'obsolète est un défaut de ce que cette tâche livre, pas un
-à-côté — le filtre gagne `examples/**`.
+à-côté : le filtre gagne `examples/**`.
 
 ## Étapes
 
 1. `paths:` de `push` et de `pull_request` : ajouter `examples/**`.
 2. Job `build` : ajouter `actions/upload-pages-artifact`, `path: docs/build`. Le
-   `defaults.run.working-directory: docs` ne vaut que pour les étapes `run` — le `with:`
+   `defaults.run.working-directory: docs` ne vaut que pour les étapes `run` : le `with:`
    d'une action se résout depuis la racine du dépôt.
 3. Job `deploy` : `needs: build`, conditionné à un push sur `main`, `environment:
    github-pages`, `actions/deploy-pages`.
@@ -31,6 +31,6 @@ déploiement qui sert de l'obsolète est un défaut de ce que cette tâche livre
 - Le YAML est valide et les deux jobs sont reconnus.
 
 Le déploiement lui-même n'est **pas** prouvable ici : `gh api repos/tky0065/rbs/pages`
-répond `404` — la source Pages n'est pas activée, et l'activer est une écriture sur
+répond `404` : la source Pages n'est pas activée, et l'activer est une écriture sur
 GitHub, exclue par la contrainte « local seulement » retenue pour ce lot. La case reste
 `- [ ]` avec une annotation `PARTIEL`.

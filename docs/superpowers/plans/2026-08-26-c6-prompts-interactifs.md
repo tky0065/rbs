@@ -1,10 +1,10 @@
-# Prompts interactifs — plan d'implémentation
+# Prompts interactifs · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** poser les trois questions de `rbs new` — nom, base, features — chacune doublée d'un flag, et garantir que `--yes` n'ouvre aucun prompt.
+**Goal:** poser les trois questions de `rbs new` (nom, base, features) chacune doublée d'un flag, et garantir que `--yes` n'ouvre aucun prompt.
 
-**Architecture:** un module `prompts` qui rend une `OptionsProjet` à partir des flags et de `yes`. Le point structurant : `--yes` court-circuite **avant** tout appel à `inquire`, il ne le configure pas. `inquire` échoue de lui-même sans TTY ; l'appeler pour lui dire ensuite « prends le défaut » rendrait le CLI inutilisable en CI. La résolution passe donc par un trait `Questions` dont l'implémentation `inquire` n'est atteinte que sur les questions réellement posées — ce qui rend « n'ouvre aucun prompt » vérifiable par un test unitaire, avec un questionneur espion, et pas seulement observable de l'extérieur. Les échecs d'`inquire` sont traduits en conseil actionnable : sans terminal, le message nomme `--yes` et les flags plutôt que de remonter un descripteur fermé.
+**Architecture:** un module `prompts` qui rend une `OptionsProjet` à partir des flags et de `yes`. Le point structurant : `--yes` court-circuite **avant** tout appel à `inquire`, il ne le configure pas. `inquire` échoue de lui-même sans TTY ; l'appeler pour lui dire ensuite « prends le défaut » rendrait le CLI inutilisable en CI. La résolution passe donc par un trait `Questions` dont l'implémentation `inquire` n'est atteinte que sur les questions réellement posées, ce qui rend « n'ouvre aucun prompt » vérifiable par un test unitaire, avec un questionneur espion, et pas seulement observable de l'extérieur. Les échecs d'`inquire` sont traduits en conseil actionnable : sans terminal, le message nomme `--yes` et les flags plutôt que de remonter un descripteur fermé.
 
 **Tech Stack:** inquire 0.9, clap.
 
@@ -45,7 +45,7 @@ Expected: les tests clap existants passent toujours.
 Un questionneur espion comptant les questions posées : avec `yes`, le compteur reste à zéro et les défauts sortent. Un flag fourni prend le pas sur le défaut, pour chacune des trois questions. La traduction de `InquireError::NotTTY` nomme `--yes`.
 
 Run: `cargo test -p rbs-cli`
-Expected: échec de compilation — le module n'existe pas.
+Expected: échec de compilation : le module n'existe pas.
 
 - [ ] **Step 2 : implémenter**
 

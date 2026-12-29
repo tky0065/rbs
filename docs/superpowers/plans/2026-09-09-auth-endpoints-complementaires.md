@@ -1,8 +1,8 @@
-# Huit routes de plus au fragment `auth` — plan d'implémentation
+# Huit routes de plus au fragment `auth` · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Porter le fragment `auth` de cinq à treize routes — changement de mot de passe, réinitialisation, vérification d'adresse, gestion des sessions — sans changer le contrat d'aucune route existante.
+**Goal:** Porter le fragment `auth` de cinq à treize routes (changement de mot de passe, réinitialisation, vérification d'adresse, gestion des sessions) sans changer le contrat d'aucune route existante.
 
 **Architecture:** Tout se passe dans `crates/rbs-cli/templates/features/auth/`, un jeu de gabarits minijinja que `rbs add auth` rend dans le projet de l'utilisateur. Une table `one_time_tokens` à usage unique sert à la fois la réinitialisation et la vérification, avec une consommation atomique en un seul `UPDATE`. Le fragment `mail` devient une dépendance dure. `src/auth/` passe d'un fichier par couche à un répertoire par couche, la dépendance `controller → service → repository → model` restant inchangée.
 
@@ -17,16 +17,16 @@ Ces règles valent pour **toutes** les tâches. Aucune n'est rappelée dans les 
 - **Commits** : Conventional Commits, sujet en français, à l'impératif, sans majuscule initiale ni point final. **Aucun identifiant de tâche**, aucun renvoi à ce plan, à la spec, à `IMPROVE.md`, `TODO.md` ou `ROADMAP.md`. **Jamais de ligne `Co-Authored-By` ni `Claude-Session`.** Le corps porte le *pourquoi* technique, puis un intertitre `Vérifications :` avec les commandes lancées et leur résultat réel.
 - **Branche** : `feat/auth-endpoints-complementaires`, déjà créée. Jamais de commit sur `main`.
 - **Bloquant en CI, à faire passer avant chaque commit** : `cargo clippy --workspace --all-targets -- -D warnings` et `cargo fmt --all --check`.
-- **Toolchain** : `rustup update` avant toute passe de vérification qui décide d'un commit final — clippy vert en local ne dit rien de la version que prend `@stable` en CI.
+- **Toolchain** : `rustup update` avant toute passe de vérification qui décide d'un commit final : clippy vert en local ne dit rien de la version que prend `@stable` en CI.
 - **Commentaires** : un commentaire explique le *pourquoi*, jamais le *quoi*. Un commentaire qui paraphrase la ligne suivante se supprime. Le code engendré ne commente que ses points d'extension ; pas de bandeau « généré, ne pas modifier ».
 - **Taille** : un fichier de feature au-delà de ~200 lignes signale une feature à scinder.
 - **Documentation bilingue** : toute page modifiée sous `docs/docs/` l'est aussi sous `docs/i18n/fr/docusaurus-plugin-content-docs/current/`, **dans le même commit**.
-- **Délimiteurs minijinja** : les gabarits emploient `{@ variable @}` et `{% bloc %}` — Jinja et `format!` se disputent `{{ }}`. Attention aux blancs : `-%}` mange l'indentation, et un blanc perdu n'est vu que par `integration_examples`.
-- **Régénération des exemples** : `examples/blog-auth` se régénère **par diff entre deux générations, jamais par écrasement** — il porte une édition à la main, `src/posts/tests.rs`, que `integration_examples.rs` déclare. La procédure exacte est en Annexe A.
+- **Délimiteurs minijinja** : les gabarits emploient `{@ variable @}` et `{% bloc %}` : Jinja et `format!` se disputent `{{ }}`. Attention aux blancs : `-%}` mange l'indentation, et un blanc perdu n'est vu que par `integration_examples`.
+- **Régénération des exemples** : `examples/blog-auth` se régénère **par diff entre deux générations, jamais par écrasement** : il porte une édition à la main, `src/posts/tests.rs`, que `integration_examples.rs` déclare. La procédure exacte est en Annexe A.
 - **Suite lente** : `cargo test -p rbs-cli --no-fail-fast -- --ignored`. `--no-fail-fast` est un drapeau de **cargo** et se place **avant** le `--` : posé après, il part au harnais de test, qui refuse `Unrecognized option: 'no-fail-fast'` et fait échouer la suite entière sans en lancer un seul test. Sans lui, la suite s'arrête au premier binaire et masque les échecs suivants. Rediriger la sortie vers le scratchpad : une sortie longue en arrière-plan est rognée et les chiffres se perdent.
 - **Avant la passe lente** : `cargo check` sur `examples/blog-auth` régénéré. Le code des fragments n'est compilé nulle part ailleurs, et une erreur de compilation découverte après vingt minutes de Docker est vingt minutes perdues.
-- **Chemins des handlers dans l'ancre `openapi`** : les cinq routes d'origine y sont nommées sans qualification (`crate::auth::controller::login`) et `controller/mod.rs` porte un `pub use session::*;` qui les y amène — le glob est nécessaire parce que `#[utoipa::path]` dépose un type `__path_<handler>` caché qu'un réexport nommé ne suivrait pas, et parce qu'`integration_auth` assère ces chemins tels quels. **Les modules de contrôleur ajoutés par ce plan — `password`, `verification` — sont au contraire nommés qualifiés** (`crate::auth::controller::password::change_password`) et ne reçoivent **aucun** `pub use ...::*;`. Un glob par module verserait treize noms de handlers et autant de types cachés dans un seul espace de noms, où la première collision entre deux modules se résoudrait par un masquage silencieux. Le chemin qualifié dit où le handler vit.
-- **Signatures des aides de `tests/mod.rs`**, telles qu'elles existent réellement — les tests des tâches suivantes s'y conforment : `register(api, email) -> (StatusCode, Value)` (le corps est le **second** membre), `authenticate(api, email, mot_de_passe) -> (StatusCode, Value)`, `login(api, email, mot_de_passe) -> Value` (assère 200 et rend la paire), `call(api, requete) -> (StatusCode, Value)`, `registered_user(db) -> repository::Model`, plus `post_json`, `post_json_authenticated`, `without_body` et `fresh_email`.
+- **Chemins des handlers dans l'ancre `openapi`** : les cinq routes d'origine y sont nommées sans qualification (`crate::auth::controller::login`) et `controller/mod.rs` porte un `pub use session::*;` qui les y amène : le glob est nécessaire parce que `#[utoipa::path]` dépose un type `__path_<handler>` caché qu'un réexport nommé ne suivrait pas, et parce qu'`integration_auth` assère ces chemins tels quels. **Les modules de contrôleur ajoutés par ce plan : `password`, `verification` : sont au contraire nommés qualifiés** (`crate::auth::controller::password::change_password`) et ne reçoivent **aucun** `pub use ...::*;`. Un glob par module verserait treize noms de handlers et autant de types cachés dans un seul espace de noms, où la première collision entre deux modules se résoudrait par un masquage silencieux. Le chemin qualifié dit où le handler vit.
+- **Signatures des aides de `tests/mod.rs`**, telles qu'elles existent réellement : les tests des tâches suivantes s'y conforment : `register(api, email) -> (StatusCode, Value)` (le corps est le **second** membre), `authenticate(api, email, mot_de_passe) -> (StatusCode, Value)`, `login(api, email, mot_de_passe) -> Value` (assère 200 et rend la paire), `call(api, requete) -> (StatusCode, Value)`, `registered_user(db) -> repository::Model`, plus `post_json`, `post_json_authenticated`, `without_body` et `fresh_email`.
 - **Littéraux de fragments** : toute chaîne déposée par un gabarit est figée des deux côtés de la frontière Docker. `grep -rn "<la chaîne>" crates/rbs-cli/tests/` avant de conclure qu'un changement de texte est sans conséquence.
 
 ---
@@ -63,7 +63,7 @@ Ces règles valent pour **toutes** les tâches. Aucune n'est rappelée dans les 
 
 ---
 
-## Lot 1 — Le socle
+## Lot 1 · Le socle
 
 ### Task 1 : Découper `src/auth/` en un répertoire par couche
 
@@ -76,12 +76,12 @@ Refactorisation pure : à la fin de cette tâche le fragment fait exactement ce 
 - Create: `crates/rbs-cli/templates/features/auth/tests/{mod,session}.rs.jinja`
 - Delete: `crates/rbs-cli/templates/features/auth/{repository,service,controller,tests}.rs.jinja`
 - Modify: `crates/rbs-cli/templates/features/auth/feature.toml` (section `[[files]]`)
-- Modify: `crates/rbs-cli/templates/features/auth/mod.rs.jinja` (rien à changer si `pub mod controller;` reste juste — vérifier)
+- Modify: `crates/rbs-cli/templates/features/auth/mod.rs.jinja` (rien à changer si `pub mod controller;` reste juste : vérifier)
 - Test: `crates/rbs-cli/tests/integration_auth.rs`
 
 **Interfaces:**
 - Consumes: rien.
-- Produces: les chemins de fichiers ci-dessus, et les réexports que les tâches suivantes utilisent — `repository::{Model, ADRESSE_PRISE, find, find_by_email, create, create_refresh_token, find_refresh_token, consume, revoke_sessions_of}` restent accessibles sous ces noms exacts depuis `super::repository`, et `service::{issue, profile}` depuis `super::service`.
+- Produces: les chemins de fichiers ci-dessus, et les réexports que les tâches suivantes utilisent : `repository::{Model, ADRESSE_PRISE, find, find_by_email, create, create_refresh_token, find_refresh_token, consume, revoke_sessions_of}` restent accessibles sous ces noms exacts depuis `super::repository`, et `service::{issue, profile}` depuis `super::service`.
 
 - [ ] **Step 1 : Écrire le test qui exige la nouvelle arborescence**
 
@@ -136,7 +136,7 @@ Attendu : FAIL, `src/auth/repository/mod.rs n'a pas été déposé`.
 
 - [ ] **Step 3 : Éclater `repository.rs.jinja`**
 
-`repository/user.rs.jinja` reçoit `find`, `find_by_email`, `ADRESSE_PRISE`, `create`, et `pub use super::super::model::user::Model;`. `repository/refresh_token.rs.jinja` reçoit `create_refresh_token`, `find_refresh_token`, `consume`, `revoke_sessions_of`. Les corps de fonction sont **repris tels quels**, commentaires compris — c'est une découpe, pas une réécriture.
+`repository/user.rs.jinja` reçoit `find`, `find_by_email`, `ADRESSE_PRISE`, `create`, et `pub use super::super::model::user::Model;`. `repository/refresh_token.rs.jinja` reçoit `create_refresh_token`, `find_refresh_token`, `consume`, `revoke_sessions_of`. Les corps de fonction sont **repris tels quels**, commentaires compris : c'est une découpe, pas une réécriture.
 
 `repository/mod.rs.jinja` :
 
@@ -157,7 +157,7 @@ Les réexports existent pour que `service.rs` n'ait pas une ligne à changer : l
 
 - [ ] **Step 4 : Éclater `service.rs.jinja`**
 
-`service/session.rs.jinja` reçoit `register`, `login`, `refresh`, `logout`, `me` et la constante `HASH_DE_COMPARAISON`. `service/mod.rs.jinja` garde `issue()` et `profile()` — les seules fonctions que les trois futurs sous-modules partagent — et réexporte :
+`service/session.rs.jinja` reçoit `register`, `login`, `refresh`, `logout`, `me` et la constante `HASH_DE_COMPARAISON`. `service/mod.rs.jinja` garde `issue()` et `profile()` (les seules fonctions que les trois futurs sous-modules partagent) et réexporte :
 
 ```rust
 //! La couche qui porte les règles, un fichier par parcours.
@@ -187,7 +187,7 @@ pub use session::{login, logout, me, refresh, register};
 
 Les réexports comptent : l'ancre `openapi` du manifeste nomme `crate::auth::controller::login`, et `integration_auth.rs` l'assère. Rien de ce que le projet montre au monde ne change de chemin.
 
-`tests/mod.rs.jinja` reçoit tout ce qui est partagé — `PASSWORD`, `application()`, `connection()`, `call()`, `without_body()`, `post_json()`, `fresh_email()` et les aides d'inscription/connexion — et déclare `mod session;`. Ces aides passent en `pub(super)` ou `pub(crate)` selon ce que `cargo check` réclame. `tests/session.rs.jinja` reçoit les tests, avec `use super::*;` en tête.
+`tests/mod.rs.jinja` reçoit tout ce qui est partagé (`PASSWORD`, `application()`, `connection()`, `call()`, `without_body()`, `post_json()`, `fresh_email()` et les aides d'inscription/connexion) et déclare `mod session;`. Ces aides passent en `pub(super)` ou `pub(crate)` selon ce que `cargo check` réclame. `tests/session.rs.jinja` reçoit les tests, avec `use super::*;` en tête.
 
 - [ ] **Step 6 : Mettre le manifeste à jour**
 
@@ -257,7 +257,7 @@ EOF
 
 **Interfaces:**
 - Consumes: la structure de la Task 1.
-- Produces: `crate::auth::config::FlowConfig { reset_ttl_secs: u64, verification_ttl_secs: u64, app_url: String }`, et l'accesseur `AppState::flows(&self) -> &FlowConfig`. Les tâches 6 à 10 le lisent depuis le contrôleur, jamais depuis le service — le service reçoit les valeurs qu'il lui faut.
+- Produces: `crate::auth::config::FlowConfig { reset_ttl_secs: u64, verification_ttl_secs: u64, app_url: String }`, et l'accesseur `AppState::flows(&self) -> &FlowConfig`. Les tâches 6 à 10 le lisent depuis le contrôleur, jamais depuis le service : le service reçoit les valeurs qu'il lui faut.
 
 - [ ] **Step 1 : Écrire le test qui exige `mail` et les trois clés**
 
@@ -634,7 +634,7 @@ pub enum TokenPurpose {
 }
 ```
 
-`email_verified_at: Option<DateTimeWithTimeZone>` s'ajoute à `user::Model`, après `role`. Et le module `one_time_token`, calqué sur `refresh_token` — même `ActiveModelBehavior::new` posant `Uuid::now_v7()`, mêmes ancres `<rbs:relations:one_time_tokens>` et `<rbs:related:one_time_tokens>` :
+`email_verified_at: Option<DateTimeWithTimeZone>` s'ajoute à `user::Model`, après `role`. Et le module `one_time_token`, calqué sur `refresh_token` : même `ActiveModelBehavior::new` posant `Uuid::now_v7()`, mêmes ancres `<rbs:relations:one_time_tokens>` et `<rbs:related:one_time_tokens>` :
 
 ```rust
 pub mod one_time_token {
@@ -750,7 +750,7 @@ EOF
 
 - [ ] **Step 1 : Écrire le test de concurrence, dans le projet engendré**
 
-`tests/password.rs.jinja` naît avec ce seul test — celui qui prouve l'invariant qui compte :
+`tests/password.rs.jinja` naît avec ce seul test : celui qui prouve l'invariant qui compte :
 
 ```rust
 use super::*;
@@ -947,7 +947,7 @@ pub async fn purge_expired(db: &DatabaseConnection) -> Result<u64> {
 }
 ```
 
-Note d'exécution : `col_expr` attend un `SimpleExpr`. Si `Expr::current_timestamp().into()` ne convient pas à la version de SeaORM du projet, reprendre la forme exacte de `repository/refresh_token.rs`, qui compile déjà — c'est le même appel.
+Note d'exécution : `col_expr` attend un `SimpleExpr`. Si `Expr::current_timestamp().into()` ne convient pas à la version de SeaORM du projet, reprendre la forme exacte de `repository/refresh_token.rs`, qui compile déjà : c'est le même appel.
 
 - [ ] **Step 5 : Déclarer le module et le fichier**
 
@@ -1005,7 +1005,7 @@ EOF
 
 ---
 
-## Lot 2 — Le mot de passe
+## Lot 2 · Le mot de passe
 
 ### Task 5 : `send_template_detached` sur le `Mailer`
 
@@ -1017,7 +1017,7 @@ Le `Mailer` sait envoyer un gabarit en attendant (`send_template`) et envoyer un
 - Test: `crates/rbs-cli/tests/integration_mail.rs`
 
 **Interfaces:**
-- Produces: `Mailer::send_template_detached<S: Serialize>(&self, recipient: &str, subject: &str, template: &str, context: S) -> Result<()>` — rend `Err` si le gabarit est absent ou mal formé, `Ok` dès que l'envoi est lancé.
+- Produces: `Mailer::send_template_detached<S: Serialize>(&self, recipient: &str, subject: &str, template: &str, context: S) -> Result<()>` : rend `Err` si le gabarit est absent ou mal formé, `Ok` dès que l'envoi est lancé.
 
 - [ ] **Step 1 : Écrire le test**
 
@@ -1041,7 +1041,7 @@ fn the_mailer_can_render_now_and_send_later() {
 }
 ```
 
-Reprendre le nom exact de l'aide de fixture de ce fichier — elle ne s'appelle pas forcément `project_with_mail`. Lire les tests voisins avant d'écrire celui-ci.
+Reprendre le nom exact de l'aide de fixture de ce fichier : elle ne s'appelle pas forcément `project_with_mail`. Lire les tests voisins avant d'écrire celui-ci.
 
 - [ ] **Step 2 : Lancer le test pour le voir échouer**
 
@@ -1211,7 +1211,7 @@ async fn a_wrong_current_password_is_forbidden_not_unauthorized() {
 
 - [ ] **Step 2 : Écrire le test rapide côté CLI**
 
-Étendre le test existant `the_five_auth_paths_are_mounted` — le renommer `the_auth_paths_are_mounted` et lui donner les treize chemins au fur et à mesure des tâches. Y ajouter ici `"/auth/change-password"`.
+Étendre le test existant `the_five_auth_paths_are_mounted` : le renommer `the_auth_paths_are_mounted` et lui donner les treize chemins au fur et à mesure des tâches. Y ajouter ici `"/auth/change-password"`.
 
 - [ ] **Step 3 : Lancer pour voir échouer**
 
@@ -1406,9 +1406,9 @@ EOF
 **Interfaces:**
 - Consumes: tout ce qui précède.
 - Produces:
-  - `dto::EmailRequest { email: String }` — servira aussi à `resend-verification`
+  - `dto::EmailRequest { email: String }` : servira aussi à `resend-verification`
   - `dto::ResetPasswordRequest { token: String, new_password: String }`
-  - `service::password::request_reset(db, ttl_secs: u64, email: &str) -> Result<Option<(repository::Model, String)>>` — `None` quand aucun compte ne porte l'adresse ; le `String` est le jeton **en clair**
+  - `service::password::request_reset(db, ttl_secs: u64, email: &str) -> Result<Option<(repository::Model, String)>>` : `None` quand aucun compte ne porte l'adresse ; le `String` est le jeton **en clair**
   - `service::password::reset(db, input: ResetPasswordRequest) -> Result<()>`
 
 - [ ] **Step 1 : Écrire les tests dans le projet engendré**
@@ -1566,7 +1566,7 @@ async fn forgetting_an_unknown_address_is_accepted_and_writes_nothing() {
 }
 ```
 
-`one_time_tokens_count_for(&db, user_id)` est l'aide à ajouter à `tests/mod.rs.jinja` — elle compte les jetons **d'un compte**, jamais de la table entière :
+`one_time_tokens_count_for(&db, user_id)` est l'aide à ajouter à `tests/mod.rs.jinja` : elle compte les jetons **d'un compte**, jamais de la table entière :
 
 ```rust
 pub(super) async fn one_time_tokens_count_for(db: &DatabaseConnection, user_id: Uuid) -> u64 {
@@ -1686,7 +1686,7 @@ pub async fn reset(db: &DatabaseConnection, input: ResetPasswordRequest) -> Resu
 
 - [ ] **Step 5 : Écrire le gabarit du courriel**
 
-`reinitialisation.html.jinja` — attention, ce fichier est rendu **deux fois** : une fois par le CLI en déposant le fragment, une fois par le projet en envoyant le message. Le second rendu emploie `{{ }}` et le premier `{@ @}` : écrire les variables du message en `{{ }}` ne heurte donc rien.
+`reinitialisation.html.jinja` : attention, ce fichier est rendu **deux fois** : une fois par le CLI en déposant le fragment, une fois par le projet en envoyant le message. Le second rendu emploie `{{ }}` et le premier `{@ @}` : écrire les variables du message en `{{ }}` ne heurte donc rien.
 
 ```html
 <!doctype html>
@@ -1777,7 +1777,7 @@ pub async fn reset_password(
 }
 ```
 
-`minijinja::context!` demande que `minijinja` soit une dépendance du projet : le fragment `mail` l'apporte déjà. Si le rendu se fait plutôt par `serde_json::json!`, l'employer — `send_template_detached` prend n'importe quel `Serialize`.
+`minijinja::context!` demande que `minijinja` soit une dépendance du projet : le fragment `mail` l'apporte déjà. Si le rendu se fait plutôt par `serde_json::json!`, l'employer : `send_template_detached` prend n'importe quel `Serialize`.
 
 - [ ] **Step 7 : Monter, inscrire, limiter**
 
@@ -1798,7 +1798,7 @@ routes = [
 
 - [ ] **Step 8 : Mettre la documentation à jour**
 
-`docs/docs/guides/auth.md` et `docs/i18n/fr/docusaurus-plugin-content-docs/current/guides/auth.md`, **dans le même commit** : une section sur le parcours de réinitialisation, le fait que `mail` arrive avec `auth`, et les trois clés de `[auth]`. Ne recopier aucun extrait à la main — les guides citent les exemples.
+`docs/docs/guides/auth.md` et `docs/i18n/fr/docusaurus-plugin-content-docs/current/guides/auth.md`, **dans le même commit** : une section sur le parcours de réinitialisation, le fait que `mail` arrive avec `auth`, et les trois clés de `[auth]`. Ne recopier aucun extrait à la main : les guides citent les exemples.
 
 - [ ] **Step 9 : Régénérer, compiler, lancer**
 
@@ -1847,7 +1847,7 @@ EOF
 
 ---
 
-## Lot 3 — La vérification d'adresse
+## Lot 3 · La vérification d'adresse
 
 ### Task 8 : `POST /auth/verify-email`, `POST /auth/resend-verification`, et l'envoi à l'inscription
 
@@ -1860,7 +1860,7 @@ EOF
 **Interfaces:**
 - Produces:
   - `repository::user::mark_verified(db, id: Uuid) -> Result<()>`
-  - `service::verification::request(db, ttl_secs: u64, email: &str) -> Result<Option<(repository::Model, String)>>` — **une seule** fonction pour l'inscription et le renvoi : les deux partent d'une adresse et rendent le jeton en clair. En faire deux ferait appeler le repository depuis le contrôleur de `register`, ce que la dépendance des couches interdit.
+  - `service::verification::request(db, ttl_secs: u64, email: &str) -> Result<Option<(repository::Model, String)>>` : **une seule** fonction pour l'inscription et le renvoi : les deux partent d'une adresse et rendent le jeton en clair. En faire deux ferait appeler le repository depuis le contrôleur de `register`, ce que la dépendance des couches interdit.
   - `service::verification::verify(db, token: &str) -> Result<()>`
   - `dto::TokenRequest { token: String }`
 
@@ -2111,7 +2111,7 @@ pub async fn register(
 }
 ```
 
-Le contrôleur repasse par l'adresse plutôt que par un modèle : `service::register` rend une `UserResponse`, et lui faire rendre le modèle ferait sortir le hash du mot de passe de la couche qui le garde. Une lecture de plus contre un champ qui n'a aucun chemin vers le client — le compte est bon.
+Le contrôleur repasse par l'adresse plutôt que par un modèle : `service::register` rend une `UserResponse`, et lui faire rendre le modèle ferait sortir le hash du mot de passe de la couche qui le garde. Une lecture de plus contre un champ qui n'a aucun chemin vers le client : le compte est bon.
 
 - [ ] **Step 5 : Contrôleurs, gabarit, montage, OpenAPI, limite**
 
@@ -2271,7 +2271,7 @@ where
 }
 ```
 
-Note d'exécution : la borne exacte de `Identity::from_request_parts` et la forme de `FromRequestParts` — avec ou sans `#[async_trait]` — se lisent dans `crates/rbs-core/src/`, où `Identity` est implémenté. Reprendre la forme qui y est employée plutôt que celle-ci si elles divergent.
+Note d'exécution : la borne exacte de `Identity::from_request_parts` et la forme de `FromRequestParts` (avec ou sans `#[async_trait]`) se lisent dans `crates/rbs-core/src/`, où `Identity` est implémenté. Reprendre la forme qui y est employée plutôt que celle-ci si elles divergent.
 
 Cet extracteur relit la base à chaque requête protégée. C'est le prix d'un état qui n'est pas figé pour la durée du jeton, et il est explicite dans la documentation de la garde.
 
@@ -2294,7 +2294,7 @@ quart d'heure.
 
 ---
 
-## Lot 4 — Les sessions
+## Lot 4 · Les sessions
 
 ### Task 10 : `GET /auth/sessions`, `DELETE /auth/sessions/{id}`, `DELETE /auth/sessions`
 
@@ -2530,11 +2530,11 @@ Clippy vert en local ne dit rien de la version que prend `@stable` en CI.
 
 - [ ] **Step 3 : Documenter dans `cli/add.md` et `tutorials/auth.md`**
 
-`docs/docs/cli/add.md` et son miroir français : `rbs add auth` installe désormais `rate-limit` **et** `mail`, et dépose treize routes. Vérifier chaque transcription de sortie du CLI que la page cite — `integration_docs` les garde, et aucun des guides ne l'est.
+`docs/docs/cli/add.md` et son miroir français : `rbs add auth` installe désormais `rate-limit` **et** `mail`, et dépose treize routes. Vérifier chaque transcription de sortie du CLI que la page cite : `integration_docs` les garde, et aucun des guides ne l'est.
 
-`docs/docs/guides/auth.md` et son miroir portent encore, en tête et en `:51`, la promesse de **cinq** routes — exacte avant ce chantier, fausse depuis. Corriger les deux mentions et le tableau qui les suit.
+`docs/docs/guides/auth.md` et son miroir portent encore, en tête et en `:51`, la promesse de **cinq** routes : exacte avant ce chantier, fausse depuis. Corriger les deux mentions et le tableau qui les suit.
 
-`docs/docs/tutorials/auth.md` et son miroir : le tutoriel déroule le parcours d'authentification pas à pas et s'arrête aujourd'hui à `me`. Y ajouter les trois parcours neufs — changement, réinitialisation, vérification — et signaler que Mailpit, qui arrive désormais avec `auth`, montre sur `http://localhost:8025` les courriels que le projet croit envoyer. C'est ce qui rend le tutoriel exécutable sans compte SMTP.
+`docs/docs/tutorials/auth.md` et son miroir : le tutoriel déroule le parcours d'authentification pas à pas et s'arrête aujourd'hui à `me`. Y ajouter les trois parcours neufs (changement, réinitialisation, vérification) et signaler que Mailpit, qui arrive désormais avec `auth`, montre sur `http://localhost:8025` les courriels que le projet croit envoyer. C'est ce qui rend le tutoriel exécutable sans compte SMTP.
 
 - [ ] **Step 4 : La passe complète**
 
@@ -2554,7 +2554,7 @@ Attendu : 0 échec partout. Consigner les chiffres réels dans le message de com
 grep -oE '"/auth/[a-z{}/-]*"' examples/blog-auth/src/auth/mod.rs | sort -u | wc -l
 ```
 
-Attendu : **12**, et non treize. `/auth/sessions` porte deux méthodes — `GET` pour lister, `DELETE` pour tout fermer — sur un seul appel à `.route()` : douze chemins font bien treize points d'entrée. Vérifier aussi que les treize `operation_id` sont dans l'ancre `openapi` :
+Attendu : **12**, et non treize. `/auth/sessions` porte deux méthodes (`GET` pour lister, `DELETE` pour tout fermer) sur un seul appel à `.route()` : douze chemins font bien treize points d'entrée. Vérifier aussi que les treize `operation_id` sont dans l'ancre `openapi` :
 
 ```bash
 grep -c 'crate::auth::controller::' examples/blog-auth/src/openapi.rs
@@ -2584,7 +2584,7 @@ EOF
 
 ---
 
-## Annexe A — Régénérer `examples/blog-auth` sans perdre les éditions
+## Annexe A · Régénérer `examples/blog-auth` sans perdre les éditions
 
 L'exemple porte une édition à la main, `src/posts/tests.rs`, que `integration_examples.rs` déclare. **Ne jamais écraser le répertoire.**
 
@@ -2625,7 +2625,7 @@ Reporter les différences à la main sur `examples/blog-auth`, en laissant `src/
 
 L'oracle est `cargo test -p rbs-cli --test integration_examples`, qui compare octet à octet. Tant qu'il est rouge, le report n'est pas fini. `file-drop` et `newsletter-queue` se régénèrent par les commandes que leur donne `examples/README.md`, même méthode.
 
-## Annexe B — Où les tests vivent, et lesquels prouvent quoi
+## Annexe B · Où les tests vivent, et lesquels prouvent quoi
 
 | Suite | Commande | Ce qu'elle prouve | Docker |
 |---|---|---|---|

@@ -1,8 +1,8 @@
-# Moteur de rendu — plan d'implémentation
+# Moteur de rendu · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** rendre une template minijinja sans qu'aucun des langages générés — Rust, TOML, YAML, shell — n'ait à être échappé au cas par cas.
+**Goal:** rendre une template minijinja sans qu'aucun des langages générés (Rust, TOML, YAML, shell) n'ait à être échappé au cas par cas.
 
 **Architecture:** un fichier, `template.rs`, portant une struct `Renderer` qui possède l'`Environment`. L'environnement est construit une fois : c'est lui qui porte les trois réglages non par défaut, et un environnement par appel les laisserait diverger.
 
@@ -37,7 +37,7 @@ Deux autres réglages s'écartent des défauts. `UndefinedBehavior::Strict`, par
 Cinq tests : un `format!("{{}}")` traverse le rendu intact ; un `${{ secrets.TOKEN }}` aussi ; une variable non fournie fait échouer le rendu ; `&` et `<` ne sont pas échappés ; une variable fournie est substituée.
 
 Run: `cargo test -p rbs-cli`
-Expected: échec de compilation — `Renderer` n'existe pas encore.
+Expected: échec de compilation : `Renderer` n'existe pas encore.
 
 - [ ] **Step 2 : construire l'environnement**
 

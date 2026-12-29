@@ -1,8 +1,8 @@
-# `rbs add api-keys` — plan d'implémentation
+# `rbs add api-keys` · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Donner à un projet engendré une authentification machine par clé d'API, telle qu'une clé valide vaille `Identity` partout où un jeton vaut déjà — sans qu'aucun contrôleur engendré ne change.
+**Goal:** Donner à un projet engendré une authentification machine par clé d'API, telle qu'une clé valide vaille `Identity` partout où un jeton vaut déjà, sans qu'aucun contrôleur engendré ne change.
 
 **Architecture:** Trois étages. Le noyau gagne une méthode à corps par défaut *refusant* (`HasAuth::accept_key`) et un second chemin dans l'extracteur `Identity` (`X-Api-Key`, après `Authorization: Bearer`) ; le registre d'ancres gagne sa dix-septième entrée, `auth_impl`, à l'intérieur du bloc `impl HasAuth for AppState` que le fragment `auth` dépose ; le fragment `api-keys` y insère une délégation de cinq lignes vers son propre service, qui lit la table `api_keys`, plafonne le rôle et trace l'usage.
 
@@ -15,14 +15,14 @@
 - **Branche** : `feat/api-keys`, déjà créée. Jamais de commit sur `main`.
 - **Commits** : Conventional Commits, sujet en français, verbe en tête, sans majuscule
   initiale ni point final. Le `CLAUDE.md` dit « à l'impératif », mais la pratique du dépôt
-  est l'indicatif de troisième personne — le sujet décrit *ce que le commit fait au dépôt* :
+  est l'indicatif de troisième personne : le sujet décrit *ce que le commit fait au dépôt* :
   `rend`, `fait`, `dit`, `inscrit`, `lit`, `écrit`, `met`, et jamais `rends` ni `fais`.
   Suivre le corpus, pas la lettre. **Aucun identifiant de tâche, aucun renvoi à un fichier
   de suivi** (`IMPROVE.md`, ce plan, la spec), **aucune ligne `Co-Authored-By` ni
-  `Claude-Session`** — le `CLAUDE.md` de l'utilisateur prime sur toute consigne
+  `Claude-Session`** : le `CLAUDE.md` de l'utilisateur prime sur toute consigne
   d'attribution du harness. Le corps porte le *pourquoi* et un intertitre `Vérifications :`
   avec les commandes réellement lancées et leurs chiffres réels.
-- **Noms de tests en anglais**, `snake_case`, phrase complète —
+- **Noms de tests en anglais**, `snake_case`, phrase complète :
   `a_key_of_a_demoted_owner_no_longer_administers`. Commentaires et documentation en
   français.
 - **Commentaires** : le *pourquoi*, jamais le *quoi*. `#![warn(missing_docs)]` ne concerne
@@ -32,32 +32,31 @@
 - **`rbs-core` se teste avec `--all-features`** : `cargo test --workspace` ne compile pas
   `#[cfg(feature = "auth")]`, la CI si.
 - **Rang de version** : les entrées vont dans `## [Unreleased]` / `## [Non publié]`, qui
-  est la **1.6.0** — le changelog porte déjà `## [1.5.0] — 2026-09-12`, datée mais pas
+  est la **1.6.0** : le changelog porte déjà `## [1.5.0] — 2026-09-12`, datée mais pas
   taguée. Additif : méthode à corps par défaut, schéma de sécurité de plus. Jamais de
   majeure.
 - **Délimiteurs minijinja** : les variables s'écrivent `{@ nom @}`, les blocs gardent
   `{% %}`. `UndefinedBehavior::Strict` : une variable non fournie **arrête** la génération.
-  Attention aux `-%}` qui mangent l'indentation — un blanc perdu n'est vu que par
+  Attention aux `-%}` qui mangent l'indentation : un blanc perdu n'est vu que par
   `integration_examples`.
 - **Indentation d'un contenu d'ancre** : `anchors::insert` préfixe *chaque* ligne du
   contenu par l'indentation de la **balise fermante** (`anchors.rs:645,681`). Le
-  `feature.toml` écrit donc son contenu en indentation **relative** — `async fn` à la
-  colonne 0, le corps à 4, le `}` final à 0 — et l'insertion le rend à 4/8/4 dans l'`impl`.
+  `feature.toml` écrit donc son contenu en indentation **relative** (`async fn` à la
+  colonne 0, le corps à 4, le `}` final à 0) et l'insertion le rend à 4/8/4 dans l'`impl`.
 - **Toolchain locale possiblement en retard sur la CI** : `rustup update` avant la passe
   finale ; clippy vert en local ne dit rien de la version que prend `@stable`.
-- **Tests Docker** : `--no-fail-fast` obligatoire, et c'est un drapeau **de cargo** — il se
+- **Tests Docker** : `--no-fail-fast` obligatoire, et c'est un drapeau **de cargo** : il se
   place *avant* le `--`, jamais après, où le harnais de test le refuse par
   `error: Unrecognized option: 'no-fail-fast'` et ne lance rien. Sans lui la suite s'arrête au premier
   binaire et masque les échecs suivants. Une seule commande dépasse les 600 s du shell :
   un job par suite, et rediriger vers le scratchpad, sinon les chiffres sont rognés.
-- **Preuve que les tests discriminent.** Un rouge obtenu par une fonction absente — donc
-  une erreur de compilation — ne prouve rien de la qualité des assertions. Pour chaque
+- **Preuve que les tests discriminent.** Un rouge obtenu par une fonction absente (donc
+  une erreur de compilation) ne prouve rien de la qualité des assertions. Pour chaque
   comportement neuf, le rapport doit porter une **mutation délibérée** : casser
   l'implémentation d'une manière qui **laisse le code compiler**, lancer le test couvrant,
   coller sa sortie rouge réelle, restaurer. Une mutation qui casse la compilation ne compte
   pas.
-- **Les sorties se collent, ne s'affirment pas.** Une commande muette quand tout va bien —
-  `cargo fmt --all --check` en premier lieu — se prouve par son code de retour :
+- **Les sorties se collent, ne s'affirment pas.** Une commande muette quand tout va bien (  `cargo fmt --all --check` en premier lieu) se prouve par son code de retour :
   `cargo fmt --all --check; echo "exit: $?"`, et on colle ces deux lignes. « Silencieux,
   code 0 » écrit en prose est une affirmation, pas une trace.
 - **Le code des fragments n'est compilé nulle part** tant qu'un exemple ne le porte pas :
@@ -77,7 +76,7 @@
 
 Le défaut refuse, et c'est le cœur de la compatibilité : un projet qui n'installe pas le
 fragment ne connaît aucune clé, et l'en-tête n'y ouvre rien. La méthode reçoit les
-extensions pour la même raison qu'`accept_in` les reçoit — le projet vient de lire le
+extensions pour la même raison qu'`accept_in` les reçoit : le projet vient de lire le
 compte pour juger la clé, et l'extracteur suivant n'a pas à relire la même ligne.
 
 - [ ] **Step 1: Écrire le test qui échoue**
@@ -154,7 +153,7 @@ Attendu : le test passe, aucun autre ne régresse.
 
 - [ ] **Step 5: Prouver que le test discrimine**
 
-Muter le défaut en `async { Ok(crate::jwt::Claims { sub: "u1".into(), role: "admin".into(), exp: 0, iat: 0, jti: "j".into() }) }` — le code compile —, relancer, coller la sortie rouge, restaurer.
+Muter le défaut en `async { Ok(crate::jwt::Claims { sub: "u1".into(), role: "admin".into(), exp: 0, iat: 0, jti: "j".into() }) }` (le code compile), relancer, coller la sortie rouge, restaurer.
 
 - [ ] **Step 6: Lint puis commit**
 
@@ -177,7 +176,7 @@ Sujet : `feat(core): ouvre au projet le jugement d'une clé d'API`
 
 **Interfaces:**
 - Consomme : `HasAuth::accept_key` (tâche 1).
-- Produit : `Identity` extrait d'un en-tête `X-Api-Key`. Aucune signature publique ne change — `Identity` garde ses deux champs et son `#[non_exhaustive]`.
+- Produit : `Identity` extrait d'un en-tête `X-Api-Key`. Aucune signature publique ne change : `Identity` garde ses deux champs et son `#[non_exhaustive]`.
 
 L'ordre est la décision : le jeton l'emporte quand les deux en-têtes sont là. C'est le
 justificatif le plus spécifique, et un mandataire qui injecterait une clé de service ne
@@ -317,7 +316,7 @@ cargo test -p rbs-core --all-features -- extract::tests::identite
 ```
 
 Attendu : les quatre échouent en 401 (l'extracteur ignore encore `X-Api-Key`), sauf
-`a_bearer_token_wins_over_a_key_presented_at_the_same_time` qui passe déjà — c'est normal,
+`a_bearer_token_wins_over_a_key_presented_at_the_same_time` qui passe déjà : c'est normal,
 et c'est pourquoi sa mutation est obligatoire à l'étape 5.
 
 - [ ] **Step 3: Implémenter le second chemin**
@@ -379,7 +378,7 @@ emprunts du même `parts`, et le second est mutable.
 cargo test -p rbs-core --all-features -- extract::
 ```
 
-Attendu : tous passent, y compris les tests `bearer` antérieurs — la clé ne doit rien
+Attendu : tous passent, y compris les tests `bearer` antérieurs : la clé ne doit rien
 changer pour qui présente un jeton.
 
 - [ ] **Step 5: Prouver que les tests discriminent**
@@ -483,11 +482,11 @@ cargo test -p rbs-core --all-features -- openapi::
 ```
 
 Attendu : le test neuf passe, et `the_declared_scheme_is_imposed_on_no_operation` reste
-vert — déclarer un schéma ne doit l'imposer à personne.
+vert : déclarer un schéma ne doit l'imposer à personne.
 
 - [ ] **Step 5: Prouver que le test discrimine**
 
-Muter `ApiKey::Header` en `ApiKey::Query` — le code compile — et coller le rouge
+Muter `ApiKey::Header` en `ApiKey::Query` (le code compile) et coller le rouge
 (`left: "query", right: "header"`), puis restaurer.
 
 - [ ] **Step 6: Exporter, lint, commit**
@@ -521,7 +520,7 @@ Sujet : `feat(core): déclare au document le schéma de la clé d'API`
 
 C'est la tâche qui rend le reste possible, et la seule qui touche un gabarit déjà installé
 chez des utilisateurs : un projet engendré avant cette version n'aura pas l'ancre, et
-`rbs add api-keys` y affichera le bloc à coller sans rien écrire — la convention du dépôt,
+`rbs add api-keys` y affichera le bloc à coller sans rien écrire : la convention du dépôt,
 déjà éprouvée sous le code d'erreur `ancre_absente`.
 
 - [ ] **Step 1: Écrire les tests qui échouent**
@@ -678,7 +677,7 @@ Attendu : tout passe. `the_resolved_registry_carries_every_anchor_of_the_registr
 - [ ] **Step 6: Prouver que les tests discriminent**
 
 Muter `after` en `"impl HasAuth for AppState"` (sans l'accolade) : le code compile, et
-`the_auth_impl_hook_is_a_line_of_its_own_template` doit rougir — aucune ligne du gabarit
+`the_auth_impl_hook_is_a_line_of_its_own_template` doit rougir : aucune ligne du gabarit
 n'est *égale* à cette chaîne. Coller le rouge, restaurer.
 
 - [ ] **Step 7: Lint puis commit**
@@ -694,11 +693,11 @@ git commit
 Sujet : `feat(cli): ouvre une ancre dans l'implémentation d'authentification du projet`
 
 Corps : dire que le gabarit `auth` change, donc que les exemples devront suivre (tâche 12),
-et que `integration_examples` est rouge d'ici là — c'est attendu et non une régression.
+et que `integration_examples` est rouge d'ici là : c'est attendu et non une régression.
 
 ---
 
-### Task 5: Le fragment existe — manifeste, module, modèle, migration
+### Task 5: Le fragment existe · manifeste, module, modèle, migration
 
 **Files:**
 - Create: `crates/rbs-cli/templates/features/api-keys/feature.toml`, `mod.rs.jinja`, `model.rs.jinja`, `migration.rs.jinja`
@@ -775,7 +774,7 @@ Dans le module `tests` de `crates/rbs-cli/src/templates.rs` :
 ```
 
 Et **modifier** les deux tableaux qui énumèrent les fragments, en respectant l'ordre
-alphabétique — `api-keys` précède `audit`, `p` venant avant `u` :
+alphabétique : `api-keys` précède `audit`, `p` venant avant `u` :
 
 - `templates.rs:772` : `const TOUTES: [&str; 14] = ["api-keys", "audit", "auth", …];`
 - `templates.rs:950` : ajouter `"api-keys"` en tête de la liste d'`an_unknown_feature_is_reported_by_its_name`.
@@ -798,9 +797,9 @@ Attendu : `api-keys/feature.toml` introuvable, et la liste de l'erreur n'énumè
 
 > **Amendement, décidé à l'exécution.** Le manifeste ci-dessous déclare les neuf `[[files]]`
 > du fragment fini, mais six d'entre eux ne sont écrits qu'aux tâches 6 à 8. Or un manifeste
-> est atomique : trois tests qui parcourent tous les fragments — `new::every_embedded_feature_is_accepted_by_name`,
+> est atomique : trois tests qui parcourent tous les fragments : `new::every_embedded_feature_is_accepted_by_name`,
 > `contexte::every_variable_an_embedded_fragment_interpolates_resolves_in_the_context` et
-> `templates::each_rust_template_of_each_fragment_conforms_to_rustfmt` — échouent dès qu'un
+> `templates::each_rust_template_of_each_fragment_conforms_to_rustfmt` : échouent dès qu'un
 > `source =` désigne un fichier absent. **Ne déclare donc ici que `mod.rs.jinja` et
 > `model.rs.jinja`** ; les tâches 6, 7 et 8 ajouteront leurs entrées en écrivant leurs
 > gabarits. Les sections `[migration]`, `[[anchors]]`, `[cargo.*]` sont posées dès maintenant.
@@ -808,7 +807,7 @@ Attendu : `api-keys/feature.toml` introuvable, et la liste de l'erreur n'énumè
 > **Second amendement, même cause.** `mod.rs.jinja` ne peut pas non plus être écrit ici :
 > il déclare `pub mod controller;`, `dto`, `repository`, `service` et `tests`, et le test
 > `templates::each_rust_template_of_each_fragment_conforms_to_rustfmt` **parcourt le
-> répertoire du fragment**, non son manifeste — rustfmt refuse alors de formater un module
+> répertoire du fragment**, non son manifeste : rustfmt refuse alors de formater un module
 > qu'il ne peut pas résoudre. L'élaguer n'est pas possible : son `routes()` référence les
 > handlers du contrôleur. **`mod.rs.jinja` est donc écrit à la tâche 8**, quand les six
 > modules existent. La tâche 5 ne pose que `model.rs.jinja`, la migration et le manifeste,
@@ -1138,7 +1137,7 @@ découvre par parcours du répertoire.
 
 - [ ] **Step 7: Prouver que les tests discriminent**
 
-Retirer la ligne `anchor = "auth_impl"` du manifeste — le TOML reste valide — et coller le
+Retirer la ligne `anchor = "auth_impl"` du manifeste (le TOML reste valide) et coller le
 rouge de `the_api_keys_fragment_requires_auth_and_writes_into_its_implementation`. Puis
 indenter de quatre espaces la première ligne du contenu `auth_impl` et coller le rouge de
 `the_auth_impl_insertion_carries_no_leading_indentation_on_its_first_line`. Restaurer les deux.
@@ -1156,20 +1155,20 @@ Sujet : `feat(cli): pose la table des clés d'API et le manifeste de son fragmen
 
 ---
 
-### Task 6: Le repository et le service — la lecture, le plafond, la trace
+### Task 6: Le repository et le service · la lecture, le plafond, la trace
 
 **Files:**
 - Create: `crates/rbs-cli/templates/features/api-keys/repository.rs.jinja`, `service.rs.jinja`
-- Modify: `crates/rbs-cli/templates/features/api-keys/feature.toml` — y ajouter les deux
+- Modify: `crates/rbs-cli/templates/features/api-keys/feature.toml` : y ajouter les deux
   `[[files]]` correspondants. Un `source =` qui désigne un fichier absent fait échouer trois
   tests parcourant tous les fragments : le manifeste ne déclare que ce qui existe.
 
 **Interfaces:**
 - Consomme : l'entité (tâche 5), `HasAuth::accept_key` (tâche 1), `crate::auth::guard::Accepted` désormais `pub(crate)` (tâche 4).
-- Produit : `service::accept(&AppState, &str, &mut Extensions) -> Result<Claims>` — c'est ce que la délégation du manifeste appelle. Plus `service::{create, list, revoke, revoke_all}`, que la tâche 7 monte sur des routes. `repository::{active, create, list_for_user, revoke, revoke_all, touch}`.
+- Produit : `service::accept(&AppState, &str, &mut Extensions) -> Result<Claims>` : c'est ce que la délégation du manifeste appelle. Plus `service::{create, list, revoke, revoke_all}`, que la tâche 7 monte sur des routes. `repository::{active, create, list_for_user, revoke, revoke_all, touch}`.
 
 Deux lectures, jamais de jointure : la convention du dépôt. La péremption et la révocation
-sont **dans la condition** de la requête, pas après elle — la règle qu'`one_time_token::consume`
+sont **dans la condition** de la requête, pas après elle : la règle qu'`one_time_token::consume`
 a posée.
 
 - [ ] **Step 1: Écrire le repository**
@@ -1481,7 +1480,7 @@ cargo test -p rbs-cli --lib -- templates::
 ```
 
 Attendu : vert. `feature_templates()` rend chaque gabarit du répertoire, et
-`UndefinedBehavior::Strict` ferait échouer toute variable oubliée — ces deux fichiers n'en
+`UndefinedBehavior::Strict` ferait échouer toute variable oubliée : ces deux fichiers n'en
 interpolent aucune.
 
 - [ ] **Step 4: Commit**
@@ -1500,7 +1499,7 @@ Sujet : `feat(cli): juge une clé par deux lectures, un plafond et une trace bor
 
 **Files:**
 - Create: `crates/rbs-cli/templates/features/api-keys/dto.rs.jinja`, `controller.rs.jinja`
-- Modify: `crates/rbs-cli/templates/features/api-keys/feature.toml` — y ajouter les deux
+- Modify: `crates/rbs-cli/templates/features/api-keys/feature.toml` : y ajouter les deux
   `[[files]]` correspondants, même raison qu'à la tâche 6.
 
 **Interfaces:**
@@ -1751,15 +1750,15 @@ Sujet : `feat(cli): donne quatre routes à l'administration des clés d'API`
 - Create: `crates/rbs-cli/templates/features/api-keys/tests/mod.rs.jinja`, `tests/accept.rs.jinja`, `tests/routes.rs.jinja`
 > **La signature du contenu d'ancre tient sur une ligne**, et ce n'est pas cosmétique : ce
 > texte part dans le `feature.toml` du fragment, donc dans **chaque projet installé**.
-> Écrite sur quatre lignes, elle faisait échouer le `cargo fmt --check` de l'utilisateur —
+> Écrite sur quatre lignes, elle faisait échouer le `cargo fmt --check` de l'utilisateur :
 > rustfmt la joint, ses cent colonnes indentées étant la limite, inclusive. À ne pas
 > confondre avec la déclaration du trait dans `rbs-core`, plus longue et plus indentée, qui
 > reste sur quatre lignes.
 
-- Create: `crates/rbs-cli/templates/features/api-keys/mod.rs.jinja` — reporté de la tâche 5,
+- Create: `crates/rbs-cli/templates/features/api-keys/mod.rs.jinja` : reporté de la tâche 5,
   son `routes()` référençant des handlers qui n'existaient pas encore (voir l'amendement de
   la tâche 5). Le code à écrire est celui que la tâche 5 donne.
-- Modify: `crates/rbs-cli/templates/features/api-keys/feature.toml` — y ajouter les trois
+- Modify: `crates/rbs-cli/templates/features/api-keys/feature.toml` : y ajouter les trois
   `[[files]]` des tests **et celui de `mod.rs.jinja`**. Le manifeste est alors complet :
   neuf entrées, neuf gabarits, et les tests qui parcourent les fragments repassent au vert.
 
@@ -1894,14 +1893,14 @@ async fn call(api: &Router, request: Request<Body>) -> (StatusCode, Value, axum:
 }
 ```
 
-Ajouter `use tower::ServiceExt;` en tête — `oneshot` en dépend.
+Ajouter `use tower::ServiceExt;` en tête : `oneshot` en dépend.
 
 - [ ] **Step 2: Écrire les tests d'acceptation**
 
-`tests/accept.rs.jinja` — **sept** tests, dont les trois qui portent les décisions de la
+`tests/accept.rs.jinja` : **sept** tests, dont les trois qui portent les décisions de la
 spec. Le septième, `an_expired_key_is_refused_like_an_unknown_one`, a été ajouté après
 revue : sans lui, la branche `ExpiresAt.gt(maintenant)` de `repository::active` n'était
-éprouvée par rien — l'aide `cle()` codant `expires_in_days: None` en dur, les dix clés des
+éprouvée par rien : l'aide `cle()` codant `expires_in_days: None` en dur, les dix clés des
 tests passaient toutes par `is_null()`, et une inversion du comparateur serait restée
 invisible. Il exige une aide voisine, `cle_perimee`, qui tire une clé avec échéance puis la
 recule dans le passé par l'entité.
@@ -2261,7 +2260,7 @@ Sujet : `feat(cli): dit ce qu'il reste à faire après l'installation des clés 
 - Produit : un contrôle intitulé `api-keys`.
 
 Sans ce contrôle, un projet dont la délégation manque compile, démarre, et rend 401 à toute
-clé — sans que rien ne le dise. C'est exactement le trou qu'un fragment posé sur un projet
+clé, sans que rien ne le dise. C'est exactement le trou qu'un fragment posé sur un projet
 sans l'ancre laisserait.
 
 - [ ] **Step 1: Écrire le contrôle et ses tests**
@@ -2437,7 +2436,7 @@ mod tests {
 - [ ] **Step 2: Inscrire le contrôle**
 
 `doctor/mod.rs` : `pub mod api_keys;` après `pub mod anchors;` (ordre alphabétique), puis
-l'entrée dans `FEATURE_CHECKS`, juste après celle d'`auth` — les deux se lisent ensemble :
+l'entrée dans `FEATURE_CHECKS`, juste après celle d'`auth` : les deux se lisent ensemble :
 
 ```rust
 const FEATURE_CHECKS: [(&str, Controle); 15] = [
@@ -2460,8 +2459,8 @@ cargo test -p rbs-cli --lib -- doctor::api_keys
 cargo test -p rbs-cli --lib -- doctor::
 ```
 
-Mutation : remplacer `ligne.trim() == DELEGATION` par `source.contains(DELEGATION)` — le
-code compile — et `a_delegation_in_a_comment_does_not_count` doit rougir. Coller, restaurer.
+Mutation : remplacer `ligne.trim() == DELEGATION` par `source.contains(DELEGATION)` (le
+code compile) et `a_delegation_in_a_comment_does_not_count` doit rougir. Coller, restaurer.
 
 - [ ] **Step 4: Lint puis commit**
 
@@ -2533,7 +2532,7 @@ fn adding_the_fragment_writes_the_delegation_inside_the_auth_implementation() {
 > de `rbs-cli` : employer `predicates::str::contains` ne compile pas. Capturer la sortie et
 > l'éprouver par un `assert!` ordinaire.
 >
-> Et `Anchor::block()` ne rend que `"{ouvrante}\n{fermante}"` — **les balises nues**. Le
+> Et `Anchor::block()` ne rend que `"{ouvrante}\n{fermante}"` : **les balises nues**. Le
 > bloc qu'affiche `rbs add` pour une ancre absente est donc générique : il ne porte pas le
 > contenu du fragment, contrairement au remède de `rbs doctor`. N'exiger de lui que la
 > présence des balises.
@@ -2599,7 +2598,7 @@ chacun des tests livrés ait tourné sous `-- --ignored`.
 
 **Filtrer la passe sur `modules::api_keys::`**, et le dire en commentaire. Mesuré à
 l'exécution : le projet engendré porte aussi `mail`, entraîné par `auth`, et son test
-`a_templated_message_goes_out_to_the_smtp_server` réclame un serveur SMTP — il échoue en
+`a_templated_message_goes_out_to_the_smtp_server` réclame un serveur SMTP : il échoue en
 `Connection refused` si la suite ne le monte pas. Le monter dupliquerait
 `integration_mail`, qui démarre déjà un Mailpit pour lui seul. Sans ce filtre, la suite
 échoue sur un voisin alors que les onze tests du fragment passent. Le filtre permet de
@@ -2642,13 +2641,13 @@ Sujet : `test(cli): éprouve les clés d'API sur un projet compilé et une vraie
 ### Task 12: `event-hub` porte le fragment
 
 **Files:**
-- Modify: `crates/rbs-cli/tests/integration_examples.rs` — ajouter `"api-keys"` au tableau
+- Modify: `crates/rbs-cli/tests/integration_examples.rs` : ajouter `"api-keys"` au tableau
   `EXEMPLES`. C'est lui qui rejoue l'installation pour bâtir le côté **attendu** de la
   comparaison : sans le fragment dedans, le test compare le projet régénéré à un projet qui
   ne le porte pas.
 - Modify: **les cinq** projets d'`examples/` (régénérés). `event-hub` gagne le fragment ;
   `blog-auth` suit les deux gabarits `auth` retouchés ; et `hello-crud`, `file-drop` et
-  `newsletter-queue`, qui n'ont pourtant pas d'`auth`, dérivent eux aussi — voir ci-dessous
+  `newsletter-queue`, qui n'ont pourtant pas d'`auth`, dérivent eux aussi : voir ci-dessous
 - Modify: `examples/README.md`, `examples/README.fr.md` (la recette d'`event-hub`)
 
 **Interfaces:**
@@ -2677,8 +2676,8 @@ cd "$SCRATCH" && rm -rf regen && mkdir regen && cd regen
 diff -ru "$SCRATCH/regen/blog-auth/src/auth" /Users/yacoubakone/dev/rs/examples/blog-auth/src/auth
 ```
 
-Attendu, et rien d'autre : la ligne 89 d'`AGENTS.md` dans les cinq projets, plus — dans
-`blog-auth` et `event-hub` seuls — les deux balises `<rbs:auth_impl>` de `src/auth/mod.rs`
+Attendu, et rien d'autre : la ligne 89 d'`AGENTS.md` dans les cinq projets, plus (dans
+`blog-auth` et `event-hub` seuls) les deux balises `<rbs:auth_impl>` de `src/auth/mod.rs`
 et la documentation d'`Accepted` dans `src/auth/guard.rs`. Toute ligne au-delà signale un
 gabarit touché par erreur.
 
@@ -2699,7 +2698,7 @@ done
 cargo check --manifest-path examples/event-hub/Cargo.toml; echo "exit: $?"
 ```
 
-C'est ici que les fautes du fragment se voient — pas dans une suite Docker de dix minutes.
+C'est ici que les fautes du fragment se voient : pas dans une suite Docker de dix minutes.
 
 - [ ] **Step 3: Le test de non-dérive est l'oracle**
 
@@ -2723,18 +2722,18 @@ Sujet : `build(examples): installe les clés d'API dans event-hub`
 Sur le modèle de `guides/webhooks.md`. Doivent y figurer, parce que la spec les a tranchés
 et qu'aucun autre document ne les portera :
 
-- **une clé vaut `Identity` partout** — donc `/auth/change-password` et `/auth/sessions`
+- **une clé vaut `Identity` partout**, donc `/auth/change-password` et `/auth/sessions`
   aussi. C'est le prix de la propriété qui fait la valeur du fragment, et il se dit ;
 - le plafond, et ce qu'il achète : la clé en lecture seule d'un administrateur ;
 - `DELETE /auth/sessions` **ne touche pas aux clés**, et pourquoi : un humain qui se
   déconnecte partout ne veut pas arrêter la CI ;
 - la clé rendue une seule fois ;
 - la limite du client TypeScript : `rbs generate client` marque l'opération protégée mais
-  n'émet qu'un porteur `Bearer` — il ne saura pas présenter une clé ;
+  n'émet qu'un porteur `Bearer` : il ne saura pas présenter une clé ;
 - un bloc `{/* rbs:transcript cmd="rbs add api-keys" setup="…" dans="demo" extrait="oui" */}`,
   capturé en exécutant réellement la commande.
 
-- [ ] **Step 1: Écrire les deux pages** — [ ] **Step 2: `npm run build`** — [ ] **Step 3: `npm run parite`** — [ ] **Step 4: Commit**
+- [ ] **Step 1: Écrire les deux pages** ([ ] **Step 2: `npm run build`**) [ ] **Step 3: `npm run parite`** : [ ] **Step 4: Commit**
 
 Sujet : `docs(guides): documente les clés d'API dans les deux langues`
 
@@ -2746,13 +2745,13 @@ Dans un worktree neuf, `npm ci` sous `docs/` avant `npm run build`.
 
 **Files:**
 - Modify: `docs/docs/cli/add.md:8,21,44,344,478`, `docs/docs/cli/new.md:278,348`, `docs/docs/cli/remove.md:47,184`
-- Modify: `docs/docs/cli/completions.md` — la page fige un **script de complétion bash**
+- Modify: `docs/docs/cli/completions.md` : la page fige un **script de complétion bash**
   dont la ligne `rbs__subcmd__add` énumère les fragments séparés par des espaces
 - Modify: les **quatre** jumelles sous `docs/i18n/fr/docusaurus-plugin-content-docs/current/cli/`
   (`add.md`, `new.md`, `remove.md`, `completions.md`)
 
-**Huit pages** figent cette liste, relevées par `grep` et non supposées — quatre en
-anglais, quatre en français — sous **deux formes** qu'il faut chercher séparément :
+**Huit pages** figent cette liste, relevées par `grep` et non supposées (quatre en
+anglais, quatre en français) sous **deux formes** qu'il faut chercher séparément :
 
 - la forme **à espaces**, celle du script de complétion : `audit auth ci cors docker …`
   (`completions.md` et sa jumelle) ;
@@ -2765,10 +2764,10 @@ Trois natures de garde, à ne pas confondre :
   pas reprises : `new.md:345` (`rbs new site --with graphql --yes`) et `remove.md:181`
   (`rbs remove graphql`), plus leurs jumelles. `integration_docs` rejoue les deux langues.
 - **Non gardées**, donc à reprendre à la main sous peine de mentir en silence : **toutes
-  celles d'`add.md`** — ce fichier ne porte aucun marqueur `{/* rbs:transcript */}`, dans
+  celles d'`add.md`** : ce fichier ne porte aucun marqueur `{/* rbs:transcript */}`, dans
   aucune des deux langues. Le bloc `rbs add graphql` de la ligne 344 en fait partie.
 - **Gardée et déjà rouge** : `completions.md:85` et sa jumelle. C'est la **seule** page que
-  la suite ait signalée après la tâche 5 — `the_marked_transcripts_still_render_what_the_docs_show`
+  la suite ait signalée après la tâche 5 : `the_marked_transcripts_still_render_what_the_docs_show`
   s'arrête au premier écart, si bien qu'elle ne nomme qu'une page à la fois. **L'inventaire
   ci-dessus fait foi, pas la suite** : la corriger ne fera qu'avancer le test jusqu'à la
   suivante.
@@ -2777,7 +2776,7 @@ Ne pas oublier le titre `## The thirteen features` / `## Les treize features` **
 qui le vise (`#the-thirteen-features`, `#les-treize-features`), ainsi que la ligne du
 tableau décrivant le nouveau fragment.
 
-- [ ] **Step 1: Reprendre les six fichiers** — [ ] **Step 2: `cargo test --no-fail-fast -p rbs-cli --test integration_docs`** — [ ] **Step 3: `npm run build` et `npm run parite`** — [ ] **Step 4: Commit**
+- [ ] **Step 1: Reprendre les six fichiers** ([ ] **Step 2: `cargo test --no-fail-fast -p rbs-cli --test integration_docs`**) [ ] **Step 3: `npm run build` et `npm run parite`** : [ ] **Step 4: Commit**
 
 Sujet : `docs(cli): compte quatorze fragments installables`
 
@@ -2797,7 +2796,7 @@ changent, et la ligne `// <rbs:auth_impl>` rejoint le tableau avec son fichier
 Les deux changelogs portent **le même nombre d'items** par version : c'est ce que vérifie
 la parité.
 
-- [ ] **Step 1: Écrire les quatre fichiers** — [ ] **Step 2: `npm run parite`** — [ ] **Step 3: Commit**
+- [ ] **Step 1: Écrire les quatre fichiers** ([ ] **Step 2: `npm run parite`**) [ ] **Step 3: Commit**
 
 Sujet : `docs: inscrit les clés d'API au changelog et l'ancre au tableau`
 
@@ -2808,7 +2807,7 @@ Sujet : `docs: inscrit les clés d'API au changelog et l'ancre au tableau`
 Aucun fichier à écrire. Tout ce qui suit doit être **lancé**, et sa sortie réelle collée au
 rapport.
 
-- [ ] **Step 1: `rustup update`** — la toolchain locale est peut-être en retard sur celle
+- [ ] **Step 1: `rustup update`** : la toolchain locale est peut-être en retard sur celle
   que prend `@stable` en CI ; clippy vert en 1.96 ne dit rien de la 1.98.
 - [ ] **Step 2: Les bloquants**
 
@@ -2866,7 +2865,7 @@ est écrit.
 | Section de la spec | Tâche |
 |---|---|
 | §1 une clé vaut `Identity` partout | 1, 2 |
-| §2 les échappatoires mortes | — (décision, rien à implémenter) |
+| §2 les échappatoires mortes | : (décision, rien à implémenter) |
 | §3 la dix-septième ancre | 4 |
 | §4 `accept_key`, refusant par défaut | 1, 2 |
 | §5 le rôle plafonné | 6 (`service::accept`, `service::create`), 8 |
@@ -2878,4 +2877,4 @@ est écrit.
 | « Les fichiers » | 5, 6, 7, 8, 10 |
 | « Ce qui se prouve, et où » | 8, 11, 16 |
 | Ouvert n° 1 : le rang de version | 15 (`[Unreleased]` = 1.6.0) |
-| Ouvert n° 2 : `Preset::Api` | non traité, délibérément — `Preset::Full` se dérive et prend le fragment seul |
+| Ouvert n° 2 : `Preset::Api` | non traité, délibérément : `Preset::Full` se dérive et prend le fragment seul |

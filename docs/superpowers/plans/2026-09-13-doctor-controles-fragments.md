@@ -1,4 +1,4 @@
-# Contrôles `doctor` des sept fragments sans contrôle — plan d'implémentation
+# Contrôles `doctor` des sept fragments sans contrôle · plan d'implémentation
 
 > **Pour les agents :** sous-skill requis : `superpowers:executing-plans` (ou
 > `superpowers:subagent-driven-development`). Les étapes se cochent (`- [ ]`).
@@ -22,7 +22,7 @@ la commande `rbs generate job` le réemploiera.
   inscrite à `[workspace.dependencies]` et reprise par `rbs-cli` en `cron.workspace = true`.
 - Normalisation identique à `normaliser` de `templates/features/scheduler/mod.rs.jinja` :
   5 champs → `0 ` en tête, 6 tels quels, tout autre nombre refusé avec le même message.
-- `cors` : section absente ✗, `origins` vide ⚠ (`Check::warned`) — c'est le défaut sûr.
+- `cors` : section absente ✗, `origins` vide ⚠ (`Check::warned`) : c'est le défaut sûr.
 - `ci` vérifie `.github/workflows/ci.yml`, et non `config/production.toml` (écart assumé de
   la spec avec le backlog).
 - Le détail d'un constat tient sur une ligne (`doctor::une_ligne`) ; le remède peut en porter
@@ -173,7 +173,7 @@ chaque champ et la fonction. Lancer `cargo test -p rbs-cli --lib cron::` : vert.
   fermer le premier, `(` attendu, blancs sautés, littéral `"…"` lu s'il y en a un.
   Chaque expression passe par `crate::cron::valider` ; fautes → `Check::failed(TITRE,
   fautes.join(" ; "), "corrigez-les dans {FICHIER} : cinq champs (minute heure jour mois
-  jour-de-semaine) ou six, la seconde en tête — le démarrage s'arrête sur la première qu'il
+  jour-de-semaine) ou six, la seconde en tête : le démarrage s'arrête sur la première qu'il
   ne lit pas")`, chaque faute passée par `super::une_ligne`. Sain → « 1 expression du
   calendrier se lit » / « N expressions du calendrier se lisent » / « aucune échéance
   déclarée ».
@@ -195,7 +195,7 @@ chaque champ et la fonction. Lancer `cargo test -p rbs-cli --lib cron::` : vert.
 **Interfaces :**
 - Produit : `Config::array_len(&self, section: &str, key: &str) -> Option<usize>`.
 - Produit (test) : `doctor::tests::reglages_du_fragment(feature: &str, section: &str) -> String`
-  — le contenu du `[[config]]` du fragment, lignes vides et commentaires ôtés, joint par `\n`.
+  : le contenu du `[[config]]` du fragment, lignes vides et commentaires ôtés, joint par `\n`.
 
 - [ ] **Étape 1 : tests (rouges).**
   - `cors` : section absente → `Echec` et remède portant `[cors]` ; `origins = []` →
@@ -212,7 +212,7 @@ chaque champ et la fonction. Lancer `cargo test -p rbs-cli --lib cron::` : vert.
   fautive) → `super::section_check`. Sinon `array_len("cors", "origins")` : `Some(0) | None`
   (défaut serde : vide) → `Check::warned(TITRE, "`cors.origins` est vide : aucun front ne
   peut appeler l'API depuis un navigateur", "énumérez les origines de votre front dans
-  config/default.toml — ou dans le profil de l'environnement qui les sert :\n[cors]\norigins =
+  config/default.toml, ou dans le profil de l'environnement qui les sert :\n[cors]\norigins =
   [\"http://localhost:5173\"]")` ; `Some(n)` → `Check::ok`, « n origine(s) autorisée(s) »
   accordé.
 

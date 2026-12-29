@@ -7,9 +7,9 @@ title: Setting up
 
 This is the first tutorial, and the one every page after it assumes you have
 already been through: it takes an empty directory to a project named `demo`, running,
-with a health check answering on `localhost:8080`. Each tutorial that follows — CRUD,
+with a health check answering on `localhost:8080`. Each tutorial that follows (CRUD,
 auth, storage, mail, cache, background jobs, observability, a generated TypeScript
-client — picks up the same `demo` from exactly this point, so the project you build here
+client) picks up the same `demo` from exactly this point, so the project you build here
 is the one you will still have at the end of the series.
 
 If the CLI is not installed yet, [Getting started](../getting-started.md) covers
@@ -19,7 +19,7 @@ the unrelated Ruby `rbs` sharing the name. This page assumes that step is done.
 ## What you need
 
 The same as Getting started: **Rust stable**, edition 2024, and **Docker with
-Compose** — `rbs new` writes the `docker-compose.yml` this page starts a few steps
+Compose**: `rbs new` writes the `docker-compose.yml` this page starts a few steps
 down. **PostgreSQL 14 or later**, however you run it, and **curl** for the last
 section.
 
@@ -39,7 +39,7 @@ $ rbs new demo --yes --database-url postgres://rbs:secret@localhost:5432/demo
   cargo run              # ou `rbs dev`, qui enchaîne les deux
 ```
 
-That line is a success, not an error — [Getting started](../getting-started.md)
+That line is a success, not an error: [Getting started](../getting-started.md)
 explains why the CLI answers in French regardless of your locale. Twenty-three files,
 one command: proof the project exists with a `health` feature already wired in, and
 nothing else, since `--yes` took every default. [Architecture](../architecture.md)
@@ -74,7 +74,7 @@ rbs migrate up
 ✓ migrations appliquées
 ```
 
-Nothing has changed shape yet — the command only created the table SeaORM uses to
+Nothing has changed shape yet: the command only created the table SeaORM uses to
 track which migrations ran. That line is proof the URL in `.env` is right, before
 anything else in the project depends on it.
 
@@ -89,10 +89,10 @@ cargo run
 INFO   demo                démarrage  adresse=127.0.0.1:8080
 ```
 
-A clean start here is proof the whole Axum, SeaORM and utoipa tree compiles together —
+A clean start here is proof the whole Axum, SeaORM and utoipa tree compiles together:
 if any of it were wired wrong, this line would never have printed. It is also why this
 is the slowest command on this page. Once this line prints, `demo` is listening, and the
-terminal it ran in is now the server's — leave it running.
+terminal it ran in is now the server's: leave it running.
 
 ## Verify
 
@@ -120,7 +120,7 @@ picks up from exactly this state.
   generating a CRUD feature and reading its OpenAPI document.
 - [Architecture](../architecture.md) maps every file `rbs new` just wrote to the
   layer it belongs to.
-- [`rbs new`](../cli/new.md) covers the flags this page didn't use — an existing
+- [`rbs new`](../cli/new.md) covers the flags this page didn't use: an existing
   database, or a project with no server to start.
 - [`rbs migrate`](../cli/migrate.md) covers `down` and `status`, the two commands
   this page didn't need yet.

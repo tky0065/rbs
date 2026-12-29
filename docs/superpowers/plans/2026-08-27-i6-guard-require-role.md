@@ -1,4 +1,4 @@
-# I6 — Guard `require_role`, et le corps de `me`
+# I6 · Guard `require_role`, et le corps de `me`
 
 ## But
 
@@ -15,12 +15,11 @@ document. Cinq lignes, tout existe déjà.
 ## Forme du guard
 
 Un trait d'extension sur `Identity`, et non un layer. `Identity` vient du noyau, qui ignore
-l'enum `Role` : c'est le projet qui les réunit. Le layer protégerait au niveau du routeur —
-impossible à oublier — mais `from_fn_with_state` n'accepte pas de paramètre supplémentaire :
+l'enum `Role` : c'est le projet qui les réunit. Le layer protégerait au niveau du routeur (impossible à oublier) mais `from_fn_with_state` n'accepte pas de paramètre supplémentaire :
 il faudrait une closure au type de retour difficile à nommer, ou une fonction par rôle, ce
 qui figerait l'enum que I2 a justement rendu extensible sans migration.
 
-Un rôle que l'enum ne connaît pas — jeton signé par une version antérieure — rend
+Un rôle que l'enum ne connaît pas (jeton signé par une version antérieure) rend
 `Forbidden` plutôt que de paniquer.
 
 ## Le 401 et non 403
@@ -33,8 +32,8 @@ s'exécute. Le test le prouve au lieu de le supposer.
 Le test compose la sienne plutôt que d'en faire monter une au fragment : rien ne s'ajoute à
 l'API livrée, et le test vaut démonstration de l'usage.
 
-Créer un admin demande de promouvoir le compte en base — l'inscription rend toujours un
-`user`, par défaut de la table — puis de se reconnecter pour obtenir un jeton portant le
+Créer un admin demande de promouvoir le compte en base (l'inscription rend toujours un
+`user`, par défaut de la table) puis de se reconnecter pour obtenir un jeton portant le
 nouveau rôle.
 
 ## Étapes
@@ -44,7 +43,7 @@ nouveau rôle.
 3. `service.rs` : corps de `me`. `a_ecrire` perd son dernier appelant et disparaît, avec
    l'import qu'elle seule utilisait.
 4. Morsure : comparer sur `Identity.role` brut plutôt que par l'enum, et rendre 403 au lieu
-   de 401 — les deux doivent tomber.
+   de 401 : les deux doivent tomber.
 
 ## Hors périmètre
 

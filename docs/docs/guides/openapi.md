@@ -17,7 +17,7 @@ One `#[derive(OpenApi)]`, one list of operations, one modifier:
 ```
 
 The `// <rbs:openapi>` anchor is where `rbs generate crud` writes. The CLI never rewrites
-an AST — it inserts between comment markers. Delete the anchor and the CLI writes
+an AST: it inserts between comment markers. Delete the anchor and the CLI writes
 nothing: it prints the block for you to paste instead of guessing where it belongs.
 
 Adding an operation by hand is the same gesture: annotate the handler with
@@ -28,7 +28,7 @@ Adding an operation by hand is the same gesture: annotate the handler with
 `modifiers(&CommonResponses)` is the whole of the error documentation. It runs over the
 finished document and does three things:
 
-- registers the `ProblemDetails` schema — the very type that produces error bodies at
+- registers the `ProblemDetails` schema: the very type that produces error bodies at
   runtime, so the schema and the response cannot drift apart;
 - adds a **422** and a **500** to every operation that does not already declare one.
   Those two are the only responses *any* operation can produce: the runtime validates
@@ -54,7 +54,7 @@ feature.
 | `/docs` | Swagger UI |
 | `/api-docs/openapi.json` | the document itself |
 
-`docs.swagger_ui` and `docs.openapi_json` both default to `true` — documentation should
+`docs.swagger_ui` and `docs.openapi_json` both default to `true`: documentation should
 exist from the moment the project is generated; turning it off is a production decision,
 not the starting state. See the [configuration guide](./configuration.md) for where to
 write them.
@@ -62,7 +62,7 @@ write them.
 One asymmetry is worth knowing, and it is visible in the code above: Swagger UI loads the
 document over HTTP and mounts that route itself. Displaying the interface therefore
 implies exposing the document, and mounting it a second time would make Axum panic at
-startup. **To serve the document alone, turn `docs.swagger_ui` off** — that combination
+startup. **To serve the document alone, turn `docs.swagger_ui` off**: that combination
 is the one that checks a contract from CI. The reverse combination does not exist, and
 asking for it changes nothing.
 

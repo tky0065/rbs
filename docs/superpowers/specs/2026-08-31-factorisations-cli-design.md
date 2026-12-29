@@ -9,7 +9,7 @@ Portée : `crates/rbs-cli/src/`, refactoring à comportement observable strictem
 Trois duplications transverses du CLI se paient à chaque évolution : la fixture de test
 d'un projet neuf, recopiée dix-huit fois ; trois variantes d'erreur et leur constructeur,
 recopiés dans sept modules ; et le préambule des commandes qui modifient un projet
-existant — `canonicalize → project_root → metadata::read`, puis le garde Git —, écrit
+existant (`canonicalize → project_root → metadata::read`, puis le garde Git), écrit
 trois fois, suivi du rituel afficher-puis-appliquer écrit trois fois de plus.
 
 **Contrainte cardinale** : aucune sortie du CLI, aucun message d'erreur, aucun code de
@@ -33,7 +33,7 @@ porte se ressemble.
 | A7 | Garde Git | `git::garde()` rendant l'erreur commune | Garde intégrée au préambule |
 | A8 | Rituel `--dry-run` puis appliquer | Une fonction de `lib.rs` rendant « appliqué ou non » | Trois blocs laissés en place |
 
-## 3. Tâche 37 — la fixture de projet
+## 3. Tâche 37 · la fixture de projet
 
 ### 3.1 Ce qui existe
 
@@ -52,7 +52,7 @@ champs varient ainsi :
 
 ### 3.2 Ce qui est écrit
 
-Un module `crates/rbs-cli/src/fixtures.rs`, déclaré `#[cfg(test)] mod fixtures;` — il ne
+Un module `crates/rbs-cli/src/fixtures.rs`, déclaré `#[cfg(test)] mod fixtures;` : il ne
 part donc dans aucun binaire livré :
 
 ```rust
@@ -78,13 +78,13 @@ fixture ne bouge parce qu'un autre module avait besoin d'un paramètre de plus.
 l'autre (`database.default_url("demo_api")`) et `doctor/base.rs` les choisit
 indépendamment. Les faire dépendre l'une de l'autre dans la fixture changerait la seconde.
 
-Les modules qui posent en plus des fichiers — `doctor/auth`, `mail`, `redis`, `jobs`,
-`storage`, `seed::seeded` — gardent leur fonction locale, son doc-commentaire et son nom,
+Les modules qui posent en plus des fichiers (`doctor/auth`, `mail`, `redis`, `jobs`,
+`storage`, `seed::seeded`) gardent leur fonction locale, son doc-commentaire et son nom,
 et n'en délèguent que la création du projet.
 
 `lib.rs:183` n'est pas concerné : c'est le code de production de `rbs new`.
 
-## 4. Tâche 38 — les erreurs communes
+## 4. Tâche 38 · les erreurs communes
 
 ### 4.1 Ce qui existe
 
@@ -95,7 +95,7 @@ et n'en délèguent que la création du projet.
   `add`, `upgrade`.
 - `PasUnProjet` dans sept, avec **deux messages** : quatre disent « cette commande attend
   un projet rbs : aucun `Cargo.toml` portant `[package.metadata.rbs]` au-dessus d'ici »
-  (`seed`, `doctor`, `migrate`, `dev`), trois nomment la commande — « aucun projet rbs
+  (`seed`, `doctor`, `migrate`, `dev`), trois nomment la commande : « aucun projet rbs
   ici : `rbs add` s'exécute dans un projet créé par `rbs new` » (`add`, `generate`,
   `upgrade`).
 - `impl From<metadata::RootError>`, sept fois le même corps de quatre lignes.
@@ -140,7 +140,7 @@ faute.source.kind() == …`. C'est mécanique et le compilateur les nomme tous.
 
 `PasUnProjet` **n'est pas mise en commun** : quatre modules partagent leur message, trois
 nomment leur commande dans le leur. Seul le message des quatre passe par la constante
-`errors::PAS_UN_PROJET`, la variante restant déclarée dans chaque énumération — elle est
+`errors::PAS_UN_PROJET`, la variante restant déclarée dans chaque énumération : elle est
 filtrée nommément par une dizaine de tests, et une variante porteuse ne rendrait pas ces
 tests plus lisibles. Les trois messages qui nomment la commande restent littéraux :
 « aucun projet rbs ici : `rbs add` … » et « cette commande attend un projet rbs … » sont
@@ -150,7 +150,7 @@ La macro `depuis_la_racine!(Error)` remplace les sept `impl From<metadata::RootE
 elle suppose seulement que l'énumération porte une variante `PasUnProjet` sans champ et
 une variante `Metadata(metadata::Error)`, ce qui est vrai des sept.
 
-## 5. Tâche 39 — le préambule et le rituel
+## 5. Tâche 39 · le préambule et le rituel
 
 ### 5.1 Ce qui existe
 
@@ -175,7 +175,7 @@ where E: From<crate::errors::Acces> + From<RootError> + From<Error>;
 Le paramètre de type est ce qui permet aux trois commandes de garder **leur** énumération
 d'erreur et **leurs** messages : `?` convertit, et rien du texte rendu ne dépend de la
 fonction commune. Les trois bornes sont exactement les trois fautes que le préambule peut
-rencontrer — un appelant qui ne les porte pas toutes ne compile pas, ce qui est la
+rencontrer : un appelant qui ne les porte pas toutes ne compile pas, ce qui est la
 propriété recherchée.
 
 Dans `git.rs`, le garde :
@@ -185,7 +185,7 @@ Dans `git.rs`, le garde :
 pub(crate) fn garde(root: &Path) -> Result<(), crate::errors::WorkingTreeSale>;
 ```
 
-Les trois appelants gardent leur condition, qui n'est pas la même — `upgrade` ne garde que
+Les trois appelants gardent leur condition, qui n'est pas la même : `upgrade` ne garde que
 si la mise à niveau a quelque chose à écrire :
 
 ```rust
@@ -217,7 +217,7 @@ justement cela, et est écartée pour cette raison.
 ## 6. Ce qui n'est pas fait
 
 - Les messages ne sont pas alignés : deux textes voisins restent deux textes.
-- Les signatures des sous-commandes et `cli.rs` ne bougent pas — trois tâches en cours
+- Les signatures des sous-commandes et `cli.rs` ne bougent pas : trois tâches en cours
   travaillent la même zone.
 - `doctor/mail.rs` et `doctor/storage.rs` ne rejoignent pas le contrôle de section partagé
   de la tâche 41 : ils accumulent plusieurs défauts, lisent le `.env` en plus de la

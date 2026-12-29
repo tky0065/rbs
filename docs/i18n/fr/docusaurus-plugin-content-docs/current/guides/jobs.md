@@ -7,7 +7,7 @@ title: Jobs
 
 `rbs add jobs` installe une file de travaux dans un projet existant : des fichiers sous
 `src/modules/jobs/`, une migration pour la table `jobs`, et un worker démarré avec le serveur.
-Comme les autres briques, elle ne monte aucune route — le moment où un travail sort du
+Comme les autres briques, elle ne monte aucune route : le moment où un travail sort du
 cycle de la requête est une décision que seul votre métier peut prendre.
 
 Tous les extraits de cette page viennent de
@@ -61,8 +61,8 @@ lire.
 La file est une ligne de votre base, et c'est là toute la conception.
 
 Un job poussé dans Redis vit hors de la transaction qui l'a créé. Annulez cette
-transaction — une validation qui échoue deux lignes plus loin, une contrainte violée au
-commit — et la ligne sur laquelle votre job allait agir n'a jamais existé, quand le job est
+transaction (une validation qui échoue deux lignes plus loin, une contrainte violée au
+commit) et la ligne sur laquelle votre job allait agir n'a jamais existé, quand le job est
 déjà parti. L'inverse est pire : le commit réussit, la poussée dans Redis échoue, et le
 travail est perdu en silence.
 
@@ -91,15 +91,14 @@ lease_secs = 300
 concurrency = 4
 ```
 
-`lease_secs` est le délai passé lequel une réservation dont personne n'a inscrit le sort —
-le worker est mort en plein job — est rendue à la file ; tenez-le au-dessus de votre plus
+`lease_secs` est le délai passé lequel une réservation dont personne n'a inscrit le sort (le worker est mort en plein job) est rendue à la file ; tenez-le au-dessus de votre plus
 long job. `concurrency` est le nombre de jobs qu'un worker exécute de front : quatre laisse
 plus de la moitié du pool de connexions par défaut à l'API, et un vous rend un worker
 strictement séquentiel. `retry_delay_secs` double à chaque tentative ratée, jusqu'à
 `retry_max_delay_secs`.
 
 `config/{env}.toml` et les variables `RBS_JOBS__*` les surchargent comme celles de toute
-autre section — voir le [guide de la configuration](./configuration.md).
+autre section : voir le [guide de la configuration](./configuration.md).
 
 ## Écrire un job
 
@@ -109,7 +108,7 @@ Un job est un type sérialisable qui implémente un trait :
 ```
 
 `KIND` est écrit dans la ligne et sert de clé au registre. Le renommer sans migration
-laisse en file des jobs que plus rien ne sait exécuter — cette constante appartient à vos
+laisse en file des jobs que plus rien ne sait exécuter : cette constante appartient à vos
 données, non à votre seul code.
 
 Voici celui de l'exemple :
@@ -119,7 +118,7 @@ Voici celui de l'exemple :
 
 Deux décisions bonnes à reprendre. Le payload porte un identifiant plutôt qu'une adresse :
 entre l'enfilage et l'exécution, un abonné a pu corriger la sienne, et c'est celle de
-l'envoi qui compte. Et l'envoi est *attendu* — une erreur rendue par `run` vaut réessai, ce
+l'envoi qui compte. Et l'envoi est *attendu* : une erreur rendue par `run` vaut réessai, ce
 qui est toute la raison d'en avoir fait un job.
 
 ## L'inscrire
@@ -128,14 +127,14 @@ qui est toute la raison d'en avoir fait un job.
 qu'un job neuf demande, en un seul plan : le fichier ci-dessus, sous
 `src/modules/jobs/` ; `pub mod <nom>;` entre les balises `// <rbs:job_modules>` ; et la
 ligne ci-dessous, entre les balises `// <rbs:jobs>`. `newsletter` a été écrit à la main
-avant que la commande existe — ce qu'elle aurait produit est exactement ceci :
+avant que la commande existe : ce qu'elle aurait produit est exactement ceci :
 
 ```rust file=examples/newsletter-queue/src/modules/jobs/mod.rs region=registry
 ```
 
 Un `kind` absent du registre est traité comme un échec du job et non du worker : la ligne
 part en réessai puis en échec définitif, et la file continue d'avancer. Le registre est le
-seul endroit où l'oubli se voie, et il ne se voit qu'à l'exécution — raison pour laquelle
+seul endroit où l'oubli se voie, et il ne se voit qu'à l'exécution : raison pour laquelle
 le `demo::Log` livré est fait pour être remplacé plutôt que laissé à côté des vôtres.
 
 ## Enfiler
@@ -161,7 +160,7 @@ Remplacez `&transaction` par `db` sur cet appel et la suite de tests vous le dit
 lettres survivent au rollback qui les a annulées. C'est la panne qu'une file en base
 existe pour empêcher, et l'exemple l'affirme par un test plutôt que par une phrase.
 
-La route répond `202` et non `200` — les lettres sont enfilées, non envoyées :
+La route répond `202` et non `200` : les lettres sont enfilées, non envoyées :
 
 ```rust file=examples/newsletter-queue/src/subscribers/controller.rs region=broadcast
 ```
@@ -174,17 +173,17 @@ La route répond `202` et non `200` — les lettres sont enfilées, non envoyée
 Il est détaché par `main.rs` à côté du serveur et rend la main aussitôt. Trois défaillances
 sont traitées là où elles surviennent, et chaque réponse est délibérée :
 
-- **la configuration est illisible** — le worker se retire en le disant, plutôt que
+- **la configuration est illisible** : le worker se retire en le disant, plutôt que
   d'emporter le serveur avec lui. L'API répond encore, et la file se remplit sans se
   vider ;
-- **la base est momentanément injoignable** — le worker dort et retente au tour suivant,
+- **la base est momentanément injoignable** : le worker dort et retente au tour suivant,
   plutôt que de rendre la main pour de bon ;
-- **le sort du job ne peut pas être inscrit** — la ligne reste en `running` jusqu'à la fin
+- **le sort du job ne peut pas être inscrit** : la ligne reste en `running` jusqu'à la fin
   du bail, puis est rejouée. Le dire est tout ce que le worker peut faire ; la base ne
   répond pas.
 
 Un quatrième cas n'est pas une défaillance : on demande au processus de s'arrêter. Ctrl-C
-ou SIGTERM atteint le worker par le signal d'arrêt que porte l'état — le job en cours
+ou SIGTERM atteint le worker par le signal d'arrêt que porte l'état : le job en cours
 d'exécution va jusqu'au bout et son sort est inscrit, aucun nouveau job n'est réservé, et
 `main` attend le worker avant de sortir, au plus `server.shutdown_timeout_secs`. Le bail
 est pour le processus tué, non pour celui qu'on arrête.
@@ -194,19 +193,18 @@ la panique et continue, et la ligne reste `running` jusqu'à ce que le bail la r
 
 :::note
 Il y a un worker par processus, qui exécute jusqu'à `concurrency` jobs de front, et il
-scrute. Plusieurs processus peuvent en faire tourner un chacun : le dépilage réserve une ligne et incrémente son compteur en une seule requête —
-avec `FOR UPDATE SKIP LOCKED` sur PostgreSQL et MySQL 8, une transaction immédiate sur
-SQLite — de sorte que deux workers n'obtiennent jamais la même ligne, quel que soit leur
+scrute. Plusieurs processus peuvent en faire tourner un chacun : le dépilage réserve une ligne et incrémente son compteur en une seule requête (avec `FOR UPDATE SKIP LOCKED` sur PostgreSQL et MySQL 8, une transaction immédiate sur
+SQLite) de sorte que deux workers n'obtiennent jamais la même ligne, quel que soit leur
 entrelacement.
 :::
 
 ## Réessai et échec définitif
 
 Un job qui rend une erreur est réessayé après `retry_delay_secs`, puis le double, puis le
-quadruple — le délai double à chaque tentative ratée, jusqu'à `retry_max_delay_secs` —
+quadruple (le délai double à chaque tentative ratée, jusqu'à `retry_max_delay_secs`)
 jusqu'à `max_attempts` tentatives, puis marqué `failed` avec sa dernière erreur conservée
 dans la ligne. Plus rien ne le
-réessaie ensuite, et rien ne vous en avertit non plus — `status = 'failed'` dans la table
+réessaie ensuite, et rien ne vous en avertit non plus : `status = 'failed'` dans la table
 `jobs` est là qu'ils vivent, et les surveiller vous appartient.
 
 Le compteur est incrémenté à la réservation, non à l'échec. Un worker tué en cours de job a
@@ -216,19 +214,19 @@ processus qui meurt dessus à chaque fois.
 Un worker qui meurt entre la réservation d'un job et l'inscription de son sort laisse la
 ligne en `running`. Passé `lease_secs`, le tour de worker suivant la rend à la file : de
 nouveau `pending`, sa tentative dépensée. `max_attempts` atteint, un job abandonné est
-marqué `failed` comme un échec ordinaire — un job qui tue son worker à chaque fois
+marqué `failed` comme un échec ordinaire : un job qui tue son worker à chaque fois
 n'atteint jamais le réessai, et serait sinon réservé sans fin. Un job qui dure
-légitimement plus que le bail est rejoué — réglez le bail au-dessus de votre plus long job.
+légitimement plus que le bail est rejoué : réglez le bail au-dessus de votre plus long job.
 
 ## Tests
 
 Le `src/modules/jobs/tests/` livré tourne contre une vraie base, comme tout test qui en touche
-une — voir le [guide des tests](./testing.md). Quatre d'entre eux sont ceux à garder quand
+une : voir le [guide des tests](./testing.md). Quatre d'entre eux sont ceux à garder quand
 vous modifiez le fragment :
 
 - un job enfilé dans une transaction **annulée** n'existe pas après coup ;
 - un job enfilé dans une transaction committée est visible du worker ;
-- deux workers concurrents ne réservent jamais le même job — 200 jobs, 8 workers ;
+- deux workers concurrents ne réservent jamais le même job : 200 jobs, 8 workers ;
 - un job qui échoue est réessayé puis marqué en échec après la dernière tentative.
 
 Le premier est celui qui justifie la conception. S'il ne passe pas, la file aurait aussi
@@ -236,16 +234,16 @@ bien pu être en mémoire.
 
 ## Ce qu'elle vous laisse
 
-- **le moment d'enfiler** — ni route, ni hook, ni événement. L'exemple enfile à la
+- **le moment d'enfiler** : ni route, ni hook, ni événement. L'exemple enfile à la
   diffusion parce que c'est ce dont son métier parle. Un job qu'il faut enfiler à l'horloge
   plutôt que sur un événement, c'est ce à quoi sert
   [`rbs add scheduler`](./scheduler.md) : il déclenche, et cette file exécute toujours ;
-- **la surveillance des jobs en échec** — les lignes sont là, et rien ne les regarde ;
-- **le nettoyage des lignes terminées** — rien ne purge la table ;
-- **priorités et jobs uniques** — ni l'une ni les autres ne sont ici. `enqueue_at` est la
+- **la surveillance des jobs en échec** : les lignes sont là, et rien ne les regarde ;
+- **le nettoyage des lignes terminées** : rien ne purge la table ;
+- **priorités et jobs uniques** : ni l'une ni les autres ne sont ici. `enqueue_at` est la
   seule primitive de planification que porte ce fragment ; les expressions cron vivent dans
   le [scheduler](./scheduler.md), qui enfile dans cette table même ;
-- **un second processus pour le worker** — le worker tourne dans le processus de l'API.
+- **un second processus pour le worker** : le worker tourne dans le processus de l'API.
   Les séparer demande un second binaire, qu'il vous revient d'ajouter.
 
 Le code est dans votre arborescence, sans bandeau vous disant de ne pas y toucher.

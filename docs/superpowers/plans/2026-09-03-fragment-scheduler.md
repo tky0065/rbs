@@ -1,23 +1,23 @@
-# Fragment `scheduler` — plan d'implémentation
+# Fragment `scheduler` · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** `rbs add scheduler` installe un déclencheur calendaire qui réserve une échéance due et enfile un job dans la file existante — une seule fois, quel que soit le nombre de réplicas.
+**Goal:** `rbs add scheduler` installe un déclencheur calendaire qui réserve une échéance due et enfile un job dans la file existante : une seule fois, quel que soit le nombre de réplicas.
 
 **Architecture:** Un onzième fragment de `crates/rbs-cli/templates/features/`, qui déclare `requires = ["jobs"]` et s'installe donc avec lui. Il dépose sept fichiers sous `src/scheduler/`, une migration, et deux ancres (`features`, `startup`). Le calendrier est déclaré en code et typé par le job qu'il vise ; la table ne porte que l'état et sert de verrou entre réplicas.
 
 **Tech Stack:** Rust, minijinja (**délimiteurs alternatifs** : `{@ … @}` pour les expressions, `{% … %}` pour les blocs), SeaORM, crate `cron` **0.17**, `assert_cmd` + `testcontainers`.
 
-**Spec:** `docs/superpowers/specs/2026-09-03-fragment-scheduler-design.md` — à lire en entier avant la tâche 1.
+**Spec:** `docs/superpowers/specs/2026-09-03-fragment-scheduler-design.md` : à lire en entier avant la tâche 1.
 
 ## Global Constraints
 
 - **Worktree** : tout se fait dans `.claude/worktrees/scheduler`, branche `feature/fragment-scheduler`. Ne jamais commiter sur `main`.
 - **Commits** : Conventional Commits, sujet **en français**, à l'impératif, sans majuscule initiale ni point final. **Aucune** ligne `Co-Authored-By`, aucune mention d'un assistant. Corps = le pourquoi technique + un intertitre `Vérifications :` portant les commandes lancées et leur résultat réel.
 - **Commentaires** : expliquent le *pourquoi*, jamais le *quoi*.
-- **Ne pas modifier le fragment `jobs`.** Il est utilisé par `examples/newsletter-queue`, et le toucher fait dériver les exemples — un coût que ce lot n'a pas à porter. Tout ce dont le scheduler a besoin, `jobs` l'expose déjà : `enqueue` prend un `ConnectionTrait`, `Job::KIND` est public.
+- **Ne pas modifier le fragment `jobs`.** Il est utilisé par `examples/newsletter-queue`, et le toucher fait dériver les exemples : un coût que ce lot n'a pas à porter. Tout ce dont le scheduler a besoin, `jobs` l'expose déjà : `enqueue` prend un `ConnectionTrait`, `Job::KIND` est public.
 - **Version de `cron`** : `0.17`, résolue contre l'index le 2026-09-03. Ne pas écrire `*` ni une version antérieure.
-- **Expressions cron en UTC**, et tronquées à la seconde à l'écriture — MySQL rend `timestamp` sans partie fractionnaire et *arrondit*, ce qui placerait une échéance dans son propre futur.
+- **Expressions cron en UTC**, et tronquées à la seconde à l'écriture : MySQL rend `timestamp` sans partie fractionnaire et *arrondit*, ce qui placerait une échéance dans son propre futur.
 - **Lint bloquant** : `cargo clippy --workspace --all-targets -- -D warnings` et `cargo fmt --all --check` sans sortie.
 - **Documentation bilingue** : toute page anglaise modifiée l'est aussi en français, **dans le même commit**.
 - **Interdit** : ajouter une tâche au backlog pour un problème rencontré en chemin. Un défaut trouvé se corrige dans le lot, et se dit dans le rapport.
@@ -76,7 +76,7 @@ Adapter les noms de champs à ce que `crates/rbs-cli/src/manifest.rs` déclare r
 - [ ] **Step 3 : voir le test échouer**
 
 Run: `cargo test -p rbs-cli --lib the_scheduler_fragment`
-Expected: FAIL — le fichier n'existe pas.
+Expected: FAIL : le fichier n'existe pas.
 
 - [ ] **Step 4 : écrire `feature.toml`**
 
@@ -143,7 +143,7 @@ poll_interval_secs = 30
 """
 ```
 
-Les fichiers `mod.rs.jinja`, `sync.rs.jinja`, `ticker.rs.jinja` et `tests.rs.jinja` sont déclarés ici et écrits aux tâches 2 à 4. **La tâche 1 doit les créer au moins vides** — un fichier déclaré et absent fait échouer l'installation.
+Les fichiers `mod.rs.jinja`, `sync.rs.jinja`, `ticker.rs.jinja` et `tests.rs.jinja` sont déclarés ici et écrits aux tâches 2 à 4. **La tâche 1 doit les créer au moins vides** : un fichier déclaré et absent fait échouer l'installation.
 
 Vérifier la forme exacte de `[[config]]` et de `[[dependencies]]` dans `jobs/feature.toml` et dans `manifest.rs` : reprendre les noms de clés observés.
 
@@ -161,7 +161,7 @@ Sur le modèle de `jobs/migration.rs.jinja`, table `schedules` :
 
 **Aucun index** : toute lecture passe par la clé primaire ou balaie une table qui compte autant de lignes que le projet a d'échéances. Un commentaire le dit, pour qu'on ne « répare » pas cette absence.
 
-Attention MySQL : une colonne `TEXT` ne peut pas être clé primaire sans longueur. Utiliser `.string_len(191)` plutôt que `.text()` si le moteur le refuse — **et le vérifier à la tâche 6, sur les trois moteurs**. En cas de doute à l'écriture, choisir `.string_len(191)` d'emblée : un `KIND` est un identifiant court, et 191 est la limite d'un index `utf8mb4` sous MySQL 5.7.
+Attention MySQL : une colonne `TEXT` ne peut pas être clé primaire sans longueur. Utiliser `.string_len(191)` plutôt que `.text()` si le moteur le refuse : **et le vérifier à la tâche 6, sur les trois moteurs**. En cas de doute à l'écriture, choisir `.string_len(191)` d'emblée : un `KIND` est un identifiant court, et 191 est la limite d'un index `utf8mb4` sous MySQL 5.7.
 
 - [ ] **Step 6 : écrire `model.rs.jinja`**
 
@@ -280,7 +280,7 @@ Sur un projet jetable :
 cargo run -p rbs-cli --bin rbs -- new /tmp/probe-sched --database postgres --yes
 cd /tmp/probe-sched && cargo run -p rbs-cli --bin rbs -- add scheduler && cargo test scheduler::
 ```
-Expected: FAIL à la compilation — `normaliser` n'existe pas.
+Expected: FAIL à la compilation : `normaliser` n'existe pas.
 
 Ce projet jetable est **l'outil de travail des tâches 2 à 4** : le code d'un fragment n'est compilé nulle part ailleurs avant la passe Docker. Le régénérer après chaque modification de template (`rbs add` ne réécrit pas un fichier déjà posé : supprimer `src/scheduler/` et relancer, ou recréer le projet).
 
@@ -422,7 +422,7 @@ pub fn spawn(state: AppState) {
 }
 ```
 
-**Vérifier `jobs::demo::Log`** : le champ s'appelle `message` et est une `String` (`templates/features/jobs/demo.rs.jinja`). Si le fragment `jobs` a changé, adapter — ne pas inventer.
+**Vérifier `jobs::demo::Log`** : le champ s'appelle `message` et est une `String` (`templates/features/jobs/demo.rs.jinja`). Si le fragment `jobs` a changé, adapter : ne pas inventer.
 
 - [ ] **Step 4 : voir les trois tests passer**
 
@@ -551,7 +551,7 @@ async fn an_unparsable_expression_stops_the_reconciliation() {
 - [ ] **Step 2 : voir les tests échouer**
 
 Run: `cd /tmp/probe-sched && cargo test scheduler:: -- --ignored`
-Expected: FAIL à la compilation — `sync::reconcilier` n'existe pas.
+Expected: FAIL à la compilation : `sync::reconcilier` n'existe pas.
 
 - [ ] **Step 3 : écrire `sync.rs.jinja`**
 
@@ -616,7 +616,7 @@ pub async fn reconcilier(
 }
 ```
 
-`created_at` et `updated_at` viennent des défauts de la table. Si SeaORM refuse `..Default::default()` sur un `ActiveModel` dont la clé n'est pas auto-incrémentée, poser explicitement `created_at` et `updated_at` avec `Utc::now().fixed_offset()` tronqué — et le dire en commentaire.
+`created_at` et `updated_at` viennent des défauts de la table. Si SeaORM refuse `..Default::default()` sur un `ActiveModel` dont la clé n'est pas auto-incrémentée, poser explicitement `created_at` et `updated_at` avec `Utc::now().fixed_offset()` tronqué, et le dire en commentaire.
 
 - [ ] **Step 4 : voir les tests passer**
 
@@ -641,7 +641,7 @@ Sujet : `feat(scheduler): réconcilie la table avec le calendrier au démarrage`
 - Consumes: `Schedule`, `schedules()`, `sync::reconcilier`, `model::*`.
 - Produces:
   - `pub async fn run(state: AppState) -> anyhow::Result<()>`
-  - `pub(super) async fn tick(db: &DatabaseConnection, schedules: &[Schedule]) -> anyhow::Result<usize>` — rend le nombre d'échéances déclenchées
+  - `pub(super) async fn tick(db: &DatabaseConnection, schedules: &[Schedule]) -> anyhow::Result<usize>` : rend le nombre d'échéances déclenchées
 
 - [ ] **Step 1 : écrire les tests qui échouent**
 
@@ -754,7 +754,7 @@ async fn concurrent_tickers_trigger_a_due_schedule_exactly_once() {
 - [ ] **Step 2 : voir les tests échouer**
 
 Run: `cd /tmp/probe-sched && cargo test scheduler:: -- --ignored`
-Expected: FAIL à la compilation — `ticker::tick` n'existe pas.
+Expected: FAIL à la compilation : `ticker::tick` n'existe pas.
 
 - [ ] **Step 3 : écrire `ticker.rs.jinja`**
 
@@ -863,7 +863,7 @@ async fn reserver_et_enfiler(
 
 `a_la_seconde` vient de `mod.rs` (tâche 2) : ne pas la redéfinir ici.
 
-Si `Unchanged` n'est pas utilisé, retirer l'import — `clippy -D warnings` le refuserait. Si `col_expr` n'accepte pas un `DateTimeWithTimeZone` via `.into()`, passer par `sea_orm::sea_query::Expr::value(...)` ; **vérifier contre la version de SeaORM du workspace**, ne pas deviner.
+Si `Unchanged` n'est pas utilisé, retirer l'import : `clippy -D warnings` le refuserait. Si `col_expr` n'accepte pas un `DateTimeWithTimeZone` via `.into()`, passer par `sea_orm::sea_query::Expr::value(...)` ; **vérifier contre la version de SeaORM du workspace**, ne pas deviner.
 
 - [ ] **Step 4 : voir les tests passer**
 
@@ -895,7 +895,7 @@ Sujet : `feat(scheduler): réserve une échéance due et enfile son job d'un mê
 
 Run: `rg -n 'rate-limit' crates/rbs-cli/src crates/rbs-cli/tests`
 
-Chaque liste énumérant les features installables gagne `scheduler`, à sa place alphabétique — entre `redis` et `storage`.
+Chaque liste énumérant les features installables gagne `scheduler`, à sa place alphabétique : entre `redis` et `storage`.
 
 - [ ] **Step 2 : écrire le test du conseil qui échoue**
 
@@ -939,7 +939,7 @@ Expected: FAIL.
 - [ ] **Step 6 : jouer la suite unitaire**
 
 Run: `cargo test -p rbs-cli --lib`
-Expected: PASS. Un test figeant le message d'erreur des features installables doit échouer s'il n'a pas suivi — le corriger.
+Expected: PASS. Un test figeant le message d'erreur des features installables doit échouer s'il n'a pas suivi : le corriger.
 
 - [ ] **Step 7 : commit**
 
@@ -954,13 +954,13 @@ Sujet : `feat(scheduler): inscrit le fragment dans l'aide et les conseils du CLI
 
 - [ ] **Step 1 : lire le modèle**
 
-`crates/rbs-cli/tests/integration_jobs.rs` en entier — les deux tests, dont celui qui boucle sur les trois moteurs (`the_dequeue_never_hands_the_same_job_twice_on_the_three_engines`, lignes 69-130) et sa gestion d'une cible de compilation par moteur.
+`crates/rbs-cli/tests/integration_jobs.rs` en entier : les deux tests, dont celui qui boucle sur les trois moteurs (`the_dequeue_never_hands_the_same_job_twice_on_the_three_engines`, lignes 69-130) et sa gestion d'une cible de compilation par moteur.
 
 - [ ] **Step 2 : écrire le test**
 
 Deux tests, sur le modèle exact d'`integration_jobs.rs` :
 
-1. `the_tests_shipped_with_the_fragment_run_against_a_real_database` — PostgreSQL, exige **nommément** les dix tests livrés, dans le flux où chacun sort. Trois d'entre eux n'ont pas besoin de base et sortent sous `cargo test` ordinaire ; les sept autres sous `-- --ignored`. Les confondre ferait passer le test sans qu'aucun des deux groupes soit vraiment exigé.
+1. `the_tests_shipped_with_the_fragment_run_against_a_real_database` : PostgreSQL, exige **nommément** les dix tests livrés, dans le flux où chacun sort. Trois d'entre eux n'ont pas besoin de base et sortent sous `cargo test` ordinaire ; les sept autres sous `-- --ignored`. Les confondre ferait passer le test sans qu'aucun des deux groupes soit vraiment exigé.
 
 ```rust
 /// Ce que le fragment livre et que `cargo test` joue sans base.
@@ -982,15 +982,15 @@ const TESTS_SOUS_CONTENEUR: [&str; 7] = [
 ];
 ```
 
-Chaque nom est cherché sous la forme `test scheduler::tests::<nom> ... ok`, dans le flux correspondant — c'est la garde qu'`integration_jobs.rs` documente : `cargo test -- --ignored` sort en 0 même quand il ne filtre aucun test.
+Chaque nom est cherché sous la forme `test scheduler::tests::<nom> ... ok`, dans le flux correspondant : c'est la garde qu'`integration_jobs.rs` documente : `cargo test -- --ignored` sort en 0 même quand il ne filtre aucun test.
 
-2. `a_due_schedule_is_triggered_once_on_the_three_engines` — boucle PostgreSQL / MySQL / SQLite, une cible de compilation par moteur, exigeant nommément :
+2. `a_due_schedule_is_triggered_once_on_the_three_engines` : boucle PostgreSQL / MySQL / SQLite, une cible de compilation par moteur, exigeant nommément :
 
 ```rust
 "test scheduler::tests::concurrent_tickers_trigger_a_due_schedule_exactly_once ... ok"
 ```
 
-C'est ce test qui prouve le choix de la clé primaire `TEXT` sous MySQL et l'atomicité de l'`UPDATE` conditionnel sur les trois moteurs — les deux points que la tâche 1 laissait ouverts.
+C'est ce test qui prouve le choix de la clé primaire `TEXT` sous MySQL et l'atomicité de l'`UPDATE` conditionnel sur les trois moteurs : les deux points que la tâche 1 laissait ouverts.
 
 **Vérifier au passage** que `rbs add scheduler` sur un projet nu installe `jobs` **puis** `scheduler`, et que les deux migrations s'appliquent :
 
@@ -1024,7 +1024,7 @@ Sujet : `test(scheduler): joue le déclenchement unique sur les trois moteurs`.
 
 - [ ] **Step 1 : écrire le guide anglais**
 
-Couvrir, dans cet ordre : déclarer une échéance et le fait que le `kind` vient du job ; **les deux formes d'expression**, cinq champs comme six, avec l'exemple `0 3 * * *` ; l'**UTC** ; qu'un seul réplica déclenche, et pourquoi la table existe ; le comportement au redémarrage — une échéance connue garde sa date ; et que **changer l'expression d'une échéance existante ne prend effet qu'à son prochain déclenchement**, avec la manœuvre pour forcer (supprimer la ligne).
+Couvrir, dans cet ordre : déclarer une échéance et le fait que le `kind` vient du job ; **les deux formes d'expression**, cinq champs comme six, avec l'exemple `0 3 * * *` ; l'**UTC** ; qu'un seul réplica déclenche, et pourquoi la table existe ; le comportement au redémarrage : une échéance connue garde sa date ; et que **changer l'expression d'une échéance existante ne prend effet qu'à son prochain déclenchement**, avec la manœuvre pour forcer (supprimer la ligne).
 
 - [ ] **Step 2 : écrire la version française**
 
@@ -1036,7 +1036,7 @@ Même contenu, même structure, orthographe française complète.
 
 - [ ] **Step 4 : tableau et transcripts de `add.md`**
 
-La ligne du tableau doit dire que le fragment **entraîne `jobs`** — c'est la seule ligne du tableau dans ce cas, et un utilisateur qui ne s'y attend pas verrait apparaître `src/jobs/`. Le conseil post-installation, mot pour mot celui de la tâche 5. Les listes de features gagnent `scheduler`.
+La ligne du tableau doit dire que le fragment **entraîne `jobs`** : c'est la seule ligne du tableau dans ce cas, et un utilisateur qui ne s'y attend pas verrait apparaître `src/jobs/`. Le conseil post-installation, mot pour mot celui de la tâche 5. Les listes de features gagnent `scheduler`.
 
 - [ ] **Step 5 : gardes de transcript et parité**
 

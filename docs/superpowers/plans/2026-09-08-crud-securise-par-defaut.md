@@ -1,4 +1,4 @@
-# CRUD fermé par défaut sous `auth` — plan d'implémentation
+# CRUD fermé par défaut sous `auth` · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -19,7 +19,7 @@
 - **Un commentaire explique le *pourquoi*, jamais le *quoi*.** Le code généré ne commente que ses points d'extension.
 - **Documentation bilingue** : toute page anglaise modifiée l'est aussi en français, dans le même commit.
 - **Commits en Conventional Commits**, sujet en français à l'impératif, sans identifiant de tâche, sans mention d'un plan, d'un backlog ou d'un assistant. Le corps porte le *pourquoi* et un intertitre `Vérifications :` avec les commandes lancées et leur résultat réel.
-- **La version en préparation est `1.3.0`** — le workspace la porte (`Cargo.toml:10`), le dernier tag est `v1.2.0`, et `CHANGELOG.md` ouvre déjà une entrée `[1.3.0] — 2026-09-07` non publiée. La fonctionnalité rejoint cette entrée et la note `crates/rbs-cli/notes/1.3.0.md` ; **aucun bump de version n'est à faire**.
+- **La version en préparation est `1.3.0`** : le workspace la porte (`Cargo.toml:10`), le dernier tag est `v1.2.0`, et `CHANGELOG.md` ouvre déjà une entrée `[1.3.0] — 2026-09-07` non publiée. La fonctionnalité rejoint cette entrée et la note `crates/rbs-cli/notes/1.3.0.md` ; **aucun bump de version n'est à faire**.
 - **Sur la suite lente, `--no-fail-fast` est obligatoire** : sans lui l'exécution s'arrête au premier binaire et masque les échecs suivants.
 - Branche de travail : `feat/crud-securise-par-defaut`, déjà créée, la spec y est commitée (`deae699`).
 
@@ -56,7 +56,7 @@ L'ordre des tâches est contraignant : la tâche 3 rend un contrôleur qui appel
 
 **Interfaces:**
 - Consomme : rien.
-- Produit : `RequireRole::require_role(&self, minimum: Role) -> Result<()>` dans le projet généré — un rôle **au moins** égal à `minimum` passe. Les tâches 3 et 6 en dépendent.
+- Produit : `RequireRole::require_role(&self, minimum: Role) -> Result<()>` dans le projet généré : un rôle **au moins** égal à `minimum` passe. Les tâches 3 et 6 en dépendent.
 
 - [ ] **Step 1: écrire le test de non-régression sur la template**
 
@@ -99,7 +99,7 @@ fn the_role_guard_compares_a_threshold_and_the_enum_is_ordered() {
 - [ ] **Step 2: lancer le test pour le voir échouer**
 
 Run: `cargo test -p rbs-cli --lib add::tests::the_role_guard_compares_a_threshold_and_the_enum_is_ordered`
-Expected: FAIL — « le garde doit comparer un seuil, non une égalité ».
+Expected: FAIL : « le garde doit comparer un seuil, non une égalité ».
 
 - [ ] **Step 3: ordonner l'enum `Role`**
 
@@ -247,7 +247,7 @@ Corps du message : dire que la garde par défaut à venir nomme `Role::User` et 
 **Interfaces:**
 - Consomme : rien de la tâche 1.
 - Produit :
-  - `Feature { auth: bool, .. }` — champ public au sein de la crate ;
+  - `Feature { auth: bool, .. }` : champ public au sein de la crate ;
   - `Feature::authenticated(self) -> Self`, qui pose `auth = true` ;
   - la clé `auth` dans le contexte minijinja de **toutes** les templates de feature.
 
@@ -276,7 +276,7 @@ Si le module `tests` de ce fichier n'importe pas encore `fields`, reprendre l'im
 - [ ] **Step 2: lancer le test pour le voir échouer**
 
 Run: `cargo test -p rbs-cli --lib generate::feature::tests::an_authenticated_feature_carries_the_flag_to_the_templates`
-Expected: FAIL — `no method named authenticated`.
+Expected: FAIL : `no method named authenticated`.
 
 - [ ] **Step 3: poser le champ, le constructeur et la sérialisation**
 
@@ -362,7 +362,7 @@ Le compte de `6` vaut pour un CRUD sans `--with-upload` : `list`, `filter`, `cre
 - [ ] **Step 6: lancer les deux tests pour les voir échouer**
 
 Run: `cargo test -p rbs-cli --lib generate::command::tests::a_project_carrying_auth`
-Expected: FAIL — le contrôleur ne porte encore aucune garde. Le second test passe déjà : c'est le témoin de non-régression, il doit rester vert de bout en bout.
+Expected: FAIL : le contrôleur ne porte encore aucune garde. Le second test passe déjà : c'est le témoin de non-régression, il doit rester vert de bout en bout.
 
 - [ ] **Step 7: alimenter le drapeau depuis les métadonnées**
 
@@ -387,7 +387,7 @@ Dans `command.rs`, `plan_for`, remplacer la construction de la feature (actuelle
 - [ ] **Step 8: relancer les tests de rendu**
 
 Run: `cargo test -p rbs-cli --lib generate::`
-Expected: `a_project_carrying_auth_closes_the_generated_routes_without_any_flag` échoue encore (la template n'est pas écrite — c'est la tâche 3), tous les autres passent. **Ne pas modifier la template ici.**
+Expected: `a_project_carrying_auth_closes_the_generated_routes_without_any_flag` échoue encore (la template n'est pas écrite : c'est la tâche 3), tous les autres passent. **Ne pas modifier la template ici.**
 
 - [ ] **Step 9: commit**
 
@@ -522,12 +522,12 @@ Dans le module `tests` de `crates/rbs-cli/src/generate/controller.rs`, ajouter l
     }
 ```
 
-Les tests existants qui affirment l'ancien régime doivent être **remplacés**, non conservés : `without_a_role_the_controller_carries_nothing_of_the_guard` (`controller.rs:403`), `the_filter_route_stays_open_under_a_role` (`controller.rs:494`) et `without_a_role_the_content_routes_carry_nothing_of_the_guard` (`controller.rs:634`) portent des promesses que la spec renverse — le filtre est désormais gardé, et l'absence de garde tient à `auth`, non à `role`. Les tests qui vérifient les comptes sous `--role` (`controller.rs:358` et `:595`) deviennent les deux tests ci-dessus après lecture ligne à ligne : reprendre leurs assertions utiles plutôt que d'en perdre.
+Les tests existants qui affirment l'ancien régime doivent être **remplacés**, non conservés : `without_a_role_the_controller_carries_nothing_of_the_guard` (`controller.rs:403`), `the_filter_route_stays_open_under_a_role` (`controller.rs:494`) et `without_a_role_the_content_routes_carry_nothing_of_the_guard` (`controller.rs:634`) portent des promesses que la spec renverse : le filtre est désormais gardé, et l'absence de garde tient à `auth`, non à `role`. Les tests qui vérifient les comptes sous `--role` (`controller.rs:358` et `:595`) deviennent les deux tests ci-dessus après lecture ligne à ligne : reprendre leurs assertions utiles plutôt que d'en perdre.
 
 - [ ] **Step 2: lancer les tests pour les voir échouer**
 
 Run: `cargo test -p rbs-cli --lib generate::controller`
-Expected: FAIL sur `under_auth_every_route_requires_a_token` — aucune garde rendue.
+Expected: FAIL sur `under_auth_every_route_requires_a_token` : aucune garde rendue.
 
 - [ ] **Step 3: écrire le bandeau et les variables de rôle**
 
@@ -554,14 +554,14 @@ Dans tout le fichier, remplacer `{%- if role %}` par `{%- if auth %}`, et les si
 
 - l'import : la ligne `use rbs_core::{HasCoreState, Identity, …}` est déjà conditionnée, faire porter la condition par `auth` ;
 - `use crate::auth::guard::RequireRole;` et `use crate::auth::model::Role;` de même ;
-- sur `list`, `filter`, `find`, `get_content` et `head_content` : le paramètre `identite: Identity,` placé **juste après** `State(state): State<AppState>,` — `Identity` implémente `FromRequestParts` et doit précéder tout extracteur qui consomme le corps —, l'appel `identite.require_role(Role::{@ role_lecture @})?;` en tête de corps suivi d'une ligne vide, `security(("bearer" = [])),` après `operation_id`, et les deux réponses :
+- sur `list`, `filter`, `find`, `get_content` et `head_content` : le paramètre `identite: Identity,` placé **juste après** `State(state): State<AppState>,` (`Identity` implémente `FromRequestParts` et doit précéder tout extracteur qui consomme le corps), l'appel `identite.require_role(Role::{@ role_lecture @})?;` en tête de corps suivi d'une ligne vide, `security(("bearer" = [])),` après `operation_id`, et les deux réponses :
 
 ```
         (status = 401, description = "jeton absent ou invalide", body = ProblemDetails, content_type = "application/problem+json"),
         (status = 403, description = "rôle insuffisant", body = ProblemDetails, content_type = "application/problem+json"),
 ```
 
-Supprimer le commentaire de `filter` qui justifie son absence de garde (`controller.rs.jinja:60-61`, « Le garde de rôle ne s'y applique donc pas, pas plus qu'à `list` ou `find` ») : il devient faux. Le reste du `///` de `filter` — le corps qui porte les conditions — se garde.
+Supprimer le commentaire de `filter` qui justifie son absence de garde (`controller.rs.jinja:60-61`, « Le garde de rôle ne s'y applique donc pas, pas plus qu'à `list` ou `find` ») : il devient faux. Le reste du `///` de `filter` (le corps qui porte les conditions) se garde.
 
 Deux gardes de longueur existent dans ce fichier (`signature_find`, les `use` éclatés à 98 colonnes) : la signature de `find` gagne un paramètre sous `auth` et ne tient donc plus jamais sur une ligne dans ce régime. Conditionner la garde plutôt que la supprimer :
 
@@ -708,7 +708,7 @@ fn the_generated_tests_keep_writing_under_a_guard() {
 - [ ] **Step 2: lancer les tests pour les voir échouer**
 
 Run: `cargo test -p rbs-cli --lib generate::tests_http`
-Expected: FAIL — `fn token` absent.
+Expected: FAIL : `fn token` absent.
 
 - [ ] **Step 3: rendre les scénarios de nouveau atteignables**
 
@@ -730,7 +730,7 @@ et le contexte gagne les deux clés :
             signed_role => feature.role_value.clone().unwrap_or_else(|| "user".to_string()),
 ```
 
-**Le jeton porte le rôle tel qu'il s'écrit en base** — `admin`, `super_admin` — quand `Feature::role` le porte en PascalCase pour la variante Rust. Ne pas reconstruire l'un depuis l'autre : `SuperAdmin.to_lowercase()` rend `superadmin`, que `Role::try_from_value` refuse, et la garde répondrait 403 à un jeton pourtant signé — un échec qui n'apparaîtrait que sous Docker. `guarded` conserve donc les deux formes ; dans `feature.rs` (tâche 2), ajouter le champ à côté de `role` :
+**Le jeton porte le rôle tel qu'il s'écrit en base** (`admin`, `super_admin`) quand `Feature::role` le porte en PascalCase pour la variante Rust. Ne pas reconstruire l'un depuis l'autre : `SuperAdmin.to_lowercase()` rend `superadmin`, que `Role::try_from_value` refuse, et la garde répondrait 403 à un jeton pourtant signé : un échec qui n'apparaîtrait que sous Docker. `guarded` conserve donc les deux formes ; dans `feature.rs` (tâche 2), ajouter le champ à côté de `role` :
 
 ```rust
     /// Le même rôle, tel qu'il est saisi et stocké en base : `super_admin`.
@@ -787,7 +787,7 @@ fn without_body(method: &str, path: &str) -> Request<Body> {
 }
 ```
 
-— et de même dans `request(method, path, body)`, après la ligne `.header("content-type", …)`.
+- et de même dans `request(method, path, body)`, après la ligne `.header("content-type", …)`.
 
 Vérifier que `chrono` est bien une dépendance du projet généré (le squelette la porte pour SeaORM) ; sinon, prendre l'horloge par `std::time::SystemTime` :
 
@@ -802,7 +802,7 @@ C'est la forme à préférer si le doute subsiste : elle ne dépend d'aucune cra
 
 - [ ] **Step 5: remplacer le scénario terminal**
 
-En fin de `tests.rs.jinja`, le bloc `{%- if role %} … {%- else %} … {%- endif %}` (lignes 383-423) devient : le test 400 est rendu **dans les deux régimes** — signé sous `auth`, puisque `Identity` s'exécute avant que le corps ne soit lu — et le test 401 s'ajoute sous `auth` :
+En fin de `tests.rs.jinja`, le bloc `{%- if role %} … {%- else %} … {%- endif %}` (lignes 383-423) devient : le test 400 est rendu **dans les deux régimes** (signé sous `auth`, puisque `Identity` s'exécute avant que le corps ne soit lu) et le test 401 s'ajoute sous `auth` :
 
 ```jinja
 #[tokio::test]
@@ -859,7 +859,7 @@ Reprendre le projet de la tâche 3, step 6 (ou le régénérer), puis :
 cargo clippy --all-targets -- -D warnings && cargo fmt --all --check
 ```
 
-Expected: propre. Un `token` non appelé — cas d'une feature à référence requise — ferait échouer `-D warnings` : si le cas se présente, conditionner le harnais à `creatable` en plus de `auth`.
+Expected: propre. Un `token` non appelé (cas d'une feature à référence requise) ferait échouer `-D warnings` : si le cas se présente, conditionner le harnais à `creatable` en plus de `auth`.
 
 - [ ] **Step 8: commit**
 
@@ -909,7 +909,7 @@ fn installing_auth_names_the_cruds_that_stay_open() {
 }
 ```
 
-Adapter `options(&root, "auth")` au constructeur d'options réel de `add` — le module `tests` du fichier en porte un.
+Adapter `options(&root, "auth")` au constructeur d'options réel de `add` : le module `tests` du fichier en porte un.
 
 - [ ] **Step 3: lancer le test pour le voir échouer**
 
@@ -918,7 +918,7 @@ Expected: FAIL.
 
 - [ ] **Step 4: implémenter**
 
-La liste des CRUD est celle des `features` du manifeste **privée des fragments connus** — ceux que `templates/features/` porte, énumérés par le catalogue que `add` consulte déjà — et de `health`, que `rbs new` pose. Le message, affiché seulement quand `auth` s'installe et que la liste n'est pas vide :
+La liste des CRUD est celle des `features` du manifeste **privée des fragments connus** (ceux que `templates/features/` porte, énumérés par le catalogue que `add` consulte déjà) et de `health`, que `rbs new` pose. Le message, affiché seulement quand `auth` s'installe et que la liste n'est pas vide :
 
 ```rust
 format!(
@@ -936,7 +936,7 @@ Expected: PASS.
 
 - [ ] **Step 6: vérifier le message tel qu'il s'affiche**
 
-Sur le projet témoin, générer un CRUD **avant** d'installer `auth` et lire la sortie réelle. Attention : `crates/rbs-cli/tests/integration_docs.rs` vérifie les transcriptions du site — un message du CLI qui change peut rendre `docs/` rouge. Lancer `cargo test -p rbs-cli --test integration_docs` avant de conclure.
+Sur le projet témoin, générer un CRUD **avant** d'installer `auth` et lire la sortie réelle. Attention : `crates/rbs-cli/tests/integration_docs.rs` vérifie les transcriptions du site : un message du CLI qui change peut rendre `docs/` rouge. Lancer `cargo test -p rbs-cli --test integration_docs` avant de conclure.
 
 - [ ] **Step 7: commit**
 
@@ -964,17 +964,17 @@ Générer `blog-auth` dans un répertoire temporaire avec les commandes exactes 
 
 - [ ] **Step 2: reprendre le contrôleur tel qu'il se génère**
 
-`src/posts/controller.rs` devient le rendu brut : les cinq routes portent la garde, `list` et `find` comprises. La commande de génération de l'exemple **ne prend toujours pas `--role`** — c'est le sens de la démonstration —, si bien que les écritures nomment `Role::User` là où elles nommaient `Role::Admin`. Si l'exemple doit rester « seul un admin écrit », c'est `--role admin` qu'il faut ajouter à la commande du README, dans les deux langues, et non éditer le fichier.
+`src/posts/controller.rs` devient le rendu brut : les cinq routes portent la garde, `list` et `find` comprises. La commande de génération de l'exemple **ne prend toujours pas `--role`** (c'est le sens de la démonstration), si bien que les écritures nomment `Role::User` là où elles nommaient `Role::Admin`. Si l'exemple doit rester « seul un admin écrit », c'est `--role admin` qu'il faut ajouter à la commande du README, dans les deux langues, et non éditer le fichier.
 
 **Décision à prendre à cette étape et à écrire dans le commit** : ajouter `--role admin` à la commande de l'exemple, ce qui conserve la promesse de son README (« only an admin can write ») et démontre les deux régimes à la fois.
 
 - [ ] **Step 3: reprendre les tests tels qu'ils se génèrent**
 
-`src/posts/tests.rs` perd son harnais manuel (inscription, promotion en base, connexion) au profit du `token()` généré. Les trois tests que l'exemple ajoutait à la main — 401 sans jeton, 403 pour un `user`, lecture par un anonyme — sont à reconsidérer un par un : le premier est désormais généré, le deuxième garde sa valeur (il éprouve le seuil), le troisième devient faux puisque la lecture est fermée. Ne garder que ce qui prouve encore quelque chose, et le déclarer dans le README.
+`src/posts/tests.rs` perd son harnais manuel (inscription, promotion en base, connexion) au profit du `token()` généré. Les trois tests que l'exemple ajoutait à la main (401 sans jeton, 403 pour un `user`, lecture par un anonyme) sont à reconsidérer un par un : le premier est désormais généré, le deuxième garde sa valeur (il éprouve le seuil), le troisième devient faux puisque la lecture est fermée. Ne garder que ce qui prouve encore quelque chose, et le déclarer dans le README.
 
 - [ ] **Step 4: mettre l'inventaire des éditions à jour**
 
-`the_hand_edits_of_blog_auth_are_in_place` (`integration_examples.rs:598`) doit tomber à ce qui reste réellement manuel. Il lit aujourd'hui `src/auth/guard.rs` pour y vérifier l'absence du `#[allow(dead_code)]` : la tâche 1 l'ayant retiré de la template, cette assertion n'atteste plus une édition mais le rendu — la déplacer ou la supprimer.
+`the_hand_edits_of_blog_auth_are_in_place` (`integration_examples.rs:598`) doit tomber à ce qui reste réellement manuel. Il lit aujourd'hui `src/auth/guard.rs` pour y vérifier l'absence du `#[allow(dead_code)]` : la tâche 1 l'ayant retiré de la template, cette assertion n'atteste plus une édition mais le rendu : la déplacer ou la supprimer.
 
 - [ ] **Step 5: réécrire les deux README**
 
@@ -983,7 +983,7 @@ Générer `blog-auth` dans un répertoire temporaire avec les commandes exactes 
 - [ ] **Step 6: prouver la non-dérive**
 
 Run: `cargo test -p rbs-cli --test integration_examples -- --ignored --no-fail-fast`
-Expected: les quatre exemples se régénèrent à l'identique. **Les trois exemples sans `auth` ne doivent porter aucune modification** — si l'un d'eux bouge, la condition de bascule fuit.
+Expected: les quatre exemples se régénèrent à l'identique. **Les trois exemples sans `auth` ne doivent porter aucune modification**, si l'un d'eux bouge, la condition de bascule fuit.
 
 - [ ] **Step 7: commit**
 
@@ -1012,7 +1012,7 @@ Traiter chaque page trouvée dans les deux langues. `docs/` porte sa propre tool
 
 - [ ] **Step 2: écrire la politique**
 
-Ce que la page `generate crud` doit désormais dire : sur un projet portant `auth`, les routes générées exigent un jeton et l'ouverture d'une route est une édition — avec les quatre éléments à retirer. Que `--role` monte le seuil des écritures. Que le seuil est hiérarchique et que l'ordre de déclaration de `Role` le porte.
+Ce que la page `generate crud` doit désormais dire : sur un projet portant `auth`, les routes générées exigent un jeton et l'ouverture d'une route est une édition, avec les quatre éléments à retirer. Que `--role` monte le seuil des écritures. Que le seuil est hiérarchique et que l'ordre de déclaration de `Role` le porte.
 
 - [ ] **Step 3: le changelog, dans les deux langues**
 
@@ -1023,12 +1023,12 @@ Sous `## [1.3.0]`, section `Changed`, une entrée disant le renversement du déf
 `crates/rbs-cli/notes/1.3.0.md` reçoit les deux points que la spec impose :
 
 1. sur un projet portant `auth`, `generate crud` rend désormais des routes fermées ;
-2. `require_role` compare un seuil dans les projets neufs et une égalité dans les anciens — avec les quatre lignes à remplacer dans `src/auth/guard.rs` pour migrer.
+2. `require_role` compare un seuil dans les projets neufs et une égalité dans les anciens, avec les quatre lignes à remplacer dans `src/auth/guard.rs` pour migrer.
 
 - [ ] **Step 5: vérifier les transcriptions**
 
 Run: `cargo test -p rbs-cli --test integration_docs`
-Expected: PASS — c'est le seul test qui dit qu'une sortie du CLI citée par le site a divergé.
+Expected: PASS : c'est le seul test qui dit qu'une sortie du CLI citée par le site a divergé.
 
 - [ ] **Step 6: commit**
 
@@ -1074,11 +1074,11 @@ Ils ne tournent dans aucune suite : les prouver exige un PostgreSQL monté à la
 cargo test --manifest-path examples/blog-auth/Cargo.toml -- --include-ignored --no-fail-fast
 ```
 
-Expected: PASS — c'est la seule preuve que le harnais `token()` fonctionne contre un vrai serveur.
+Expected: PASS : c'est la seule preuve que le harnais `token()` fonctionne contre un vrai serveur.
 
 - [ ] **Step 5: consigner**
 
-Reporter les comptes réels dans le corps du dernier commit, sous `Vérifications :`. Un critère non prouvé se déclare `PARTIEL` ou `BLOQUÉ : [raison]` — jamais coché sur la foi d'un fichier écrit.
+Reporter les comptes réels dans le corps du dernier commit, sous `Vérifications :`. Un critère non prouvé se déclare `PARTIEL` ou `BLOQUÉ : [raison]` : jamais coché sur la foi d'un fichier écrit.
 
 ---
 
@@ -1090,17 +1090,17 @@ Reporter les comptes réels dans le corps du dernier commit, sous `Vérification
 |---|---|
 | Bascule sur la présence de `auth` | 2 |
 | Une seule forme pour les neuf handlers | 3 |
-| Aucune option CLI nouvelle | — (rien à faire, vérifié par l'absence de modification de `cli.rs`) |
+| Aucune option CLI nouvelle | : (rien à faire, vérifié par l'absence de modification de `cli.rs`) |
 | `--role` substitue le nom sur les écritures | 3 (`a_role_raises_the_threshold_of_the_writes_only`) |
 | Garde hiérarchique, ordre de déclaration documenté | 1 |
 | Contrôleur rendu, bandeau une fois | 3 |
 | Tests générés, harnais qui signe | 4 |
 | `auth` installé après coup | 5 |
 | Rendu inchangé sans `auth` | 2 et 3 (témoins), 6 (non-dérive des trois exemples) |
-| `rbs-core` intouché | — (aucune tâche ne le modifie) |
+| `rbs-core` intouché | : (aucune tâche ne le modifie) |
 | Versions et note | 7 |
 | Critères d'acceptation | 8 |
 
 **Points laissés à l'exécutant, et pourquoi :** le nom réel du helper d'authentification dans `auth/tests.rs.jinja` (tâche 1, step 6), la structure exacte par laquelle la sortie de `add` transite (tâche 5, step 1), et le sort de `--role admin` sur `blog-auth` (tâche 6, step 2) demandent une lecture du fichier au moment de l'écrire. Chacun est signalé sur place avec ce qu'il faut lire pour trancher.
 
-**Effet de bord à surveiller :** `crates/rbs-cli/src/client/document.rs:190` marque `secured` toute opération portant un `security` non vide, et le client TypeScript généré change donc de rendu pour un projet sous `auth`. Aucune tâche ne le modifie, mais `cargo test -p rbs-cli --test integration_client` doit passer en tâche 8 — si un test y compte les opérations protégées, c'est là qu'il parlera.
+**Effet de bord à surveiller :** `crates/rbs-cli/src/client/document.rs:190` marque `secured` toute opération portant un `security` non vide, et le client TypeScript généré change donc de rendu pour un projet sous `auth`. Aucune tâche ne le modifie, mais `cargo test -p rbs-cli --test integration_client` doit passer en tâche 8, si un test y compte les opérations protégées, c'est là qu'il parlera.

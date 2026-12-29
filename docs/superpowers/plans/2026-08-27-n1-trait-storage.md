@@ -18,7 +18,7 @@ Un fragment `templates/features/storage/`, sur le moule d'`auth` :
 
 - Le trait est dyn-compatible via `async-trait` : `AppState` porte
   `Arc<dyn Storage>`, sans quoi le choix du backend par la configuration exigerait de
-  rendre `AppState` générique — donc de contaminer toute signature de handler.
+  rendre `AppState` générique, donc de contaminer toute signature de handler.
 - `normaliser` vit dans `mod.rs` et sert **aux deux** backends : la clé est résolue
   composant par composant et refusée dès qu'un `..` passe au-dessus de la racine. Un
   refus fondé sur une sous-chaîne laisserait passer `a/../../b`.

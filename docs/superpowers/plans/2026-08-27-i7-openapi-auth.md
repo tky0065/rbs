@@ -1,4 +1,4 @@
-# I7 — Enregistrement OpenAPI de l'auth
+# I7 · Enregistrement OpenAPI de l'auth
 
 ## But
 
@@ -12,12 +12,12 @@ schéma de sécurité et la preuve que le document servi les porte.
 
 ## Où vit le schéma bearer
 
-Dans `ReponsesCommunes`, le modifier du noyau, sous `#[cfg(feature = "auth")]` — la
+Dans `ReponsesCommunes`, le modifier du noyau, sous `#[cfg(feature = "auth")]` : la
 feature qu'`add auth` active déjà dans le manifeste du projet. Un HTTP bearer JWT ne varie
 pas d'un projet à l'autre, et ce modifier enrichit déjà `components` des réponses 401 et
 403 : le schéma les rejoint.
 
-L'alternative — une seconde ancre `openapi-modifiers` dans le squelette — rouvrirait le
+L'alternative (une seconde ancre `openapi-modifiers` dans le squelette) rouvrirait le
 lot C4 et ferait échouer `add auth` sur tout projet généré avant elle.
 
 ## Seul `me` porte le schéma
@@ -34,8 +34,8 @@ le test le lit où il est.
 ## Hors périmètre, fait quand même
 
 La CI ne compile jamais `rbs-core` avec ses features : `cargo test --workspace` et
-`cargo clippy --workspace --all-targets` n'en activent aucune, et tout le lot G — Argon2,
-JWT, jetons, `Identity`, `AuthConfig` — n'est vérifié par aucune exécution automatique.
+`cargo clippy --workspace --all-targets` n'en activent aucune, et tout le lot G (Argon2,
+JWT, jetons, `Identity`, `AuthConfig`) n'est vérifié par aucune exécution automatique.
 Le schéma ajouté ici tomberait dans le même angle mort. `--all-features` sur les deux
 étapes : mesuré propre avant d'être écrit, et 18 tests du noyau passent de non couverts à
 couverts.

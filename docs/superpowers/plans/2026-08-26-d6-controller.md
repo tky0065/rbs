@@ -1,4 +1,4 @@
-# Génération du controller — plan
+# Génération du controller · plan
 
 **But :** produire `features/<nom>/controller.rs` et le `mod.rs` qui porte `routes()`,
 soit les cinq routes HTTP de la feature, documentées.
@@ -19,7 +19,7 @@ tirent `state.core().db()`, et n'écrivent pas une ligne de SeaORM.
 
 **`PUT` et non `PATCH`** alors que la sémantique est celle d'une fusion partielle : c'est
 ce qu'on attend d'un scaffold CRUD. Le commentaire du handler dit qu'un champ absent est
-conservé — c'est le seul point où le code généré commente autre chose qu'un point
+conservé : c'est le seul point où le code généré commente autre chose qu'un point
 d'extension, et il l'assume.
 
 **`routes()` vit dans `mod.rs`**, conformément à la spec §3.4, et non dans le controller.
@@ -39,7 +39,7 @@ d'extension, et il l'assume.
 
 ## Preuve attendue
 
-- ✓ *Les cinq routes apparaissent dans Swagger UI avec leurs schémas* — le test ci-dessus
+- ✓ *Les cinq routes apparaissent dans Swagger UI avec leurs schémas* : le test ci-dessus
   prouve que le document les porte ; que Swagger UI les affiche est un critère visuel,
   validé par le porteur du projet sur un `/docs` ouvert. Sans cette validation, la case
   reste `- [ ]` avec une annotation PARTIEL.

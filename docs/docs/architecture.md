@@ -7,7 +7,7 @@ title: Architecture
 
 rbs rests on three decisions. Where the boundary between the framework and your code
 falls; what a feature is made of; which way its parts are allowed to point. Each one
-motivates the next, so this page takes them in that order — and shows them on
+motivates the next, so this page takes them in that order, and shows them on
 [`examples/hello-crud`](https://github.com/tky0065/rbs/tree/main/examples/hello-crud), a
 project CI compiles, rather than on code written for the occasion.
 
@@ -18,14 +18,14 @@ answers it with a single test, applied to each piece of code it is responsible f
 
 > **Will a developer want to read this?**
 
-If the answer is no, it belongs in `rbs-core` — a dependency in your `Cargo.toml`,
+If the answer is no, it belongs in `rbs-core`: a dependency in your `Cargo.toml`,
 upgraded like any other. Opening a connection pool, parsing a page number, colouring a log
 line, turning an error into an RFC 9457 body: nobody opens those files, and nobody should
 have to.
 
 If the answer is yes, the `rbs` command-line tool writes it into your `src/`, and it is
 yours. The shape of an `Article`, the rule that decides when one is publishable, the route
-that lists them — that is the code a developer opens the day something changes.
+that lists them: that is the code a developer opens the day something changes.
 
 Note what the test is *not*. It does not sort by generality: a CRUD service is generic
 enough to live in the core behind a trait, and rbs generates it anyway, because a service
@@ -41,19 +41,19 @@ Its main public modules, all of them on the "nobody wants to read this" side of 
 |---|---|---|
 | `config` | Loads and validates the application's configuration | Layering files, environment and defaults is the same problem in every project |
 | `db` | Opens the connection pool at startup | An unreachable database must stop the process, not surface on the first request |
-| `error` | The runtime's error type and its `Result` alias | One error type, one HTTP mapping — the value of it lies in being shared |
+| `error` | The runtime's error type and its `Result` alias | One error type, one HTTP mapping: the value of it lies in being shared |
 | `extract` | Request extractors, `ValidatedJson` among them | Deserialising then validating a body is plumbing, and identical everywhere |
 | `health` | The health handler | The core owns the check; the generated project decides where to mount it |
 | `logs` | The `pretty` and `json` formatters | A log format is a house style, not a project decision |
 | `openapi` | `ProblemDetails` and the shared error responses | Declared once, so every operation's error responses cannot drift apart |
 | `pagination` | The `Pagination` extractor and the `Page` envelope | Bounds are core constants, which keeps the extractor stateless |
 | `request_id` | The correlation id of the current request | Read by logs and error responses that never received it as an argument |
-| `state` | `CoreState` — pool plus configuration — and `HasCoreState` | The project owns its `AppState`; the core owns only what it needs to reach through it |
+| `state` | `CoreState` (pool plus configuration) and `HasCoreState` | The project owns its `AppState`; the core owns only what it needs to reach through it |
 | `trace` | The per-request span and its outcome log | Every HTTP API wants the same span, with the same fields |
 
-The crate re-exports the handful of items a feature names constantly — `Config`, `Error`,
+The crate re-exports the handful of items a feature names constantly (`Config`, `Error`,
 `Result`, `ValidatedJson`, `ProblemDetails`, `Page`, `Pagination`, `CoreState`,
-`HasCoreState` — so generated code imports them straight from `rbs_core`.
+`HasCoreState`) so generated code imports them straight from `rbs_core`.
 
 `AppState` is the boundary in miniature. The core carries `CoreState`, the pool and the
 configuration; your project declares its own `AppState` around it, free to gain a Redis
@@ -72,7 +72,7 @@ other three reserve a name and nothing more:
 | `mail` | empty | Sending mail and rendering templates |
 | `storage` | empty | File storage, local or S3-compatible |
 
-Enabling one of the three empty ones compiles nothing extra and pulls in no dependency —
+Enabling one of the three empty ones compiles nothing extra and pulls in no dependency:
 it is not an error, simply a no-op. Naming them early cost nothing and settled the question
 of what they would be called; `auth` is what that reservation was for, and it was filled
 without renaming anything.
@@ -108,11 +108,11 @@ code, and only your code. `auth` is the exception and stays at the root: it lays
 `User` entity, which you extend like any of your own.
 
 A project generated before rbs 1.3 keeps its modules where it received them. `rbs` will not
-move them — rewriting your `use` statements would mean touching your own code — but if it
+move them (rewriting your `use` statements would mean touching your own code) but if it
 later receives a module that is arranged, `rbs doctor` tells you the project carries both
 layouts.
 
-### `mod.rs` — the wiring
+### `mod.rs` · the wiring
 
 It declares the five other files and publishes the feature's routes as a `Router` the
 project's router merges. Nothing else lives here.
@@ -120,7 +120,7 @@ project's router merges. Nothing else lives here.
 ```rust file=examples/hello-crud/src/articles/mod.rs region=routes
 ```
 
-### `model.rs` — the entity
+### `model.rs` · the entity
 
 The table as a Rust type, and the only place that describes it. The primary key is a UUID
 the application generates, not a sequence the database hands out.
@@ -128,16 +128,16 @@ the application generates, not a sequence the database hands out.
 ```rust file=examples/hello-crud/src/articles/model.rs region=entite
 ```
 
-### `dto.rs` — the wire types
+### `dto.rs` · the wire types
 
 Separate from the model on purpose: a column is not a field of your API. `CreateArticle`
-says what a client may send — `id`, `created_at` and `updated_at` are absent because they
-are not the client's to set —
+says what a client may send: `id`, `created_at` and `updated_at` are absent because they
+are not the client's to set:
 
 ```rust file=examples/hello-crud/src/articles/dto.rs region=entree
 ```
 
-— and `ArticleResponse` says what it gets back, with the `utoipa` annotations that put it
+- and `ArticleResponse` says what it gets back, with the `utoipa` annotations that put it
 in the OpenAPI document.
 
 ```rust file=examples/hello-crud/src/articles/dto.rs region=reponse
@@ -145,7 +145,7 @@ in the OpenAPI document.
 
 The day the two diverge from the table, they diverge alone: the model does not follow.
 
-### `repository.rs` — the queries
+### `repository.rs` · the queries
 
 The only file that builds a SeaORM query. It takes the connection as an argument and
 returns models, never DTOs.
@@ -153,7 +153,7 @@ returns models, never DTOs.
 ```rust file=examples/hello-crud/src/articles/repository.rs region=list
 ```
 
-### `service.rs` — the rules
+### `service.rs` · the rules
 
 Composes repository calls and turns the result into DTOs. "Not found" is a business
 verdict, not a database one: it is decided here, and the repository is left free to return
@@ -162,7 +162,7 @@ verdict, not a database one: it is decided here, and the repository is left free
 ```rust file=examples/hello-crud/src/articles/service.rs region=find
 ```
 
-### `controller.rs` — the HTTP surface
+### `controller.rs` · the HTTP surface
 
 Extraction, status code, OpenAPI annotation, and nothing else. `ValidatedJson` has already
 rejected a malformed or invalid body before this function runs.
@@ -213,7 +213,7 @@ examples/hello-crud/src/articles/repository.rs
 examples/hello-crud/src/articles/service.rs
 ```
 
-Six files out of seven — so "only the repository imports SeaORM" would be false, and it is
+Six files out of seven, so "only the repository imports SeaORM" would be false, and it is
 worth saying why. Four of those other files name `sea_orm` for its scalar types, `Uuid` and
 `DateTimeWithTimeZone`, which cross every layer; the service adds `ActiveValue::Set` to
 build the active model it hands over. `filter.rs` is the exception, and a deliberate one:
@@ -230,7 +230,7 @@ grep -l 'Entity::' examples/hello-crud/src/articles/*.rs
 examples/hello-crud/src/articles/repository.rs
 ```
 
-One file. `Entity::find` is called in `repository.rs` and nowhere else — `filter.rs`
+One file. `Entity::find` is called in `repository.rs` and nowhere else: `filter.rs`
 receives the `Select` already opened and returns it narrowed, without ever reaching for the
 entity itself. The whole query vocabulary stops at those two files, and the three layers
 above them never see it.
@@ -252,7 +252,7 @@ threshold is not a lint, it is a reading habit: past that length a file stops fi
 one sitting, and the boundary that keeps each layer legible starts paying for itself in
 scrolling.
 
-`hello-crud`'s `articles` feature runs 26, 21, 49, 47, 77 and 101 lines — a full CRUD with
+`hello-crud`'s `articles` feature runs 26, 21, 49, 47, 77 and 101 lines: a full CRUD with
 pagination, validation and an OpenAPI document, none of its files halfway to the mark.
 When yours crosses it, the answer is rarely a smaller function. It is that the directory
 holds two resources wearing one name.

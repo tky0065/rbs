@@ -38,7 +38,7 @@ The same place [`rbs generate client`](./client.md) reads it from, through the s
 `rbs new` writes a third binary, `src/bin/openapi.rs`, which prints what
 `ApiDoc::openapi()` returns. `rbs openapi export` runs `cargo run --quiet --bin openapi` at
 the project root. The project's compilation goes to standard error, so that standard
-output carries the document alone — `rbs openapi export > openapi.json` and `--out
+output carries the document alone: `rbs openapi export > openapi.json` and `--out
 openapi.json` write the same bytes.
 
 The text is parsed before it is written. A binary edited to print something else would
@@ -46,7 +46,7 @@ otherwise leave a file named like a contract that the first tool to read it reje
 
 ## The memorised contract
 
-That `cargo run` is a full debug build of an Axum + SeaORM + utoipa project — around a
+That `cargo run` is a full debug build of an Axum + SeaORM + utoipa project: around a
 minute on a cold target, and the three commands that read the contract are usually typed
 one after another. So the document is memorised under `target/rbs/openapi.json`, next to
 the SHA-256 digest of the sources that produced it, `target/rbs/openapi.sha256`. Unchanged
@@ -56,7 +56,7 @@ The digest covers the path **and** the content of every file under `src/` and
 `migration/src/`, plus `Cargo.lock`. A file edited, renamed or deleted changes it, and so
 does a dependency bump that moves the contract without touching a line of the project.
 `target/` is already ignored by git and already erased by `cargo clean`, which is the
-reason for that location rather than a directory of its own — there is nothing new to learn
+reason for that location rather than a directory of its own: there is nothing new to learn
 to clean up.
 
 The cache never fails a command: an unwritable `target/`, a truncated document, a source
@@ -64,8 +64,8 @@ that cannot be read all end in a plain recompilation.
 
 `rbs openapi export` deliberately has no `--from`: it is the command that *produces* the
 contract, and reading one file to write another would reduce it to a copy. When the
-memorised contract has to be bypassed, what is needed is a rebuild — `rm -rf target/rbs`,
-or `cargo clean` — not a file to read.
+memorised contract has to be bypassed, what is needed is a rebuild (`rm -rf target/rbs`,
+or `cargo clean`) not a file to read.
 
 ## Freezing the contract
 

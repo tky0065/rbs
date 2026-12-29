@@ -1,4 +1,4 @@
-# file-drop — mode d'emploi pour agents
+# file-drop · mode d'emploi pour agents
 
 <!-- rbs:guide 1.10.0 -->
 ## Le CLI d'abord
@@ -21,24 +21,24 @@ du projet », en bas, est faite pour l'accueillir.
 
 | Commande | Ce qu'elle fait | Ce qu'elle dispense d'écrire |
 |---|---|---|
-| `rbs new <nom>` | crée un projet ; `--lang fr\|en` fixe la langue du projet — ce fichier et les réponses HTTP | tout le squelette |
+| `rbs new <nom>` | crée un projet ; `--lang fr\|en` fixe la langue du projet : ce fichier et les réponses HTTP | tout le squelette |
 | `rbs add <feature>` | installe api-keys, audit, auth, ci, cors, docker, frontend, frontend-admin, jobs, mail, observability, rate-limit, redis, scheduler, storage, webhooks | le câblage de la feature |
-| `rbs remove <feature>` | retire une feature installée : ses fichiers, ses ancres, sa migration et ses dépendances | — |
+| `rbs remove <feature>` | retire une feature installée : ses fichiers, ses ancres, sa migration et ses dépendances | - |
 | `rbs generate crud <nom> --fields "..."` | une feature CRUD complète | sept fichiers, leur répertoire `tests/`, le seed et la migration |
 | `rbs generate feature <nom>` | une feature vide | sept fichiers |
 | `rbs generate job <nom> [--every "<cron>"]` | un job de la file, et son échéance sous `--every` | le fichier du job, son inscription et son échéance |
-| `rbs migrate up\|down\|status` | pilote les migrations | — |
+| `rbs migrate up\|down\|status` | pilote les migrations | - |
 | `rbs migrate new <nom>` | un fichier de migration vide | le squelette de la migration |
-| `rbs seed` | insère les données de démonstration | — |
-| `rbs dev` | services, migrations, serveur rechargé | — |
-| `rbs test [filtre] [-- args]` | services, migrations, puis `cargo test --workspace` | — |
-| `rbs routes [--json]` | les routes du projet : méthode, chemin, `operation_id`, garde | — |
-| `rbs openapi export [--out <fichier>]` | le document OpenAPI, sans serveur | — |
-| `rbs doctor` | diagnostique le projet ; `--fix` repose les ancres absentes | — |
-| `rbs upgrade` | aligne le projet sur la version du CLI | — |
-| `rbs completions <shell>` | écrit le script de complétion du shell | — |
+| `rbs seed` | insère les données de démonstration | - |
+| `rbs dev` | services, migrations, serveur rechargé | - |
+| `rbs test [filtre] [-- args]` | services, migrations, puis `cargo test --workspace` | - |
+| `rbs routes [--json]` | les routes du projet : méthode, chemin, `operation_id`, garde | - |
+| `rbs openapi export [--out <fichier>]` | le document OpenAPI, sans serveur | - |
+| `rbs doctor` | diagnostique le projet ; `--fix` repose les ancres absentes | - |
+| `rbs upgrade` | aligne le projet sur la version du CLI | - |
+| `rbs completions <shell>` | écrit le script de complétion du shell | - |
 
-`rbs generate`, `rbs add`, `rbs remove` et `rbs upgrade` acceptent `--dry-run` : le plan s'affiche, rien ne s'écrit. Avec `--json`, le plan — ou le refus — devient un seul document JSON sur la sortie standard : c'est lui qu'il faut lire, plutôt que le rendu en couleurs.
+`rbs generate`, `rbs add`, `rbs remove` et `rbs upgrade` acceptent `--dry-run` : le plan s'affiche, rien ne s'écrit. Avec `--json`, le plan (ou le refus) devient un seul document JSON sur la sortie standard : c'est lui qu'il faut lire, plutôt que le rendu en couleurs.
 
 ## Recettes
 
@@ -58,7 +58,7 @@ controller → service → repository → model
 ```
 
 La dépendance est unidirectionnelle et stricte : un `service` n'accède jamais
-*directement* à `DatabaseConnection` — il la reçoit et la passe au `repository`, seul à
+*directement* à `DatabaseConnection` : il la reçoit et la passe au `repository`, seul à
 construire une requête SeaORM ; un `controller` n'en construit jamais. `rbs generate
 crud` ajoute à ces sept fichiers un répertoire `tests/` et, quand l'entité est semable,
 le seed `src/seeds/<nom>.rs`. Un fichier de feature au-delà de ~200 lignes signale une
@@ -100,14 +100,14 @@ Un endpoint qui n'est pas un CRUD, un client HTTP externe, une règle métier : 
 engendre pas, et il est légitime de les écrire à la main. Alors :
 
 - écrire dans la feature existante, jamais dans un module parallèle ;
-- respecter les couches — le controller appelle le service, le service appelle le
+- respecter les couches : le controller appelle le service, le service appelle le
   repository ;
 - si le code ajoute une route, l'inscrire dans `<rbs:routes>` et `<rbs:openapi>` à la
   main ;
 - sur un projet qui porte `auth`, une route écrite à la main se ferme comme celles du
   CLI : un argument `Identity` dans le handler (401 sans jeton valide), `require_role`
   pour exiger un rôle (403 en deçà), `security(("bearer" = []))` et les réponses 401 et
-  403 dans son `#[utoipa::path]` — sans eux, la route reste ouverte et le document
+  403 dans son `#[utoipa::path]`, sans eux, la route reste ouverte et le document
   OpenAPI le tait ;
 - `rbs doctor` signale un module écrit hors du CLI par un avertissement `!`, jamais par un
   échec : c'est un constat, et la commande reste bonne.
@@ -123,7 +123,7 @@ rbs doctor
 ```
 
 La quatrième ligne est celle qui compte : les tests qui joignent la base sont `#[ignore]`,
-et `cargo test` seul ne les lance pas. Ils demandent la base du `.env` démarrée —
+et `cargo test` seul ne les lance pas. Ils demandent la base du `.env` démarrée :
 `docker compose up -d`, ou `rbs dev` qui l'enchaîne.
 <!-- /rbs:guide -->
 

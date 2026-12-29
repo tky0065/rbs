@@ -1,4 +1,4 @@
-# Les références dans les écrans d'administration — conception
+# Les références dans les écrans d'administration · conception
 
 **Date** : 2026-09-23
 **Portée** : dans les écrans que `rbs generate crud` émet sur un projet portant
@@ -25,13 +25,13 @@ le défaut est celui du générateur.
 |---|---|
 | Cibles couvertes | Les tables engendrées **et** `users`. |
 | Où se résout le libellé | Dans l'écran (approche A) : le contrat des API engendrées ne change pas. |
-| Colonne libellé | Devinée — la première colonne textuelle de la cible — et surchargeable par `label=<colonne>`. |
+| Colonne libellé | Devinée (la première colonne textuelle de la cible) et surchargeable par `label=<colonne>`. |
 | Droits sur les comptes | `POST /users/filter` réservé au rôle `admin`. |
 | Résoudre plusieurs identifiants | `Comparison<T>` gagne l'opérateur `in` dans `rbs-core`. |
 
 ## 0. L'opérateur `in` dans `rbs-core`
 
-La résolution d'une page tient en un appel `{ id: { in: [...] } }` — mais
+La résolution d'une page tient en un appel `{ id: { in: [...] } }`, mais
 `Comparison<T>` (`crates/rbs-core/src/filter/mod.rs:25`) ne porte que `eq`, `gt`, `gte`,
 `lt`, `lte` et `is_null` ; seul `OneOf`, réservé aux énumérations, connaît `in`. Pire :
 un opérateur inconnu est **ignoré en silence** (`ComparisonInput` n'a pas
@@ -39,17 +39,17 @@ un opérateur inconnu est **ignoré en silence** (`ComparisonInput` n'a pas
 identifiant est écarté : la limite de débit par défaut est de 120 requêtes par minute et
 par adresse, et vingt appels par page et par colonne l'épuiseraient en quelques pages.
 
-- `Comparison<T>` gagne `pub r#in: Option<Vec<T>>` — lu par `ComparisonInput`, décrit par
+- `Comparison<T>` gagne `pub r#in: Option<Vec<T>>` : lu par `ComparisonInput`, décrit par
   les schémas `*ComparisonOperators`, et appliqué par le `compare()` du `filter.rs`
   engendré (`templates/feature/filter.rs.jinja`) en `colonne.is_in(valeurs)`. Une liste
   vide n'accepte aucune ligne, comme pour `OneOf`.
 - Ajouter un champ public à une structure aux champs tous publics rompt la construction
   par littéral sans `..Default::default()` : la version est une **mineure**, 1.10.0, la
   rupture est dite dans `crates/rbs-cli/notes/1.10.0.md`, et le lint `cargo-semver-checks`
-  qu'elle déclenche est déclassé et justifié — le traitement des fois précédentes.
+  qu'elle déclenche est déclassé et justifié : le traitement des fois précédentes.
 - Un `filter.rs` engendré par 1.10.0 lit `compare.r#in` et ne compile pas contre un
   noyau antérieur. `generate crud` lit la version de `rbs-core` dans le `Cargo.toml` du
-  projet et **refuse au plan** un noyau antérieur à 1.10.0, remède `rbs upgrade` — qui
+  projet et **refuse au plan** un noyau antérieur à 1.10.0, remède `rbs upgrade`, qui
   réécrit précisément cette ligne. Une dépendance par chemin, sans version (les exemples),
   n'est pas bornée.
 
@@ -71,23 +71,23 @@ La colonne libellé se lit par un relevé textuel du `model.rs` de la cible, le 
 **Grammaire.** `label=<colonne>` rejoint `max=<n>` parmi les modificateurs à valeur
 (`crates/rbs-cli/src/generate/fields.rs:656`). Il est **refusé au plan**, avant écriture :
 
-- sur un champ qui n'est pas une référence — comme `cascade` sur un scalaire ;
-- quand la cible n'a pas cette colonne, ou qu'elle n'est pas textuelle — le refus nomme les
+- sur un champ qui n'est pas une référence : comme `cascade` sur un scalaire ;
+- quand la cible n'a pas cette colonne, ou qu'elle n'est pas textuelle : le refus nomme les
   colonnes textuelles de la cible ;
 - vide (`label=`), ou répété.
 
-**Replis, jamais des refus** — le plan les annonce chacun d'une ligne :
+**Replis, jamais des refus** : le plan les annonce chacun d'une ligne :
 
 - la cible n'a pas de route de filtre (`operation_id = "<table>_filter"` absent de `src/`) :
   table interne d'`auth`, feature vide de `generate feature`, ou projet dont `auth` précède
   cette version. Le champ reste le texte actuel. Pour `users`, la ligne renvoie à la section
-  « Lister les comptes » du guide `auth` — `rbs upgrade` ne touche pas aux contrôleurs
+  « Lister les comptes » du guide `auth` : `rbs upgrade` ne touche pas aux contrôleurs
   (`crates/rbs-cli/src/upgrade.rs:3-11`) et ne peut pas poser la route ;
 - la cible n'a aucune colonne textuelle et `label=` manque : sélecteur et table affichent
   l'identifiant raccourci (`01a0ce7c…`).
 
 `label=` n'a d'effet que sur l'écran ; sur un projet sans `frontend-admin`, il reste sans
-effet, mais ses refus s'appliquent quand même — une colonne mal orthographiée ne doit pas
+effet, mais ses refus s'appliquent quand même : une colonne mal orthographiée ne doit pas
 attendre, silencieuse, le jour où l'écran existera. Le DTO, le modèle, la migration et le
 contrat OpenAPI de la table engendrée sont inchangés.
 
@@ -95,31 +95,30 @@ contrat OpenAPI de la table engendrée sont inchangés.
 
 **Deux fichiers génériques**, sous `frontend/src/admin/references/`, un pour tout le projet :
 
-- `ChoixReference.vue` — un champ de saisie qui ouvre une liste de résultats. Props :
+- `ChoixReference.vue` : un champ de saisie qui ouvre une liste de résultats. Props :
   `chercher(motif: string) => Promise<{ cle: string; libelle: string }[]>`, `modelValue`
   (l'identifiant, en chaîne), `libelle` (celui de la valeur courante), `optionnel`. Attente
   de 250 ms après la frappe, 20 résultats au plus, flèches / Entrée / Échap, entrée « aucun »
   quand `optionnel`. Construit sur les composants vendus (`input`, et la liste en éléments
   natifs stylés par le thème) : aucun composant nouveau à vendre.
-- `libelles.ts` — `resoudre(chercher, ids)` rend une `Map<id, libelle>` : dédoublonne, un seul
-  appel `{ id: { in: [...] } }` — l'opérateur du §0 — avec `per_page` = nombre
+- `libelles.ts` (`resoudre(chercher, ids)` rend une `Map<id, libelle>` : dédoublonne, un seul
+  appel `{ id: { in: [...] } }`) l'opérateur du §0, avec `per_page` = nombre
   d'identifiants (100 au plus, une page de table n'en porte que 20), cache pour la vie de
   l'écran.
 
-`frontend-admin` les dépose à l'installation. `generate crud` les dépose s'ils manquent —
-projet installé avant cette version — et ne les écrase jamais ; ils paraissent au plan en
+`frontend-admin` les dépose à l'installation. `generate crud` les dépose s'ils manquent (projet installé avant cette version) et ne les écrase jamais ; ils paraissent au plan en
 `créé`.
 
 **Dans le patron** (`templates/features/frontend-admin/client/src/admin/vues/Patron.vue.jinja`),
 pour les seuls champs référence, derrière des blocs conditionnels :
 
-- **table et détail** — un rendu `reference`. Après chaque page chargée, un appel de
-  résolution par colonne référence ; la cellule montre le libellé, sinon — en attente ou en
-  échec — l'identifiant raccourci, l'UUID complet en `title`. Un échec n'arrête jamais la
+- **table et détail** : un rendu `reference`. Après chaque page chargée, un appel de
+  résolution par colonne référence ; la cellule montre le libellé, sinon : en attente ou en
+  échec : l'identifiant raccourci, l'UUID complet en `title`. Un échec n'arrête jamais la
   table et n'émet pas de toast ;
-- **tri** — une colonne référence n'est pas triable : trier des UUID ne veut rien dire, et
+- **tri** : une colonne référence n'est pas triable : trier des UUID ne veut rien dire, et
   trier par libellé demanderait la jointure que l'approche écarte ;
-- **formulaire** — `ChoixReference`, avec
+- **formulaire** : `ChoixReference`, avec
   `chercher = motif => api.<cible>Filter({ <libelle>: { contains: motif } }, 1, 20)`. En
   modification, il reçoit le libellé déjà résolu pour la table.
 
@@ -151,7 +150,7 @@ réponse  Page<UserSummary { id, email }>
 
 ## 4. Conséquences
 
-**Exemples**, régénérés par diff entre deux générations — jamais par écrasement :
+**Exemples**, régénérés par diff entre deux générations : jamais par écrasement :
 
 - `blog-auth`, `event-hub` : la route `/users/filter` paraît dans `auth` ;
 - `admin-console` : les deux fichiers génériques, une opération de plus au client ;
@@ -161,7 +160,7 @@ réponse  Page<UserSummary { id, email }>
 
 **Tutoriel** (`tutorials/help-desk.md`, fr et en) : la « limite assumée » de l'étape 5
 disparaît au profit du sélecteur ; la commande des commentaires porte
-`ticket:references:tickets:cascade:label=sujet` — redondant avec la déduction, écrit pour que
+`ticket:references:tickets:cascade:label=sujet` : redondant avec la déduction, écrit pour que
 le lecteur voie la syntaxe ; transcriptions recollées depuis les sorties réelles ; « Verify »
 cite l'email et le sélecteur.
 

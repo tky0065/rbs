@@ -7,7 +7,7 @@ title: Logs
 
 rbs porte deux formateurs de logs : `pretty`, fait pour être lu par un humain pendant le
 développement, et `json`, fait pour être analysé par un collecteur. `RBS_LOG_FORMAT`
-choisit entre les deux — `pretty` est la valeur par défaut — et `RUST_LOG` filtre, comme
+choisit entre les deux (`pretty` est la valeur par défaut) et `RUST_LOG` filtre, comme
 partout ailleurs dans l'écosystème Rust.
 
 ## Le formateur `pretty`
@@ -20,7 +20,7 @@ avoir à balayer.
 ![Sortie du formateur pretty sur les cinq niveaux](/img/logs-pretty.png)
 
 De gauche à droite : un horodatage court, le niveau, la cible, le message, puis les champs
-de l'événement — suivis de ceux du span englobant, comme sur la ligne `ERROR` ci-dessus,
+de l'événement : suivis de ceux du span englobant, comme sur la ligne `ERROR` ci-dessus,
 qui porte le `request_id` du span dans lequel elle a été émise.
 
 Les niveaux sont colorés : `TRACE` gris, `DEBUG` bleu, `INFO` vert, `WARN` jaune, `ERROR`
@@ -37,7 +37,7 @@ Rien du formateur n'est spécifique à rbs : l'émission passe par les macros de
 
 ## L'installer à la main
 
-`rbs_core::logs::init()` lit `RBS_LOG_FORMAT` et pose le bon formateur — un projet généré
+`rbs_core::logs::init()` lit `RBS_LOG_FORMAT` et pose le bon formateur : un projet généré
 l'appelle au démarrage et n'a besoin de rien d'autre. Pour poser `pretty` sans condition,
 sur un harnais de test ou un binaire ponctuel, construisez l'abonné vous-même :
 

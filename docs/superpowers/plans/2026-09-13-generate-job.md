@@ -1,10 +1,10 @@
-# `rbs generate job <nom> [--every "<cron>"]` — plan d'implémentation
+# `rbs generate job <nom> [--every "<cron>"]` · plan d'implémentation
 
 > **Pour les agents :** sous-skill requis : `superpowers:subagent-driven-development`. Les
 > étapes se cochent (`- [ ]`).
 
-**But :** une commande qui écrit un job de la file — son fichier, sa déclaration, son
-inscription au registre — et, sous `--every`, son échéance au calendrier.
+**But :** une commande qui écrit un job de la file (son fichier, sa déclaration, son
+inscription au registre) et, sous `--every`, son échéance au calendrier.
 
 **Architecture :** deux ancres optionnelles nouvelles, `<rbs:job_modules>` (jobs) et
 `<rbs:schedules>` (scheduler), portent 14 → 16 le registre `ANCRES`. Un module
@@ -47,7 +47,7 @@ testcontainers pour le test lent.
 1. **`#[allow(clippy::vec_init_then_push)]` sur `schedules()`.** Mesuré sur une crate
    jetable : `Vec::new()` suivi de `push` déclenche ce lint (groupe `perf`) ; `vec![démo]`
    suivi de l'ancre vide déclenche `unused_mut`. La permission, justifiée en commentaire, est
-   la seule forme qui passe clippy dans tous les états — ancre vide, remplie, démo retirée.
+   la seule forme qui passe clippy dans tous les états : ancre vide, remplie, démo retirée.
 2. **Accroche de `schedules` = `let mut calendrier = Vec::new();`**, l'ancre juste dessous et
    l'échéance de démonstration après elle : l'accroche survit au retrait de la démo, ce que
    celle de `jobs` (la ligne de `demo::Log`) ne fait pas.
@@ -183,7 +183,7 @@ La forme exacte du `push` est celle que rustfmt rend : la garde
   `Err(Error::Anchor(_))` pour une ancre `optional`, pousse `Sautee { anchor, lines, cause:
   CauseSautee::AncreAbsente }`. `insert` renseigne `cause: FichierAbsent`. Rendu :
   « {fichier} ne porte pas `{balise}` : le bloc qui lui était destiné est à reporter
-  vous-même — `rbs doctor --fix` repose l'ancre ».
+  vous-même : `rbs doctor --fix` repose l'ancre ».
 
 - [ ] **Étape 3 : vérifier, commit** `feat(plan): saute l'insertion dans une ancre optionnelle disparue`.
 
@@ -265,14 +265,14 @@ impl Job for {@ type @} {
   se lit ; l'aide de `generate` nomme `job`.
 - [ ] **Étape 2 : `GenerateCommands::Job { name, every, force, dry_run }`** (« Génère un job
   de la file, et son échéance sous --every ; exige la feature jobs ») et `generate_job` dans
-  `lib.rs` : plan affiché, avertissement, `appliquer`, succès « job <nom> écrit — N fichiers »,
+  `lib.rs` : plan affiché, avertissement, `appliquer`, succès « job <nom> écrit : N fichiers »,
   puis sous `--every` « l'échéance « <expr> » est relue au prochain démarrage, en UTC ».
 - [ ] **Étape 3 : vérifier, commit** `feat(cli): expose rbs generate job`.
 
 ### Tâche 6 : test lent
 
 - [ ] Dans `tests/integration_scheduler.rs`, `#[ignore]` :
-  `a_generated_job_with_its_schedule_compiles_and_passes_the_project_tests` — PostgreSQL,
+  `a_generated_job_with_its_schedule_compiles_and_passes_the_project_tests` : PostgreSQL,
   `project_with_scheduler_on("postgres", …)`, commit, `rbs generate job purge --every "0 4 * * *"`,
   `migrate up`, `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`,
   `cargo test --workspace -- --include-ignored` dans le projet : trois succès.

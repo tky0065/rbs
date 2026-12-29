@@ -6,8 +6,7 @@ title: Démarrage rapide
 # Démarrage rapide
 
 Cette page mène d'un répertoire vide à une API CRUD qui répond sur `localhost:8080`.
-Chaque bloc de sortie ci-dessous a été recopié d'une exécution réelle —
-si votre terminal affiche la même chose, vous n'avez pas dévié — aux durées, aux
+Chaque bloc de sortie ci-dessous a été recopié d'une exécution réelle (si votre terminal affiche la même chose, vous n'avez pas dévié) aux durées, aux
 identifiants et aux dates près, qui sont les vôtres. Une seule chose a été retirée des
 blocs : le chemin absolu du répertoire où l'exécution a eu lieu, noté `…/demo`.
 
@@ -21,7 +20,7 @@ langue.
 - **Docker, avec Compose.** `rbs new` écrit un `docker-compose.yml` portant la base que
   décrit l'URL du projet ; `docker compose up -d` est ce qui la démarre, quelques
   sections plus bas. Un serveur existant fait tout aussi bien l'affaire à la place, du
-  moment que vous pouvez pointer une URL dessus — voir
+  moment que vous pouvez pointer une URL dessus : voir
   [les deux cas où le compose ne s'écrit pas](./cli/new.md).
 - **PostgreSQL 14 ou plus**, peu importe comment vous vous le procurez. Ce plancher est la
   plus ancienne version encore corrigée côté sécurité : les modèles générés posent
@@ -72,7 +71,7 @@ rbs-cli --version
 ```
 
 Utilisez `rbs-cli` partout où cette page écrit `rbs`. C'est le même binaire, et il
-s'annonce sous le nom par lequel vous l'appelez — son `--help` reste donc fidèle à ce que
+s'annonce sous le nom par lequel vous l'appelez : son `--help` reste donc fidèle à ce que
 vous tapez.
 
 :::
@@ -93,11 +92,11 @@ rbs new demo --yes --database-url postgres://rbs:secret@localhost:5432/demo
 ```
 
 Le manifeste écrit par la commande dépend de `rbs-core` publié sur crates.io : il n'y a
-rien à faire pointer sur quoi que ce soit, ni rien à construire d'abord — `cargo build`
+rien à faire pointer sur quoi que ce soit, ni rien à construire d'abord : `cargo build`
 le résout comme n'importe quelle autre dépendance. Le seul cas qui demande davantage est
 la contribution au noyau lui-même, et [`rbs new --core-path`](./cli/new.md) s'en charge.
 
-`--yes` répond à chaque question par son défaut — ici, la feature `health` et rien
+`--yes` répond à chaque question par son défaut : ici, la feature `health` et rien
 d'autre. Sans lui, le CLI demande, dans l'ordre, l'URL de la base si `--database-url`
 manque, puis les features optionnelles à installer. Il refuse aussi de tourner sans
 terminal où poser ses questions : c'est pourquoi un script ou un job de CI a besoin de
@@ -110,24 +109,24 @@ erreur : aucun terminal interactif pour poser les questions : relancez avec `--y
 
 Vingt-trois fichiers, et aucun n'est une boîte noire :
 
-- `src/main.rs`, `src/router.rs`, `src/state.rs`, `src/openapi.rs` — le montage.
-- `src/lib.rs` — la bibliothèque sur laquelle s'appuient `src/main.rs` et
+- `src/main.rs`, `src/router.rs`, `src/state.rs`, `src/openapi.rs` : le montage.
+- `src/lib.rs` : la bibliothèque sur laquelle s'appuient `src/main.rs` et
   `src/seeds/main.rs`. Ce sont deux binaires distincts, et aucun ne peut atteindre les
   modules de l'autre directement ; la bibliothèque est ce qu'ils partagent.
-- `src/health/` — une première feature, pour que la forme soit visible avant d'en
+- `src/health/` : une première feature, pour que la forme soit visible avant d'en
   générer une.
-- `src/seeds/` — un second binaire, `seed`, que `rbs seed` lance.
-- `migration/` — une seconde crate, qui porte les migrations.
-- `config/default.toml`, `config/development.toml` et `config/production.toml` — hôte,
+- `src/seeds/` : un second binaire, `seed`, que `rbs seed` lance.
+- `migration/` : une seconde crate, qui porte les migrations.
+- `config/default.toml`, `config/development.toml` et `config/production.toml` : hôte,
   port, taille du pool.
-- `docker-compose.yml` — la base du projet, construite depuis l'URL ci-dessous.
-- `.env` — l'URL de la base et les réglages de logs, tenus hors de Git.
-- `.env.example` — les mêmes clés sans secret, versionnées.
-- `Makefile` — les raccourcis du projet : `make dev`, `make migrate`, `make test`. Ils
+- `docker-compose.yml` : la base du projet, construite depuis l'URL ci-dessous.
+- `.env` : l'URL de la base et les réglages de logs, tenus hors de Git.
+- `.env.example` : les mêmes clés sans secret, versionnées.
+- `Makefile` : les raccourcis du projet : `make dev`, `make migrate`, `make test`. Ils
   appellent `cargo`, `npm` et `docker compose`, jamais `rbs` : le collègue qui clone le
   dépôt le lance sans installer le générateur. [`rbs new`](./cli/new.md#les-raccourcis-du-projet)
   les énumère.
-- `AGENTS.md` et `CLAUDE.md` — le mode d'emploi qu'un agent lit avant de toucher au
+- `AGENTS.md` et `CLAUDE.md` : le mode d'emploi qu'un agent lit avant de toucher au
   projet, et l'import d'une ligne par lequel Claude Code l'atteint.
 
 Le `.env` écrit par la commande porte l'URL que vous avez passée :
@@ -204,11 +203,11 @@ docker compose up -d --wait
  Container demo-db-1  Healthy
 ```
 
-`--wait` est ce qui rend la commande suivante de cette page — la première migration —
+`--wait` est ce qui rend la commande suivante de cette page (la première migration)
 sûre à lancer tout de suite : sans lui, `docker compose up -d` rend la main dès que le
 conteneur démarre, avant que PostgreSQL soit prêt à accepter une connexion.
 
-Rien ne s'écrit ici pour un projet SQLite — il n'y a pas de serveur à démarrer — ni pour
+Rien ne s'écrit ici pour un projet SQLite (il n'y a pas de serveur à démarrer) ni pour
 une URL dont l'hôte n'est pas local : le conteneur ne ferait que doubler une base déjà
 joignable ailleurs. Les deux cas sont couverts dans [`rbs new`](./cli/new.md).
 
@@ -230,7 +229,7 @@ les dernières lignes qui comptent :
 ✓ migrations appliquées
 ```
 
-Il n'y a encore rien à migrer — la commande crée la table dont SeaORM se sert pour
+Il n'y a encore rien à migrer : la commande crée la table dont SeaORM se sert pour
 suivre les migrations appliquées. La lancer maintenant, c'est apprendre que l'URL de
 `.env` est la bonne avant qu'un seul fichier généré n'en dépende.
 
@@ -277,7 +276,7 @@ Votre fichier de migration portera un autre horodatage : le nom est construit à
 où vous lancez la commande. Le reste est identique.
 
 Deux choses à remarquer. L'entité et sa migration viennent toutes deux de `--fields`,
-sans base démarrée et sans introspection — le schéma est déclaré une fois, dans la
+sans base démarrée et sans introspection : le schéma est déclaré une fois, dans la
 commande. Et les lignes `~` sont des modifications de fichiers qui vous appartiennent :
 le CLI a inséré dans des ancres en commentaires (`// <rbs:features>` dans `src/lib.rs`,
 `<rbs:routes>`, `<rbs:openapi>`, `<rbs:seeds>`, `<rbs:migrations>`) plutôt que de réécrire
@@ -307,7 +306,7 @@ rbs migrate status
 
 Sept fichiers par feature, plus ses tests et son seed, avec une seule direction de
 dépendance : contrôleur → service → dépôt → modèle. Voici le gestionnaire de `POST /articles`, lu
-dans [`examples/hello-crud`](https://github.com/tky0065/rbs/tree/main/examples/hello-crud) —
+dans [`examples/hello-crud`](https://github.com/tky0065/rbs/tree/main/examples/hello-crud) :
 la même feature, produite par la même commande :
 
 ```rust file=examples/hello-crud/src/articles/controller.rs region=create
@@ -325,7 +324,7 @@ vivent dans ces fichiers.
 cargo run
 ```
 
-La première compilation est longue — c'est tout l'arbre Axum, SeaORM et utoipa. Une fois
+La première compilation est longue : c'est tout l'arbre Axum, SeaORM et utoipa. Une fois
 terminée :
 
 {/* rbs:libre raison="journal d'un serveur qui tourne : le rejeu ne lance aucun serveur, et l'heure change à chaque démarrage" */}
@@ -358,11 +357,11 @@ date: Sat, 29 Aug 2026 10:06:30 GMT
 
 `/health` est venu avec le projet et vérifie la base, pas seulement le processus : il
 répond à la question de la disponibilité, le service peut-il recevoir du trafic. Sa voisine
-`/health/live` répond à celle de la vie — le processus tourne-t-il — et n'interroge rien :
+`/health/live` répond à celle de la vie (le processus tourne-t-il) et n'interroge rien :
 liée à la base, elle ferait redémarrer l'API en boucle par un orchestrateur, pour une panne
 qu'aucun redémarrage ne répare. Chaque
-fragment qui apporte une dépendance y ajoute sa sonde — `rbs add redis` met une clé
-`cache` dans `checks`, `rbs add storage` une clé `storage` — et il suffit qu'une seule se
+fragment qui apporte une dépendance y ajoute sa sonde (`rbs add redis` met une clé
+`cache` dans `checks`, `rbs add storage` une clé `storage`) et il suffit qu'une seule se
 taise pour que la réponse entière devienne un `503`, ce qui sort le pod de la rotation au
 lieu d'y router un service dont le cache a disparu. L'en-tête `x-request-id` figure sur
 chaque réponse, et la même valeur se retrouve dans la ligne de log de la requête.
@@ -397,8 +396,8 @@ curl http://127.0.0.1:8080/articles
 ```
 
 Les collections sont paginées par défaut, sous `data` et `meta`. `?page=` et `?per_page=`
-s'y déplacent. Les trois routes restantes — `GET`, `PATCH` et `DELETE` sur
-`/articles/{id}` — ont été générées en même temps.
+s'y déplacent. Les trois routes restantes (`GET`, `PATCH` et `DELETE` sur
+`/articles/{id}`) ont été générées en même temps.
 
 Pendant ce temps, le terminal du serveur affiche une ligne par requête :
 
@@ -445,10 +444,10 @@ rbs doctor
 ✓ le projet est sain
 ```
 
-Les vérifications : les ancres sont toujours en place — celles du squelette plus celle
+Les vérifications : les ancres sont toujours en place (celles du squelette plus celle
 du compose, qui sort du compte pour un projet sans `docker-compose.yml`
 (`modules`, `jobs`, `job_modules` et `schedules` en sortent aussi, sur un projet qui n'a
-jamais installé de fragment) — le guide et l'inventaire d'[`AGENTS.md`](./guides/agents.md) s'accordent toujours avec
+jamais installé de fragment)) le guide et l'inventaire d'[`AGENTS.md`](./guides/agents.md) s'accordent toujours avec
 ce que porte le projet, aucun modèle ne porte de relation sans les deux ancres qu'il lui
 faudrait pour en recevoir une, `.env` porte chaque clé que déclare `.env.example`, le
 projet et `rbs-core` s'accordent avec la version du CLI, la base répond, et aucun fragment
@@ -456,7 +455,7 @@ ne vit à la racine de `src/` aux côtés de `src/modules/`.
 
 ## Pour aller plus loin
 
-- [Logs](./guides/logs.md) — les deux formateurs, et quoi mettre dans `RUST_LOG`.
+- [Logs](./guides/logs.md) : les deux formateurs, et quoi mettre dans `RUST_LOG`.
 - Le code généré est le vôtre : ouvrez `src/articles/service.rs` et ajoutez-y une règle.
 - `rbs generate crud --dry-run` affiche le plan sans rien écrire : c'est la façon la
   moins coûteuse de voir ce que produit un jeu de `--fields`.

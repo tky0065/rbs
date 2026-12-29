@@ -7,12 +7,12 @@ title: Scheduler
 
 `rbs add scheduler` donne un calendrier à un projet : des fichiers sous `src/modules/scheduler/`,
 une migration pour la table `schedules`, et un ticker démarré avec le serveur. C'est la
-réponse à la dernière ligne du [guide des jobs](./jobs.md) — une file sait exécuter un
+réponse à la dernière ligne du [guide des jobs](./jobs.md) : une file sait exécuter un
 travail et le réessayer, mais rien ne l'enfile sinon un événement que vous écrivez.
 
 **Le scheduler déclenche, il n'exécute pas.** Un tick réserve une échéance due et enfile un
 job dans la table `jobs` ; le worker fait le reste. Les réessais, le registre, la
-journalisation et l'exécution existent déjà et sont éprouvés — les réécrire pour la seule
+journalisation et l'exécution existent déjà et sont éprouvés : les réécrire pour la seule
 raison qu'une horloge les aurait lancés donnerait deux boucles à maintenir au lieu d'une.
 
 C'est pourquoi le fragment exige `jobs`, et c'est le seul du
@@ -73,7 +73,7 @@ n'ont rien à lire.
 ## Déclarer une échéance
 
 Le calendrier est déclaré en code, dans `src/modules/scheduler/mod.rs`, et la base n'en porte que
-l'état. `schedules()` est au ticker ce que `registry()` est au worker — l'unique liste que
+l'état. `schedules()` est au ticker ce que `registry()` est au worker : l'unique liste que
 vous éditez. L'exemple garde l'échéance de démonstration telle que le fragment la pose :
 
 ```rust file=examples/event-hub/src/modules/scheduler/mod.rs region=schedules
@@ -93,10 +93,10 @@ versionnée, et c'est ce qui rend la liste relisible dans un diff.
 
 [`rbs generate job <nom> --every "<cron>"`](../cli/generate.md#rbs-generate-job) est la commande qui écrit
 une entrée comme celle ci-dessus : le fichier du job sous `src/modules/jobs/`, son
-inscription au worker, et — à cause de `--every` — la ligne `calendrier.push(…)` entre les
+inscription au worker, et (à cause de `--every`) la ligne `calendrier.push(…)` entre les
 balises `// <rbs:schedules>`, les trois dans un seul plan. `--every` refuse une expression
 que `Schedule::compiler` refuserait au démarrage, et refuse une seconde échéance pour un
-job déjà planifié sous une autre expression — la ligne se clé par `kind`, et la commande ne
+job déjà planifié sous une autre expression : la ligne se clé par `kind`, et la commande ne
 choisit jamais l'une des deux à votre place.
 
 ### Un calendrier antérieur à l'ancre
@@ -116,11 +116,10 @@ pub fn schedules() -> Vec<Schedule> {
 ```
 
 `rbs doctor --fix` ne peut pas reposer l'ancre sur un tel projet : une ancre se repose sous
-la ligne qu'elle déclare comme accroche, et celle de cette fonction —
-`let mut calendrier = Vec::new();` — n'y existe pas encore. `rbs doctor` signale l'ancre
+la ligne qu'elle déclare comme accroche, et celle de cette fonction (`let mut calendrier = Vec::new();`) n'y existe pas encore. `rbs doctor` signale l'ancre
 absente comme toujours, mais le remède ici est une retouche à la main plutôt qu'une
 relance. Une ancre posée à l'intérieur d'une expression ne survit pas à rustfmt dès qu'un
-second élément s'y ajoute — c'est ce qui a fait quitter à [`jobs::registry`](./jobs.md#linscrire)
+second élément s'y ajoute : c'est ce qui a fait quitter à [`jobs::registry`](./jobs.md#linscrire)
 sa chaîne d'appels `.register()` pour `// <rbs:jobs>`. Réécrivez donc la fonction en
 instructions, et posez vous-même les balises :
 
@@ -142,7 +141,7 @@ pub fn schedules() -> Vec<Schedule> {
 
 Une fois l'ancre en place, `rbs generate job --every` y écrit comme sur n'importe quel
 autre projet. `#[allow(clippy::vec_init_then_push)]` n'est pas décoratif : clippy préfère
-un littéral `vec![]`, précisément la seule forme qu'une ancre ne peut pas porter — un
+un littéral `vec![]`, précisément la seule forme qu'une ancre ne peut pas porter : un
 second `.push()` qu'un fragment ou un job engendré ajoute plus tard passerait sans
 problème, mais le commentaire de la balise posé entre deux éléments d'un littéral est
 défiguré par le premier `cargo fmt` qui s'ensuit.
@@ -151,7 +150,7 @@ défiguré par le premier `cargo fmt` qui s'ensuit.
 
 La crate `cron` attend six champs, la seconde en tête : `0 0 3 * * *`. Le crontab Unix en a
 cinq, et `0 3 * * *` est ce que tout le monde a dans les doigts. Le fragment accepte les
-deux — cinq champs sont préfixés de `0 `, ce que la ligne de crontab veut dire de toute
+deux : cinq champs sont préfixés de `0 `, ce que la ligne de crontab veut dire de toute
 façon, et six passent intacts. Toute autre longueur est refusée en nommant l'expression :
 
 ```rust file=examples/event-hub/src/modules/scheduler/mod.rs region=normaliser
@@ -159,7 +158,7 @@ façon, et six passent intacts. Toute autre longueur est refusée en nommant l'e
 
 ## Tout est en UTC
 
-Les occurrences se calculent en UTC. `0 3 * * *` est 3 h UTC — ni 3 h à Paris, ni 3 h à
+Les occurrences se calculent en UTC. `0 3 * * *` est 3 h UTC : ni 3 h à Paris, ni 3 h à
 l'heure locale de la machine. Pour un lecteur français, cela fait 5 h en été et 4 h en
 hiver ; si une tâche doit se déclencher à une heure locale fixe de part et d'autre d'un
 changement d'heure, aucune expression cron ne le fera, et c'est au job lui-même de décider
@@ -168,7 +167,7 @@ s'il est dû.
 Une expression illisible arrête le démarrage. Chaque expression est compilée avant la
 première écriture, et une seule invalide interrompt le processus en la nommant. Retirer
 l'échéance fautive et continuer donnerait un service qui paraît sain et dont une tâche ne
-tourne jamais — le mode de panne le plus coûteux à diagnostiquer. C'est un écart assumé
+tourne jamais : le mode de panne le plus coûteux à diagnostiquer. C'est un écart assumé
 avec le worker, qui, lui, laisse l'API répondre quand sa propre configuration est illisible :
 là-bas un service HTTP est en jeu, ici une liste statique que le développeur vient
 d'écrire.
@@ -179,7 +178,7 @@ Trois instances de l'API, ce sont trois tickers, et la purge nocturne ne doit to
 qu'une fois. C'est toute la raison d'être de la table `schedules` : elle est l'état partagé
 par lequel les réplicas s'arbitrent.
 
-Une échéance se réserve par un `UPDATE` conditionnel — `WHERE kind = ? AND next_run_at <= ?` :
+Une échéance se réserve par un `UPDATE` conditionnel : `WHERE kind = ? AND next_run_at <= ?` :
 
 ```rust file=examples/event-hub/src/modules/scheduler/ticker.rs region=reserve
 ```
@@ -187,11 +186,11 @@ Une échéance se réserve par un `UPDATE` conditionnel — `WHERE kind = ? AND 
 `rows_affected == 1` désigne le gagnant ; les perdants voient zéro. La condition est
 évaluée sous le verrou de ligne que l'`UPDATE` pose lui-même : le second ticker attend le
 commit du premier, relit un `next_run_at` déjà avancé, et n'affecte rien. Pas de
-`SKIP LOCKED`, pas de SQL par dialecte — contrairement au dépilage d'un job, il n'y a ici
+`SKIP LOCKED`, pas de SQL par dialecte : contrairement au dépilage d'un job, il n'y a ici
 aucune ligne à *élire*, elle est nommée par sa clé primaire.
 
 **La réservation et l'enfilage partagent une transaction.** `begin`, `UPDATE` conditionnel,
-puis — si la ligne est gagnée — `enqueue`, puis `commit`. Sans cette transaction, un arrêt
+puis (si la ligne est gagnée) `enqueue`, puis `commit`. Sans cette transaction, un arrêt
 entre les deux avancerait l'échéance sans jamais créer le job, et personne ne s'en
 apercevrait avant l'occurrence suivante.
 
@@ -212,14 +211,14 @@ Au démarrage, le ticker réconcilie la table avec `schedules()` :
 
 - un `kind` déclaré dans le code et absent de la table est **inséré**, son `next_run_at`
   posé à la prochaine occurrence de son expression ;
-- un `kind` présent dans la table et **plus déclaré** est supprimé — sans quoi une échéance
+- un `kind` présent dans la table et **plus déclaré** est supprimé, sans quoi une échéance
   retirée du code resterait due pour toujours, réservée par personne ;
 - un `kind` déjà connu dont le `next_run_at` est **échu** est laissé tel quel : le
   prochain tick le réserve, puis l'avance selon l'expression que le code porte désormais.
   Un redémarrage ne rejoue jamais une occurrence passée, et n'en perd jamais une non plus ;
 - un `kind` déjà connu dont le `next_run_at` est **encore à venir** est comparé à la
-  prochaine occurrence de son expression, calculée à l'instant. Égale — le redéploiement
-  ordinaire — rien ne bouge ; différente, la ligne est déplacée sur la nouvelle occurrence
+  prochaine occurrence de son expression, calculée à l'instant. Égale (le redéploiement
+  ordinaire) rien ne bouge ; différente, la ligne est déplacée sur la nouvelle occurrence
   et un log `info` nomme le `kind`, l'ancienne échéance et la nouvelle.
 
 ## Changer une expression
@@ -229,7 +228,7 @@ démarrage suivant**. Avant elle, la table gardait l'ancienne date jusqu'au déc
 l'ancienne expression : passer de `0 3 1 * *` à `*/5 * * * *` laissait le prochain tick au
 premier du mois, sans un log.
 
-Le seul cas que le démarrage laisse intact est une échéance déjà due quand il survient —
+Le seul cas que le démarrage laisse intact est une échéance déjà due quand il survient :
 un `0 3 * * *` redémarré à 3 h 10 part au premier tick, comme il l'aurait fait sans le
 changement, et ne suit la nouvelle expression qu'ensuite. La déplacer effacerait en
 silence une occurrence que le processus avait déjà gagnée.
@@ -242,17 +241,17 @@ silence une occurrence que le processus avait déjà gagnée.
 Un seul réglage : le temps que le ticker dort entre deux examens du calendrier. Une
 échéance à la minute n'a pas besoin d'un réveil par seconde, et trente secondes bornent à
 trente secondes le retard d'un déclenchement. `config/{env}.toml` et
-`RBS_SCHEDULER__POLL_INTERVAL_SECS` le surchargent comme toute autre section — voir le
+`RBS_SCHEDULER__POLL_INTERVAL_SECS` le surchargent comme toute autre section : voir le
 [guide de la configuration](./configuration.md).
 
 Le sommeil est interruptible : sur Ctrl-C ou SIGTERM, le ticker finit le tour qu'il a
-commencé — chaque échéance est une transaction courte —, n'en commence aucun autre et rend
+commencé (chaque échéance est une transaction courte), n'en commence aucun autre et rend
 la main, si bien que `main` ne l'attend pas trente secondes avant de sortir.
 
 ## Les tests
 
 Le `src/modules/scheduler/tests/` engendré tourne contre une vraie base, comme tout test qui
-en touche une — voir le [guide des tests](./testing.md). Cinq d'entre eux sont ceux qu'il
+en touche une : voir le [guide des tests](./testing.md). Cinq d'entre eux sont ceux qu'il
 vaut la peine de garder si vous éditez le fragment :
 
 - une expression à cinq champs et sa forme à six donnent la même prochaine occurrence, et
@@ -260,7 +259,7 @@ vaut la peine de garder si vous éditez le fragment :
 - la réconciliation insère un `kind` nouveau, supprime un `kind` retiré, laisse intact le
   `next_run_at` d'un `kind` connu dont l'expression n'a pas changé, le déplace quand elle
   a changé, et laisse une échéance échue où elle est ;
-- une échéance due est réservée — `next_run_at` avance, `last_run_at` est posé, et un job
+- une échéance due est réservée : `next_run_at` avance, `last_run_at` est posé, et un job
   du bon `kind` est apparu dans la file ;
 - **deux réservations concurrentes de la même échéance : une seule gagne**, et la file ne
   porte qu'un job ;
@@ -270,10 +269,10 @@ Le quatrième est celui qui justifie la table. Sans lui, la garantie n'est qu'un
 
 ## Ce qu'il vous laisse
 
-- **ce que fait une échéance** — elle enfile un job, et le job est le vôtre. Le
+- **ce que fait une échéance** : elle enfile un job, et le job est le vôtre. Le
   `demo::Log` engendré est là pour être remplacé ;
-- **les heures locales** — les expressions sont en UTC, et rien ne les convertit ;
-- **le rattrapage après une interruption** — une échéance manquée pendant l'arrêt du
+- **les heures locales** : les expressions sont en UTC, et rien ne les convertit ;
+- **le rattrapage après une interruption** : une échéance manquée pendant l'arrêt du
   processus se déclenche une fois au tick suivant, et non une fois par occurrence manquée ;
-- **la surveillance du calendrier** — les lignes sont là, `last_run_at` dit quand chacune
+- **la surveillance du calendrier** : les lignes sont là, `last_run_at` dit quand chacune
   s'est déclenchée pour la dernière fois, et rien ne les regarde.

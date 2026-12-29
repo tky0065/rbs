@@ -1,8 +1,8 @@
-# `rbs remove <fragment>` — design
+# `rbs remove <fragment>` · design
 
 **2026-09-16.** Tâche 72 d'`IMPROVE.md` (P3, Hard). Autorité sur l'architecture de la
 commande ; complète §4.4 de `2026-08-25-rbs-design.md`, qui ne connaît aujourd'hui qu'un
-seul chemin de retour — `git checkout`, « plus fiable qu'un système de backup maison ».
+seul chemin de retour : `git checkout`, « plus fiable qu'un système de backup maison ».
 
 `remove` ne remplace pas ce filet, il en ajoute un second, plus étroit et plus sûr : là où
 `git checkout` défait *tout* ce qui n'est pas commité, `remove` défait *un fragment*, y
@@ -17,7 +17,7 @@ migration, ses dépendances, ses sections de configuration et son inscription da
 **Hors périmètre, délibérément :**
 
 - **Les CRUD engendrés.** `[package.metadata.rbs] features` mêle fragments et modules
-  engendrés — `["health", "mail", "rate-limit", "auth", "posts"]` dans `blog-auth`. `remove`
+  engendrés : `["health", "mail", "rate-limit", "auth", "posts"]` dans `blog-auth`. `remove`
   distingue les deux par l'existence d'un `feature.toml` embarqué et refuse `posts` en
   nommant les treize fragments valides. Retirer un CRUD est une autre commande, avec
   d'autres questions : rien n'enregistre ses options de génération.
@@ -58,40 +58,40 @@ nommer : variables d'environnement, dépendances partagées.
 
 ### 3.1 Quatre refus, tous avant la moindre écriture
 
-1. **Fragment non installé** — `[package.metadata.rbs] features` ne l'inscrit pas. Sortie
+1. **Fragment non installé** : `[package.metadata.rbs] features` ne l'inscrit pas. Sortie
    nette, symétrique du `deja_installee` d'`add`.
-2. **Nom qui n'est pas un fragment** — un CRUD, un inconnu. L'erreur nomme les treize
+2. **Nom qui n'est pas un fragment** : un CRUD, un inconnu. L'erreur nomme les treize
    fragments valides.
-3. **Un dépendant installé l'exige** — `auth` déclare `requires = ["rate-limit", "mail"]`,
+3. **Un dépendant installé l'exige** : `auth` déclare `requires = ["rate-limit", "mail"]`,
    `webhooks` déclare `["jobs", "auth"]`, `scheduler` déclare `["jobs"]`. `rbs remove mail`
    sur un projet portant `auth` refuse en nommant `auth`. L'utilisateur enchaîne les
    commandes dans l'ordre qu'il choisit.
-4. **Divergence** — un fichier du fragment existe et diffère de ce qu'un rendu neuf
+4. **Divergence** : un fichier du fragment existe et diffère de ce qu'un rendu neuf
    produirait. L'erreur liste les fichiers ; `--force` passe outre.
 
 Le quatrième est le garde-fou central, et il n'est pas une réutilisation gratuite :
 `combined_status` ne rend jamais `Conflit`, qui naît dans `Builder::create`
 (`plan/mod.rs:310`) d'un fichier présent que le plan n'a pas produit. `remove` a besoin du
-test inverse — *présent et différent du rendu* — porté par une méthode neuve,
+test inverse (*présent et différent du rendu*) porté par une méthode neuve,
 `Builder::supprimer(path, rendu_attendu)`.
 
 Rejouer ce rendu exige le contexte qu'`add` construit. Ce document ne l'énumère pas, et
 c'est délibéré : une liste écrite en prose se périme au premier fragment qui interpole une
 clé de plus, et le moteur étant en `UndefinedBehavior::Strict`, une clé absente n'est pas
-une chaîne vide — c'est un `rbs remove` qui s'arrête chez l'utilisateur, où les fragments
+une chaîne vide : c'est un `rbs remove` qui s'arrête chez l'utilisateur, où les fragments
 se rendent, et non en CI, où personne ne les retire.
 
 Le contexte est donc **le même objet**, construit une fois pour les deux commandes
 (`crates/rbs-cli/src/contexte.rs`), et non deux constructeurs jumeaux. La première
 rédaction de ce paragraphe nommait cinq clés ; le constructeur partagé en porte dix-huit,
-et la copie qu'avait d'abord reçue le retrait en portait dix — huit de moins, sans que rien
+et la copie qu'avait d'abord reçue le retrait en portait dix : huit de moins, sans que rien
 ne le signale. C'est cette énumération partielle, tenue pour exhaustive, qui a failli
 livrer le défaut. Un test dérivé tient désormais la propriété à la place de cette prose :
 il rend chaque fichier, chaque migration, chaque contenu d'ancre et chaque `when` de
 `[[env]]` des treize fragments embarqués, et assert avoir parcouru les treize.
 
-Le contenu d'une migration, lui, ne porte pas son horodatage — `generate::migration::render`
-ne le passe qu'au nom du module — donc elle se compare comme les autres fichiers.
+Le contenu d'une migration, lui, ne porte pas son horodatage (`generate::migration::render`
+ne le passe qu'au nom du module) donc elle se compare comme les autres fichiers.
 
 ### 3.2 Aucune conversation avec la base
 
@@ -129,7 +129,7 @@ que rustc.
 - **Les dépendances du squelette**, *toutes*, et la liste se **dérive** de
   `templates/project/Cargo.toml.jinja` plutôt que de s'écrire à la main : un fragment leur
   ajoute des features, il ne les apporte pas. Le squelette en déclare quatorze, et deux
-  fragments en redéclarent une pour y ajouter un flag — `tower-http` par `cors`,
+  fragments en redéclarent une pour y ajouter un flag : `tower-http` par `cors`,
   `serde_json` par `redis`. Une liste écrite à la main les avait manqués, et
   `rbs remove cors` vidait `tower-http` d'un manifeste dont `router.rs` dépend
   inconditionnellement : le projet ne compilait plus. Une liste dérivée reste juste le jour
@@ -140,7 +140,7 @@ que rustc.
   lequel des deux cas s'est produit. Ils sont signalés, jamais supprimés.
 - **Les variables d'environnement.** `RBS_AUTH__SECRET` est tirée au hasard à
   l'installation, et `.env` est gitignoré : la supprimer est la seule écriture de `remove`
-  qu'aucun `git checkout` ne répare. La garder a de plus une vertu — un `rbs add auth`
+  qu'aucun `git checkout` ne répare. La garder a de plus une vertu : un `rbs add auth`
   ultérieur retrouve le secret au lieu d'en tirer un neuf, qui invaliderait tous les jetons
   en circulation. Elle reste dans `.env` comme dans `.env.example`, et le rapport la nomme.
 
@@ -148,12 +148,12 @@ que rustc.
 
 | Section | Inverse |
 |---|---|
-| `[[files]]` | suppression, après le contrôle de divergence de §3.1 — **sauf `if_absent`, jamais supprimé** (voir ci-dessous) |
-| `[migration]` | `migration/src/m*_{name}.rs`, retrouvé **par suffixe** — l'horodatage n'est mémorisé nulle part — et les deux lignes de `mount::for_migration` |
+| `[[files]]` | suppression, après le contrôle de divergence de §3.1 : **sauf `if_absent`, jamais supprimé** (voir ci-dessous) |
+| `[migration]` | `migration/src/m*_{name}.rs`, retrouvé **par suffixe** (l'horodatage n'est mémorisé nulle part) et les deux lignes de `mount::for_migration` |
 | `[[anchors]]` | retrait des lignes exactes, `services` du compose compris |
 | `[[dependencies]]` | retirée seulement sous la règle d'union de §3.4 |
 | `[cargo.X]` | features retirées sous la même règle ; la dépendance elle-même reste |
-| `[[config]]` | section retirée de `config/default.toml` — une par fragment, sans collision |
+| `[[config]]` | section retirée de `config/default.toml` : une par fragment, sans collision |
 | `[[env]]` | **laissée**, et signalée |
 | `requires` | ne sert qu'au refus 3 |
 | métadonnées | `PatchToml::RetirerFeature` |
@@ -174,8 +174,8 @@ Les deux lignes de la migration sont littérales et connues : `mod {module};` da
 `<rbs:migration_modules>`, `Box::new({module}::Migration),` dans `<rbs:migrations>`
 (`generate/mount.rs:68-79`). Le retrait les apparie telles quelles.
 
-Une ancre optionnelle dont le fichier porteur manque — `services` sur un projet sans
-compose — n'est pas une erreur : il n'y a rien à retirer.
+Une ancre optionnelle dont le fichier porteur manque (`services` sur un projet sans
+compose) n'est pas une erreur : il n'y a rien à retirer.
 
 ## 5. La bascule
 
@@ -190,7 +190,7 @@ C'est la décision structurante, et elle est prise en une fois plutôt qu'étal�
 - La porte des conflits d'`apply`, le `--dry-run`, la restauration tout-ou-rien et
   l'affichage traversent la bascule sans être élargis : ils travaillent tous sur `File`.
 
-`plan/render.rs` affiche le plan **depuis `files()` et non depuis `actions()`** — « un
+`plan/render.rs` affiche le plan **depuis `files()` et non depuis `actions()`** : « un
 fichier par ligne, et non une action par ligne ». La bascule suffit donc à faire afficher
 les suppressions ; seul `plan/json.rs`, qui sérialise les actions, reçoit les variantes
 neuves.
@@ -211,7 +211,7 @@ Fonctions neuves, chacune posée contre celle qu'elle inverse :
 
 | Neuve | Jumelle |
 |---|---|
-| `anchors::retire` — opère sur `body` | `anchors::insert` |
+| `anchors::retire` : opère sur `body` | `anchors::insert` |
 | `metadata::remove_feature` | `metadata::record_feature` |
 | `metadata::remove_dependency` | `metadata::add_dependency` |
 | `metadata::remove_feature_from_dependency` | `metadata::add_feature_to_dependency` |
@@ -220,11 +220,11 @@ Fonctions neuves, chacune posée contre celle qu'elle inverse :
 
 Coût de la bascule, **mesuré après exécution** et non estimé : neuf fichiers, 228 lignes
 ajoutées et 103 retirées. Les quatre de `plan/` portent le gros du changement, mais cinq
-autres consomment `File.after` et ont dû suivre — `add/mod.rs`, `add/installation.rs`,
+autres consomment `File.after` et ont dû suivre : `add/mod.rs`, `add/installation.rs`,
 `generate/command.rs`, `generate/job.rs` et `upgrade.rs`.
 
-L'estimation initiale — onze constructions de `File`, « le rayon se concentrant sur
-`plan/` » — était fausse, et sa cause mérite d'être écrite : un `grep .after` rend deux
+L'estimation initiale (onze constructions de `File`, « le rayon se concentrant sur
+`plan/` ») était fausse, et sa cause mérite d'être écrite : un `grep .after` rend deux
 champs homonymes et sans rapport, `File.after` et le `Anchor.after` qui porte la ligne
 d'accroche d'une ancre. Écarter le bruit en écartant tout ce qui vivait hors de `plan/`
 a écarté cinq vrais appelants du même coup. Le compilateur, lui, ne s'y est pas trompé.
@@ -239,7 +239,7 @@ a écarté cinq vrais appelants du même coup. Le compilateur, lui, ne s'y est p
   `Builder`, comme `add::installation::actions` le remplit à l'endroit.
 
 Ordre de retrait inverse de celui d'`add::resoudre` : un fragment part après ceux qui
-l'exigent — cas que le refus 3 rend d'ailleurs inatteignable pour l'instant, mais l'ordre
+l'exigent : cas que le refus 3 rend d'ailleurs inatteignable pour l'instant, mais l'ordre
 doit être juste le jour où la commande prendra plusieurs noms.
 
 ## 7. Ce que le rapport dit

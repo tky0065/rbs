@@ -1,4 +1,4 @@
-# Lot P3 67-73 — dette des fragments et de la documentation
+# Lot P3 67-73 · dette des fragments et de la documentation
 
 Branche d'intégration `improve/p3-fragments-et-doc`. Quatre lots en worktrees isolés,
 regroupés par zone de fichiers : aucun ne touche un fichier qu'un autre touche.
@@ -7,7 +7,7 @@ Décisions arbitrées avant le code : accesseur d'état partout (68), `ci` décl
 `[[files]]` (69), les six `preview()` sont supprimés (71), les trois README sont traduits
 et `parite.mjs` étendu (72).
 
-## Lot A — `improve/p3-lot-a` — tâches 67 et 68
+## Lot A · `improve/p3-lot-a` · tâches 67 et 68
 
 Les deux touchent `templates/features/{jobs,redis,mail,storage}`, donc ils partent ensemble.
 
@@ -24,7 +24,7 @@ Les deux touchent `templates/features/{jobs,redis,mail,storage}`, donc ils parte
 Preuve : `cargo test -p rbs-cli --lib`, `clippy`, `fmt`, puis `cargo check` sur les deux
 exemples porteurs.
 
-## Lot B — `improve/p3-lot-b` — tâches 69 et 70
+## Lot B · `improve/p3-lot-b` · tâches 69 et 70
 
 1. `ci/feature.toml` déclare `.github/workflows/ci.yml.jinja → .github/workflows/ci.yml`.
 2. `templates/feature/seed.rs.jinja:21` cesse d'attribuer l'`id` au défaut de la colonne :
@@ -34,7 +34,7 @@ exemples porteurs.
 
 Preuve : `cargo test -p rbs-cli --lib`, `clippy`, `fmt`.
 
-## Lot C — `improve/p3-lot-c` — tâches 71 et 73
+## Lot C · `improve/p3-lot-c` · tâches 71 et 73
 
 1. Supprimer les six `preview()` `#[ignore = "affichage pour revue humaine"]` de
    `generate/{entity,dto,repository,migration,service,controller}.rs`.
@@ -44,7 +44,7 @@ Preuve : `cargo test -p rbs-cli --lib`, `clippy`, `fmt`.
 
 Preuve : `cargo test --workspace`, `clippy --workspace --all-targets -- -D warnings`, `fmt`.
 
-## Lot D — `improve/p3-lot-d` — tâche 72
+## Lot D · `improve/p3-lot-d` · tâche 72
 
 1. Traduire `examples/README.md` (214 l.), `crates/rbs-cli/README.md` (85 l.) et
    `crates/rbs-core/README.md` (69 l.) en `README.fr.md`, convention déjà en place à la

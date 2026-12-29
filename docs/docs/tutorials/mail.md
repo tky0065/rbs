@@ -6,9 +6,9 @@ title: Sending mail
 # Sending mail
 
 This is the fifth tutorial. It picks up `demo` right after [Taking a
-file](./storage.md) — running, with the `uploads` resource and its content routes from
+file](./storage.md): running, with the `uploads` resource and its content routes from
 that page. The case: the moment `create` succeeds, whoever owns `owner_email` gets a mail
-telling them their file is on file — an accusé de réception for the deposit the previous
+telling them their file is on file: an accusé de réception for the deposit the previous
 page wired.
 
 ## What you need
@@ -51,32 +51,32 @@ plan pour …/demo
 ```
 
 Like `storage` before it, `mail` mounts no route: what you get is a `Mailer` on
-`AppState`, and calling it — on creation, on confirmation, on whatever else your domain
-decides — is work you write yourself. `add storage` and `add redis` are not run again
+`AppState`, and calling it (on creation, on confirmation, on whatever else your domain
+decides) is work you write yourself. `add storage` and `add redis` are not run again
 here; [`examples/file-drop`](https://github.com/tky0065/rbs/tree/main/examples/file-drop)
 carries both alongside `mail`, wired into the one service this page reads from below.
 
-The install also writes `RBS_MAIL__SMTP_PASSWORD=` into `.env.example` — empty, and only
+The install also writes `RBS_MAIL__SMTP_PASSWORD=` into `.env.example`: empty, and only
 there, never into `.env`. That is not the random secret `auth` draws for its signing key;
 it is a placeholder, left for you to fill in once you have a real account to send from.
 What the new `[mail]` section of `config/default.toml` already carries is a working
-default for development: `smtp_host = "localhost"`, port `1025`, no credentials — the
+default for development: `smtp_host = "localhost"`, port `1025`, no credentials: the
 address of the `mailpit` service the install just added to `docker-compose.yml`.
 `docker compose up -d` now brings it up alongside the database, and its inbox answers on
 `:8025`.
 
 **Read the trade-off before wiring a send.** `file-drop`'s `create` sends the accusé
 detached: the HTTP response does not wait for it, and a failed send leaves nothing but a
-line in the log — no queue, no retry, the message is simply gone. That is a fair price
+line in the log: no queue, no retry, the message is simply gone. That is a fair price
 for a notification nobody is blocked on. It is not a fair price for a password reset, or
-anything else the caller is actively waiting to receive and cannot get any other way —
+anything else the caller is actively waiting to receive and cannot get any other way:
 mail whose loss must be recoverable belongs in a queue that survives the process, which
 is a different feature and a different trade-off than the one this page installs.
 
 ## Verify
 
 `generate crud` has no reason to know a mail brick exists, so nothing wires `Mailer`
-into a handler for you — the call below, `notify`, is `file-drop` code, read further
+into a handler for you: the call below, `notify`, is `file-drop` code, read further
 down this page. What `cargo test` can check without a line of your own is the property
 this page is actually about: does a detached send return before the message is sent?
 
@@ -101,7 +101,7 @@ test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; fini
 
 Proof of the trade-off itself: `send_detached_returns_without_awaiting_the_send` opens a
 listener that accepts a connection and never answers, then asserts the call returns in
-under 200ms *and* that the connection was made — a send that actually waited would hang
+under 200ms *and* that the connection was made: a send that actually waited would hang
 on that fake server, and an empty method body would never have connected at all. The
 ignored test is the one honest live check: it needs the Mailpit `docker compose up -d`
 just started, and `cargo test -- --ignored` is what runs it.
@@ -109,11 +109,11 @@ just started, and `cargo test -- --ignored` is what runs it.
 ## What was installed
 
 Three files, read from
-[`examples/file-drop`](https://github.com/tky0065/rbs/tree/main/examples/file-drop) — the
+[`examples/file-drop`](https://github.com/tky0065/rbs/tree/main/examples/file-drop): the
 one `add mail` command above, run on a project compiled in CI.
 
 :::note
-`file-drop` carries all three v0.3 bricks — `storage`, `mail` and `redis` — on one
+`file-drop` carries all three v0.3 bricks (`storage`, `mail` and `redis`) on one
 project, so its `src/uploads/service.rs` also deposits and reads content, and caches the
 list, neither of which this page installed. The `notify` extract below is the part of
 that file mail alone accounts for.
@@ -121,7 +121,7 @@ that file mail alone accounts for.
 
 ### The common case
 
-`send_template` renders a gabarit and sends the result in one call — this is what an
+`send_template` renders a gabarit and sends the result in one call: this is what an
 awaited send looks like, the one a caller can afford to wait for.
 
 ```rust file=examples/file-drop/src/modules/mail/service.rs region=send_template
@@ -130,7 +130,7 @@ awaited send looks like, the one a caller can afford to wait for.
 ### The detached send
 
 `send_detached` is the same trade-off applied to a message already built: it spawns its
-own task and returns before the send even starts, so nothing waits on it — no queue, no
+own task and returns before the send even starts, so nothing waits on it: no queue, no
 retry, and a failed send reaches only the log. `notify` below makes the same choice by
 hand, one call earlier, for a template rather than a finished `Message`.
 
@@ -140,7 +140,7 @@ hand, one call earlier, for a template rather than a finished `Message`.
 ### The call site
 
 `notify` is what `file-drop`'s `create` calls after the row is written: it spawns its
-own task, and an error from the send goes to the log — never back to the HTTP response
+own task, and an error from the send goes to the log: never back to the HTTP response
 that has already answered `201`.
 
 ```rust file=examples/file-drop/src/uploads/service.rs region=notify

@@ -3,7 +3,7 @@
 **Tâche 78 d'`IMPROVE.md`.** Le fragment `storage` pose un trait à cinq méthodes dans
 l'`AppState` (`templates/features/storage/mod.rs.jinja:35`, ancre `state_champs`), mais
 aucune commande n'en tire de route : chaque projet recâble à la main le dépôt et la
-relecture d'un contenu binaire. `examples/file-drop` le prouve — ses trois handlers de
+relecture d'un contenu binaire. `examples/file-drop` le prouve : ses trois handlers de
 contenu (`src/uploads/controller.rs:143-214`) sont écrits à la main et suivis par des
 marqueurs `region:`.
 
@@ -25,13 +25,13 @@ n'est pas demandé. `Bytes` en extracteur suffit.
 ### Aucune colonne n'est injectée
 
 C'est le second écart, et il vient de la même lecture. `file-drop` **a** des colonnes
-`content_type` et `size` — déclarées à la main dans son `--fields`
-(`tests/integration_examples.rs:57-81`) — et son handler de relecture ne les lit jamais :
+`content_type` et `size` (déclarées à la main dans son `--fields`
+(`tests/integration_examples.rs:57-81`)) et son handler de relecture ne les lit jamais :
 il écrit `("content-type", "application/octet-stream")` en dur
 (`src/uploads/controller.rs:190`). Elles y sont décoratives.
 
 Les injecter automatiquement coûterait plus qu'elles ne rapportent : `dto.rs.jinja` itère
-sur `fields`, elles atterriraient donc dans `Create` et `Update` — un client y déclarerait
+sur `fields`, elles atterriraient donc dans `Create` et `Update` : un client y déclarerait
 la taille d'un fichier qu'il n'a pas encore déposé. Les en exclure demanderait une notion
 de « champ posé par le serveur » qui n'existe nulle part dans le générateur et qui
 traverserait cinq templates.
@@ -43,7 +43,7 @@ déclare dans `--fields`, comme `file-drop` le fait.
 
 `--with-upload` sur un projet sans le fragment `storage` **refuse avant tout écrit**, dans
 `command::plan_for`. Sans lui, `state.storage()` n'existe pas et le projet engendré ne
-compilerait plus — un échec de `rustc` sur du code que l'utilisateur n'a pas écrit.
+compilerait plus : un échec de `rustc` sur du code que l'utilisateur n'a pas écrit.
 
 Le patron est celui de `--role` : `validate_role` (`command.rs:345`) lit
 `metadata::Metadata.features` (`metadata.rs:98`) et rend `Error::RoleSansAuth`
@@ -55,14 +55,14 @@ dit :
 
 ## Les trois routes
 
-Montées sur `/<module>/{id}/content`, après `/<module>/{id}` — aucun conflit, le segment
+Montées sur `/<module>/{id}/content`, après `/<module>/{id}` : aucun conflit, le segment
 `content` étant littéral.
 
 | Route | Corps | Réponses |
 |---|---|---|
 | `PUT /<module>/{id}/content` | `application/octet-stream` | 204, 404 si la ligne n'existe pas |
-| `GET /<module>/{id}/content` | — | 200 `application/octet-stream`, 404 si rien n'est déposé |
-| `HEAD /<module>/{id}/content` | — | 204 si un contenu existe, 404 sinon |
+| `GET /<module>/{id}/content` | - | 200 `application/octet-stream`, 404 si rien n'est déposé |
+| `HEAD /<module>/{id}/content` | - | 204 si un contenu existe, 404 sinon |
 
 `HEAD` répond par `exists` et non par un `get` dont on jetterait le corps : les deux
 backends du fragment savent y répondre sans lire l'objet.
@@ -93,34 +93,34 @@ porterait la clé la dupliquerait sans jamais en diverger.
 La dépendance unidirectionnelle du projet tient : le contrôleur ne touche pas au stockage,
 il le passe.
 
-- **`controller.rs.jinja`** — trois handlers annotés `#[utoipa::path]`. `put_content` prend
+- **`controller.rs.jinja`** : trois handlers annotés `#[utoipa::path]`. `put_content` prend
   `content: Bytes`, `get_content` rend `impl IntoResponse` avec l'en-tête de type.
-- **`service.rs.jinja`** — `content_key`, `put_content` (qui **lit la ligne d'abord** :
+- **`service.rs.jinja`** : `content_key`, `put_content` (qui **lit la ligne d'abord** :
   sans elle le magasin accumulerait des objets qu'aucune ressource ne réclame),
   `get_content`, `has_content`. `delete` gagne le retrait du contenu, `Storage::delete`
-  étant idempotent — une ressource créée sans contenu ne fait donc pas échouer sa
+  étant idempotent : une ressource créée sans contenu ne fait donc pas échouer sa
   suppression.
-- **`mod.rs.jinja`** — les trois routes, la constante de taille, le `DefaultBodyLimit`.
+- **`mod.rs.jinja`** : les trois routes, la constante de taille, le `DefaultBodyLimit`.
 - **`repository.rs.jinja`, `dto.rs.jinja`, `filter.rs.jinja`, `migration.rs.jinja`,
-  `model.rs.jinja`** — inchangés.
+  `model.rs.jinja`** : inchangés.
 
 Les erreurs du trait se traduisent comme dans l'exemple : `StorageError::NotFound` devient
-`Error::NotFound("contenu")` — le seul cas qui vienne du client — et tout le reste un
+`Error::NotFound("contenu")` (le seul cas qui vienne du client) et tout le reste un
 `Error::Internal`.
 
 ## Ce que le générateur doit apprendre
 
-1. `cli.rs:136-156` — `#[arg(long)] with_upload: bool`.
-2. `lib.rs:93-106` — la struct d'options qui remplace le tuple positionnel, partagée avec
+1. `cli.rs:136-156` : `#[arg(long)] with_upload: bool`.
+2. `lib.rs:93-106` : la struct d'options qui remplace le tuple positionnel, partagée avec
    `--soft-delete`.
-3. `command.rs:24-39` — le champ sur `Options`, la garde `storage`, le report sur
+3. `command.rs:24-39` : le champ sur `Options`, la garde `storage`, le report sur
    `Feature`.
-4. `feature.rs:222-237` — la clé dans le `Serialize` manuel, `serialize_struct` incrémenté.
-5. **`mount.rs:12`** — `const HANDLERS: [&str; 6]` devient conditionnel : les trois
+4. `feature.rs:222-237` : la clé dans le `Serialize` manuel, `serialize_struct` incrémenté.
+5. **`mount.rs:12`** : `const HANDLERS: [&str; 6]` devient conditionnel : les trois
    handlers de contenu doivent s'inscrire à l'ancre `openapi`, faute de quoi les routes
    existeraient sans figurer au document. C'est le point qu'on oublie, et qu'aucune
    compilation ne signale.
-6. `tests_http.rs:36-56` — contexte reconstruit, à qui `with_upload` doit être passé
+6. `tests_http.rs:36-56` : contexte reconstruit, à qui `with_upload` doit être passé
    explicitement (`UndefinedBehavior::Strict`, `template.rs:26`).
 
 ## Tests
@@ -139,7 +139,7 @@ Les erreurs du trait se traduisent comme dans l'exemple : `StorageError::NotFoun
 | `upload_without_the_storage_feature_is_refused` | la garde, et le message qui nomme `rbs add storage` |
 
 **Banc `#[ignore]`** : un projet `rbs new --with storage` puis
-`generate crud … --with-upload` compile et passe `clippy -D warnings` — le seul test qui
+`generate crud … --with-upload` compile et passe `clippy -D warnings` : le seul test qui
 prouve que le code engendré s'accorde vraiment au trait du fragment. Un aller-retour
 dépôt → relecture s'ajoute aux scénarios HTTP engendrés, sur le backend `fs`, qui ne
 demande aucun service.

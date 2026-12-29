@@ -1,11 +1,11 @@
-# T4 — Critère de sortie du jalon
+# T4 · Critère de sortie du jalon
 
 **Conception.** Trois vérifications, dont une seule demande du code.
 
 Le troisième critère se mesure et ne s'écrit pas : `git diff --stat` sur trois intervalles
 de l'historique. Le second est déjà porté par
 `integration_jobs::a_job_enqueued_before_the_process_is_killed_runs_after_the_restart`, qui
-tue le processus entre l'enfilage et l'exécution puis le relance — « le projet livré » y
+tue le processus entre l'enfilage et l'exécution puis le relance : « le projet livré » y
 étant le projet engendré, comme au critère de `R4`.
 
 Le premier ne l'est pas. `each_engine_produces_a_project_that_compiles` s'arrête à
@@ -14,7 +14,7 @@ Le premier ne l'est pas. `each_engine_produces_a_project_that_compiles` s'arrêt
 démarrée par moteur, `migrate up`, puis `cargo test` du projet engendré.
 
 Les démarreurs de conteneurs vivent aujourd'hui dans `integration_jobs.rs`. Deux fichiers
-de tests en ayant besoin, ils remontent dans `common/` — c'est ce que ce module est.
+de tests en ayant besoin, ils remontent dans `common/` : c'est ce que ce module est.
 
 Le test reste `#[ignore]`, comme tout ce qui demande Docker, et rejoint donc le step
 `cargo test -- --ignored` de la CI.

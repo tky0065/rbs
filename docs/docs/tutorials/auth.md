@@ -6,8 +6,8 @@ title: Locking the API down
 # Locking the API down
 
 This is the third tutorial. It picks up `demo` right after
-[Your first resource](./first-resource.md) — running, with the `articles` CRUD from that
-page — and closes it to everyone it doesn't know. The case: a blog where every visitor
+[Your first resource](./first-resource.md) (running, with the `articles` CRUD from that
+page) and closes it to everyone it doesn't know. The case: a blog where every visitor
 may read a post, and only an administrator may write one. Rather than reopen `articles`,
 this page generates a second resource, `posts`: what changes here is the protection, not
 the resource, and a CRUD generated before the guard existed says nothing about the guard
@@ -108,7 +108,7 @@ plan pour …/demo
 
 `add` refuses a dirty working tree, which is why the command above only runs on a
 freshly committed project. `auth exige mail, rate-limit : posée avec elle` is proof the
-feature does not arrive alone — a login endpoint with no rate limiting, and a password
+feature does not arrive alone: a login endpoint with no rate limiting, and a password
 reset with no way to send the email, are exactly the kind of gap a generator should not
 leave for you to notice later, so the CLI installs all three together.
 
@@ -127,9 +127,9 @@ rbs migrate up
 ✓ migrations appliquées
 ```
 
-`generate` and `add` both require a clean tree, so the commit comes first — proof of
+`generate` and `add` both require a clean tree, so the commit comes first: proof of
 nothing by itself, but what makes the next two commands able to run without `--force`.
-The migration that just applied is the one `auth` wrote: three new tables — accounts,
+The migration that just applied is the one `auth` wrote: three new tables: accounts,
 refresh tokens, and the one-time tokens behind the password and verification links below.
 
 ## 3. Generate a protected resource
@@ -171,11 +171,11 @@ plan pour …/demo
 ```
 
 Here is the point of this page: on a project carrying `auth`, `generate crud` closes
-**every** route it writes at the lowest threshold — `list`, `find`, `filter` included —
+**every** route it writes at the lowest threshold (`list`, `find`, `filter` included)
 before `--role` is even read. What the flag does is narrow, not open: it raises the
 three writes (`create`, `update`, `delete`) to the role named, and touches nothing else.
 Drop `--role admin` from the command above and the plan would look the same, but reading
-`/posts` would need a token too — the flag's whole job is to tell `create`, `update` and
+`/posts` would need a token too: the flag's whole job is to tell `create`, `update` and
 `delete` apart from the rest, not to decide whether the feature is protected at all.
 
 ## 4. Apply the last migration and run the server
@@ -192,7 +192,7 @@ rbs migrate up
 ✓ migrations appliquées
 ```
 
-Only the `posts` table was pending this time — the first `migrate up` already applied
+Only the `posts` table was pending this time: the first `migrate up` already applied
 `auth`'s pair. Restart the server so the new routes are compiled in:
 
 ```bash
@@ -205,7 +205,7 @@ INFO   demo                démarrage  adresse=127.0.0.1:8080
 ```
 
 A clean start here is proof the binary now compiles both `auth` and the `--role
-admin` guard on `posts` into one router — if either had been wired wrong, this line
+admin` guard on `posts` into one router: if either had been wired wrong, this line
 would never have printed.
 
 ## Verify
@@ -226,16 +226,16 @@ content-length: 0
 
 202 without a body, whether or not the address was already taken: the answer does not say
 which, and a taken address gets an email warning its holder instead of a second account.
-The account exists as soon as the 202 arrives, and it is always a `user` — no route on
+The account exists as soon as the 202 arrives, and it is always a `user`: no route on
 this page hands out `admin` for the asking; the account you get here can read, but not
 write, `posts`.
 
 On this workstation it can log in right away: `config/development.toml`, which
 `RBS_ENV=development` lays over the defaults, sets `login_requires_verification` to
-`false`. The versioned default is `true`, and that is what a deployment holds — there an
+`false`. The versioned default is `true`, and that is what a deployment holds: there an
 account stays out until its address is proven, because a login with the password just sent
 would otherwise tell a new address from a taken one, as the auth guide explains. The proof
-comes by mail, and it is worth walking through once here. `auth` ships with `mail`, and `mail`'s default SMTP is Mailpit — the `mailpit` service
+comes by mail, and it is worth walking through once here. `auth` ships with `mail`, and `mail`'s default SMTP is Mailpit: the `mailpit` service
 `docker-compose.yml` already carries, catching every message the project sends without a
 real inbox on the other end. Open [`http://localhost:8025`](http://localhost:8025) in a
 browser and leave it there: a message titled *Confirmez votre adresse* is waiting, with a
@@ -253,8 +253,8 @@ HTTP/1.1 204 No Content
 ```
 
 A link goes stale after `verification_ttl_secs`; a client that finds it expired asks for a
-fresh one with `POST /auth/resend-verification`. The address is proven — which a deployment
-would have required — and the password opens the account:
+fresh one with `POST /auth/resend-verification`. The address is proven (which a deployment
+would have required) and the password opens the account:
 
 ```bash
 TOKEN=$(curl -s -X POST http://127.0.0.1:8080/auth/login \
@@ -283,7 +283,7 @@ date: Wed, 09 Sep 2026 09:33:06 GMT
 {"type":"about:blank","title":"Authentification requise","status":401,"request_id":"01M22R73CRW027SYBNBTYJYDBA"}
 ```
 
-The extractor refuses this one before any handler runs — proof that a missing token
+The extractor refuses this one before any handler runs: proof that a missing token
 never reaches `require_role` at all. Now the same write, with a real but insufficient
 token:
 
@@ -305,7 +305,7 @@ date: Wed, 09 Sep 2026 09:33:06 GMT
 {"type":"about:blank","title":"Accès interdit","status":403,"request_id":"01M22R73CYV34S5K7MFAKGHTFY"}
 ```
 
-`401` became `403` — proof the caller is now identified, and refused by `require_role`
+`401` became `403`: proof the caller is now identified, and refused by `require_role`
 itself, inside the handler, rather than by the extractor. The same token reads:
 
 ```bash
@@ -329,7 +329,7 @@ forbidden on the write reads the empty list without complaint.
 
 To get through the write, you need an account holding `admin`, and no route hands one out.
 `rbs seed` writes it: `auth` laid down `src/seeds/admin.rs`, which takes `ADMIN_EMAIL` and
-`ADMIN_PASSWORD` from your `.env` — `rbs add auth` put both there — and creates the account
+`ADMIN_PASSWORD` from your `.env` (`rbs add auth` put both there) and creates the account
 with its address already verified. Log in with those two instead of Alice's, and the write
 answers 201.
 
@@ -352,7 +352,7 @@ curl -s -X POST http://127.0.0.1:8080/auth/change-password \
 ```
 
 200, not 204: the route hands back a fresh pair, because it has just revoked every
-session of the account, `$TOKEN`'s included — nothing on the request says which session
+session of the account, `$TOKEN`'s included: nothing on the request says which session
 issued it, so none is spared. The old `$TOKEN` is dead the moment this response lands.
 
 Now suppose Alice forgets that new password anyway:
@@ -369,7 +369,7 @@ HTTP/1.1 202 Accepted
 content-length: 0
 ```
 
-202 whether or not the address exists — check the Mailpit tab and there is a message
+202 whether or not the address exists: check the Mailpit tab and there is a message
 titled *Réinitialisation de votre mot de passe*, with a link shaped like
 `http://localhost:5173/reset-password#token=…`. Copy the token out of it:
 
@@ -384,13 +384,13 @@ curl -i -X POST http://127.0.0.1:8080/auth/reset-password \
 HTTP/1.1 204 No Content
 ```
 
-204, and every session of the account is revoked again — logging in from here on needs
+204, and every session of the account is revoked again: logging in from here on needs
 the password just set.
 
 ## What was installed
 
 Three files, read from
-[`examples/blog-auth`](https://github.com/tky0065/rbs/tree/main/examples/blog-auth) — the
+[`examples/blog-auth`](https://github.com/tky0065/rbs/tree/main/examples/blog-auth): the
 same two commands, run in the same order, on a project compiled in CI.
 
 ### The generated write
@@ -403,7 +403,7 @@ and `require_role` called first inside it.
 
 ### The guard
 
-`require_role` lives in your project, not in `rbs-core` — the core knows a caller has a
+`require_role` lives in your project, not in `rbs-core`: the core knows a caller has a
 role, in the clear, but not what the roles are or which one a route needs. It compares a
 threshold, not an equality, which is why an `Admin` token satisfies a route that only
 asks for `User`.
@@ -414,7 +414,7 @@ asks for `User`.
 ### The test that tells the refusals apart
 
 Two 401s and a 403 look alike from a status code alone. This test is the one that pins
-down which is which — a `user` token forbidden on the write, and reading anyway.
+down which is which: a `user` token forbidden on the write, and reading anyway.
 
 ```rust file=examples/blog-auth/src/posts/tests/access.rs region=refus
 ```

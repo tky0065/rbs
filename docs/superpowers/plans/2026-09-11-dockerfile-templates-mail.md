@@ -1,14 +1,14 @@
-# L'image Docker engendrée embarque `templates/` — plan d'implémentation
+# L'image Docker engendrée embarque `templates/` · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Sous `docker compose --profile app up`, un projet portant `mail` envoie ses courriels : l'étage runtime du `Dockerfile` engendré copie `templates/` à côté de `config/`.
 
-**Architecture:** `mail/config.rs.jinja:33` lit `templates/mail` à l'exécution par un chemin relatif au répertoire de travail (`/app`). Le `Dockerfile.jinja:23-27` ne copie que les deux binaires et `config/`. On ajoute une ligne **inconditionnelle** `COPY --from=builder /build/templates* ./templates/` : BuildKit (le constructeur par défaut depuis Docker 23) tolère un motif sans correspondance — vérifié sur Docker 29.1.3 : sans `templates/`, l'étape passe sans rien créer ; avec, `templates/mail/…` arrive entier. L'inconditionnel tient quel que soit l'ordre dans lequel `mail` et `docker` ont été posés (`rbs new --with docker,mail` installe `docker` avant `mail`, et `rbs add mail` peut venir après), là où un `{% if "mail" in features %}` raterait ces deux cas.
+**Architecture:** `mail/config.rs.jinja:33` lit `templates/mail` à l'exécution par un chemin relatif au répertoire de travail (`/app`). Le `Dockerfile.jinja:23-27` ne copie que les deux binaires et `config/`. On ajoute une ligne **inconditionnelle** `COPY --from=builder /build/templates* ./templates/` : BuildKit (le constructeur par défaut depuis Docker 23) tolère un motif sans correspondance : vérifié sur Docker 29.1.3 : sans `templates/`, l'étape passe sans rien créer ; avec, `templates/mail/…` arrive entier. L'inconditionnel tient quel que soit l'ordre dans lequel `mail` et `docker` ont été posés (`rbs new --with docker,mail` installe `docker` avant `mail`, et `rbs add mail` peut venir après), là où un `{% if "mail" in features %}` raterait ces deux cas.
 
 **Tech Stack:** minijinja (`{@ @}` pour les valeurs), Dockerfile multi-étapes, tests de rendu dans `crates/rbs-cli/src/add/mod.rs`.
 
-**Spec:** design validé en chat (tâche 2 d'`IMPROVE.md`) — tâche *bounded*, sans document de spec.
+**Spec:** design validé en chat (tâche 2 d'`IMPROVE.md`) : tâche *bounded*, sans document de spec.
 
 ## Global Constraints
 
@@ -24,10 +24,10 @@
 
 **Files:**
 - Modify: `crates/rbs-cli/templates/features/docker/Dockerfile.jinja:26-27` (après `COPY config ./config`)
-- Modify: `crates/rbs-cli/src/add/mod.rs` (module `tests`, à côté du test existant qui rend `docker` — `grep -n '"docker"' crates/rbs-cli/src/add/mod.rs`)
+- Modify: `crates/rbs-cli/src/add/mod.rs` (module `tests`, à côté du test existant qui rend `docker` : `grep -n '"docker"' crates/rbs-cli/src/add/mod.rs`)
 
 **Interfaces:**
-- Consumes: le helper `projected(&planned, "<chemin>")` des tests d'`add/mod.rs` (lit un fichier tel que le plan l'écrira) — voir son usage ligne ~1181.
+- Consumes: le helper `projected(&planned, "<chemin>")` des tests d'`add/mod.rs` (lit un fichier tel que le plan l'écrira) : voir son usage ligne ~1181.
 - Produces: le `Dockerfile` rendu contient `COPY --from=builder /build/templates* ./templates/`.
 
 - [x] **Step 1: Écrire le test de rendu qui échoue**
@@ -100,7 +100,7 @@ done
 
 Attendu : pour `avec`, la liste montre `/app/templates/mail:` puis `bienvenue.html` (et les autres gabarits du fragment) ; pour `sans`, un build qui réussit et aucun `/app/templates`. Consigner les deux sorties dans le message de commit. Nettoyer : `docker rmi rbs-runtime-avec rbs-runtime-sans`.
 
-Note : le `Dockerfile.runtime` retire aussi le `USER api` ? Non — le laisser, `ls` fonctionne sous `api`. Si `debian:trixie-slim` n'est pas en cache local, le premier build le tire (quelques secondes).
+Note : le `Dockerfile.runtime` retire aussi le `USER api` ? Non : le laisser, `ls` fonctionne sous `api`. Si `debian:trixie-slim` n'est pas en cache local, le premier build le tire (quelques secondes).
 
 - [x] **Step 6: Commit**
 
@@ -135,7 +135,7 @@ copies `templates/` next to `config/` into the image, so the same configuration 
 under `docker compose --profile app up`.
 ```
 
-Et l'équivalent FR. Si aucune page ne décrit ni le chemin ni l'image, ne rien écrire — le dire dans le rapport.
+Et l'équivalent FR. Si aucune page ne décrit ni le chemin ni l'image, ne rien écrire : le dire dans le rapport.
 
 - [x] **Step 3: Vérifier**
 
@@ -166,4 +166,4 @@ cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings
 
 Attendu : fmt muet, clippy sans warning, tests lib verts.
 
-- [x] **Step 2: Rapport** — branche, `git log --oneline main..HEAD`, et pour chaque preuve la ligne exacte lue.
+- [x] **Step 2: Rapport** : branche, `git log --oneline main..HEAD`, et pour chaque preuve la ligne exacte lue.

@@ -1,10 +1,10 @@
-# V2 — Revue de parité FR/EN
+# V2 · Revue de parité FR/EN
 
 ## Décision
 
 La parité se mesure, elle ne s'apprécie pas. Trois contrôles exécutables plutôt qu'une
 lecture comparée : l'inventaire des pages, leur profil structurel (titres, blocs de code,
-encarts, liens relatifs), et le dernier commit qui a touché chaque paire — ce dernier
+encarts, liens relatifs), et le dernier commit qui a touché chaque paire : ce dernier
 étant le plus révélateur, puisque la règle du projet veut que les deux langues voyagent
 dans le même commit.
 

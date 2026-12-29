@@ -1,11 +1,11 @@
-# Y3 — Critère de sortie du jalon
+# Y3 · Critère de sortie du jalon
 
 **Conception.** Trois vérifications, dont une seule demande un scénario complet.
 
 **La première est l'acrobatie que la conception §2.6 assume**, et sa preuve ne pouvait venir
 qu'après la publication : un projet engendré par la **0.4.0 installée depuis crates.io**,
 amené à 1.0.0 par `rbs upgrade`, dont `cargo test` est vert après. Elle exige donc de
-désinstaller la 1.0.0 pour remettre la 0.4.0, d'engendrer, puis de réinstaller la 1.0.0 —
+désinstaller la 1.0.0 pour remettre la 0.4.0, d'engendrer, puis de réinstaller la 1.0.0 :
 c'est exactement le parcours d'un utilisateur qui monte de version, et rien de moins ne le
 prouverait.
 
@@ -13,7 +13,7 @@ L'inversion est bornée parce qu'`upgrade` n'écrit que dans un manifeste : un m
 se corrigerait par une 1.0.1. Aucune des deux autres formes de la commande n'aurait eu cette
 propriété.
 
-**`cargo test` du projet engendré demande une base**, PostgreSQL 14 ou plus — le plancher
+**`cargo test` du projet engendré demande une base**, PostgreSQL 14 ou plus : le plancher
 que `doctor` fait respecter, et non le 18 que la documentation annonçait à tort avant `Y1`.
 Un conteneur suffit.
 
@@ -32,8 +32,8 @@ quand `W3` l'a écrite.
    `rbs-core = "0.4.0"` et `[package.metadata.rbs].version = "0.4.0"`, résolus depuis le
    registre.
 2. Réinstaller la 1.0.0, lancer `rbs upgrade`, lire la note de migration affichée.
-3. Démarrer PostgreSQL en conteneur, `rbs migrate up`, puis `cargo test` du projet — vert.
+3. Démarrer PostgreSQL en conteneur, `rbs migrate up`, puis `cargo test` du projet : vert.
 4. `cargo semver-checks --package rbs-core --all-features` sur le dépôt, verdict lu.
 5. Relire la phrase du `README` dans les deux langues.
 6. Preuves : chaque sortie lue, non supposée. Le projet doit avoir traversé la version
-   **sans une ligne de source modifiée** — c'est ce que la note promet.
+   **sans une ligne de source modifiée** : c'est ce que la note promet.

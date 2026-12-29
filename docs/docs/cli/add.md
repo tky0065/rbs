@@ -40,40 +40,40 @@ Options :
 |---|---|
 | `--force` | Applies even though the Git working tree is dirty, and overwrites files reported as conflicting. |
 | `--dry-run` | Prints the plan and stops. Nothing is written. |
-| `--json` | Prints the plan — or the error — as one JSON document on standard output instead of the coloured text: every action with its effect, the full content of created files, and `applique` to say whether anything was written. Independent of `--dry-run`. [The agents guide](../guides/agents.md#reading-a-plan-as-json) has the document and the error codes. |
+| `--json` | Prints the plan (or the error) as one JSON document on standard output instead of the coloured text: every action with its effect, the full content of created files, and `applique` to say whether anything was written. Independent of `--dry-run`. [The agents guide](../guides/agents.md#reading-a-plan-as-json) has the document and the error codes. |
 | `--template-dir <CHEMIN>` | Reads the fragments from a directory holding one subdirectory per feature, instead of the ones embedded in the binary. |
 
 ## The features
 
 | Feature | Files | Next step |
 |---|---|---|
-| `docker` | `.dockerignore`, `Dockerfile`, and its `api`/`migrate` services inserted into the project's compose — a whole `docker-compose.yml` when there is none | `docker compose --profile app up --build` |
+| `docker` | `.dockerignore`, `Dockerfile`, and its `api`/`migrate` services inserted into the project's compose: a whole `docker-compose.yml` when there is none | `docker compose --profile app up --build` |
 | `ci` | `.github/workflows/ci.yml`, its actions pinned by SHA, and `.github/dependabot.yml`, which proposes their updates every week | `git push` |
-| `auth` | files under `src/auth/`, three mail templates, one migration, edits to project files of its own — and `mail` and `rate-limit`, which it requires | `rbs migrate up` |
-| `api-keys` | files under `src/modules/api_keys/`, one migration, four routes, and a method inserted into the `impl HasAuth` that `auth` deposits — and `auth`, which it requires | `rbs migrate up`, then `POST /api-keys` |
+| `auth` | files under `src/auth/`, three mail templates, one migration, edits to project files of its own, and `mail` and `rate-limit`, which it requires | `rbs migrate up` |
+| `api-keys` | files under `src/modules/api_keys/`, one migration, four routes, and a method inserted into the `impl HasAuth` that `auth` deposits, and `auth`, which it requires | `rbs migrate up`, then `POST /api-keys` |
 | `jobs` | files under `src/modules/jobs/`, one migration, and a `[jobs]` config section | `rbs migrate up`, then register your jobs in `src/modules/jobs/mod.rs` |
-| `scheduler` | files under `src/modules/scheduler/`, one migration, a `[scheduler]` config section, a ticker in `// <rbs:startup>` — and `jobs`, which it requires | `rbs migrate up`, then declare your schedules in `src/modules/scheduler/mod.rs` |
-| `redis` | files under `src/modules/cache/`, and a `redis` service inserted into the project's compose | the compose already carries it — `docker compose up -d` starts it |
-| `mail` | files under `src/modules/mail/`, a sample template, and a `mailpit` service inserted into the project's compose | set `[mail]` in `config/default.toml` — a local SMTP by default |
+| `scheduler` | files under `src/modules/scheduler/`, one migration, a `[scheduler]` config section, a ticker in `// <rbs:startup>`, and `jobs`, which it requires | `rbs migrate up`, then declare your schedules in `src/modules/scheduler/mod.rs` |
+| `redis` | files under `src/modules/cache/`, and a `redis` service inserted into the project's compose | the compose already carries it: `docker compose up -d` starts it |
+| `mail` | files under `src/modules/mail/`, a sample template, and a `mailpit` service inserted into the project's compose | set `[mail]` in `config/default.toml`: a local SMTP by default |
 | `storage` | files under `src/modules/storage/` | ignore `./storage`, or switch the backend to `s3` |
-| `cors` | files under `src/modules/cors/`, a `[cors]` config section, and a layer in `// <rbs:layers>` | list your origins in `[cors]` — empty, so nothing cross-origin passes |
-| `frontend` | files under `src/modules/frontend/`, a `[frontend]` config section, and a fallback in `// <rbs:routes>` that serves the client's build — or, until that build exists, a self-contained bootstrap page | `rbs generate client --lang ts` **before** `npm run build`: the base imports the generated client. Then `cargo run`: the root serves the bootstrap page, which names what is left to build |
-| `frontend-admin` | files inside the tree `frontend` laid down — the authenticated admin shell, its route guard, its two Pinia stores, the authorization header it lays over the base's API client, four account-and-health screens, the four public pages that lead to them and the pattern screen — and `frontend` and `auth`, which it requires, and through `auth`, `mail` and `rate-limit` | nothing of its own: the base's steps cover the client. [The frontend guide](../guides/frontend.md) has the rest |
+| `cors` | files under `src/modules/cors/`, a `[cors]` config section, and a layer in `// <rbs:layers>` | list your origins in `[cors]`: empty, so nothing cross-origin passes |
+| `frontend` | files under `src/modules/frontend/`, a `[frontend]` config section, and a fallback in `// <rbs:routes>` that serves the client's build, or, until that build exists, a self-contained bootstrap page | `rbs generate client --lang ts` **before** `npm run build`: the base imports the generated client. Then `cargo run`: the root serves the bootstrap page, which names what is left to build |
+| `frontend-admin` | files inside the tree `frontend` laid down (the authenticated admin shell, its route guard, its two Pinia stores, the authorization header it lays over the base's API client, four account-and-health screens, the four public pages that lead to them and the pattern screen) and `frontend` and `auth`, which it requires, and through `auth`, `mail` and `rate-limit` | nothing of its own: the base's steps cover the client. [The frontend guide](../guides/frontend.md) has the rest |
 | `rate-limit` | files under `src/modules/rate_limit/`, a `[rate_limit]` config section, a field on `AppState`, and a layer in `// <rbs:layers>` | behind a reverse proxy, set `rate_limit.trust_forwarded_for` |
-| `observability` | files under `src/modules/observability/`, an `[observability]` config section, a layer in `// <rbs:layers>`, and a second listener in `// <rbs:startup>` | name a collector in `OTEL_EXPORTER_OTLP_ENDPOINT` — without it nothing is exported |
-| `audit` | files under `src/modules/audit/`, and one migration | `rbs migrate up`, then call `audit::record` in your services — the entry is written in the transaction of the change |
-| `webhooks` | files under `src/modules/webhooks/`, one migration, a `[webhooks]` config section, three routes, a field on `AppState` — and `jobs` and `auth`, which it requires | `rbs migrate up`, then call `webhooks::emit` where your code writes |
+| `observability` | files under `src/modules/observability/`, an `[observability]` config section, a layer in `// <rbs:layers>`, and a second listener in `// <rbs:startup>` | name a collector in `OTEL_EXPORTER_OTLP_ENDPOINT`: without it nothing is exported |
+| `audit` | files under `src/modules/audit/`, and one migration | `rbs migrate up`, then call `audit::record` in your services: the entry is written in the transaction of the change |
+| `webhooks` | files under `src/modules/webhooks/`, one migration, a `[webhooks]` config section, three routes, a field on `AppState`, and `jobs` and `auth`, which it requires | `rbs migrate up`, then call `webhooks::emit` where your code writes |
 
 `cors`, `rate-limit` and `observability` are the three that stack a middleware rather
 than mount a route: their layer goes into `// <rbs:layers>`, inside `trace` and
-`request_id` — see [Anchors](#anchors).
+`request_id`: see [Anchors](#anchors).
 
 The three before them are the bricks of the [cache](../guides/cache.md),
 [mail](../guides/mail.md) and [storage](../guides/storage.md) guides. Each mounts no
 route: they arrive on your `AppState`, and what calls them is yours to write.
 
 A project generated by `rbs new` already has a `docker-compose.yml`: `docker` writes
-`Dockerfile` and `.dockerignore`, and inserts its two services — `api`, `migrate` — into
+`Dockerfile` and `.dockerignore`, and inserts its two services (`api`, `migrate`) into
 the compose's `# <rbs:services>` anchor, under the `app` profile:
 
 {/* rbs:transcript cmd="rbs add docker" setup="rbs new blog --yes --lang fr --database-url postgres://rbs:secret@localhost:5432/blog && git add -A && git -c user.email=rbs@example.com -c user.name=rbs commit -q -m init" dans="blog" */}
@@ -99,20 +99,20 @@ plan pour …/blog
 ```
 
 `migrate` and `api` carry `profiles: ["app"]`: the profile is what builds and starts them.
-`docker compose up -d` on its own — the one [`rbs dev`](./dev.md) runs — leaves the
+`docker compose up -d` on its own (the one [`rbs dev`](./dev.md) runs) leaves the
 infrastructure alone.
 
 The `Dockerfile` carries a `HEALTHCHECK` of its own, which is what makes `docker ps` show
-the `api` container `healthy` — under the compose and under a bare `docker run` alike. It
+the `api` container `healthy`: under the compose and under a bare `docker run` alike. It
 probes `/health/live`, not `/health`: the liveness route checks nothing, so a database
 that goes down turns `/health` into a `503` without marking the container unhealthy,
 since restarting the API would not bring the database back. The image carries neither
-`curl` nor `wget`, so the probe speaks HTTP through bash's `/dev/tcp`, on port `8080` —
+`curl` nor `wget`, so the probe speaks HTTP through bash's `/dev/tcp`, on port `8080`:
 the one `EXPOSE` declares; move one and you move the other. Kubernetes ignores a
 `HEALTHCHECK` altogether: declare its probes in the manifest instead, `livenessProbe` on
 `/health/live` and `readinessProbe` on `/health`.
 
-A project with no compose to insert into — SQLite, or created before rbs 1.1.0 — gets a
+A project with no compose to insert into (SQLite, or created before rbs 1.1.0) gets a
 whole one instead:
 
 {/* rbs:transcript cmd="rbs add docker" setup="rbs new depot --yes --lang fr --database sqlite && git add -A && git -c user.email=rbs@example.com -c user.name=rbs commit -q -m init" dans="depot" */}
@@ -136,15 +136,15 @@ plan pour …/depot
 ```
 
 The compose is versioned, so it names the database credentials rather than carrying
-them — `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB`, or their MySQL
+them: `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB`, or their MySQL
 counterparts, which Compose interpolates from `.env` when it starts the service. A project
 created before rbs 1.1.0 declares none of them, so `add docker` writes them into its
 `.env`, reading the values from the project's own database URL, and gives `.env.example`
 the same keys on the engine's demonstration values. A key already declared is left exactly
-as it is — hence the two `inchangé` lines in the first plan above, on a project `rbs new`
+as it is: hence the two `inchangé` lines in the first plan above, on a project `rbs new`
 has already equipped.
 
-A compose edited by hand that has lost its `# <rbs:services>` anchor is not touched — the
+A compose edited by hand that has lost its `# <rbs:services>` anchor is not touched: the
 command writes nothing and prints the block to paste back:
 
 {/* rbs:libre raison="exige de retirer à la main l'ancre de docker-compose.yml, ce que le rejeu ne sait pas faire sans shell" */}
@@ -200,7 +200,7 @@ plan pour …/blog
 
 The `[cors]` section it writes starts with `origins = []`: nothing cross-origin is allowed
 until the project has named its clients. Listing `"*"` opens the API to every origin, and
-is refused alongside `credentials = true` — a browser ignores credentials sent to a
+is refused alongside `credentials = true`: a browser ignores credentials sent to a
 wildcard origin, and believing otherwise is the real danger. A section that cannot be read
 yields a layer that allows nothing, and says so in the log.
 
@@ -234,7 +234,7 @@ A fixed window per client address: `limit` requests per `window_secs`, then a 42
 tighter limits on a path prefix, the first match winning.
 
 `src/modules/rate_limit/counter.rs` is written one of two ways, decided when the fragment is laid
-down. With `redis` installed, the counter lives on the cache's server — two instances
+down. With `redis` installed, the counter lives on the cache's server: two instances
 behind a load balancer have to count together. Without it, the counter lives in the
 process, and the effective limit is multiplied by the number of instances. `rbs add redis`
 before `rbs add rate-limit` is what picks the first.
@@ -242,7 +242,7 @@ before `rbs add rate-limit` is what picks the first.
 A request whose client address is unknown is not counted: a single counter for everybody
 would make each caller pay for what one consumes. `axum::serve` supplies that address;
 behind a reverse proxy it is the proxy's, which is what
-`rate_limit.trust_forwarded_for = true` is for — never set it on an API exposed directly,
+`rate_limit.trust_forwarded_for = true` is for: never set it on an API exposed directly,
 where any client could then pick an identity per request. The address read is the **last**
 element of `X-Forwarded-For`, the one the proxy appends: nginx, Traefik, Caddy and the ALBs
 all add the peer's address at the end of the list without touching what precedes it, so
@@ -330,9 +330,9 @@ plan pour …/blog
   rbs seed pose le compte d'administration dans la table des comptes : ADMIN_EMAIL (admin@blog.test) et ADMIN_PASSWORD, tiré dans votre .env, sont les identifiants que l'écran de connexion demande
 ```
 
-`auth` is one of the two fragments that require another —
+`auth` is one of the two fragments that require another:
 [`scheduler`](../guides/scheduler.md) is the other, and it pulls in `jobs`, whose queue it
-triggers. `POST /auth/login` hashes an Argon2 even for an unknown email — that is what stops accounts being enumerated — so every anonymous
+triggers. `POST /auth/login` hashes an Argon2 even for an unknown email: that is what stops accounts being enumerated, so every anonymous
 request there costs 19 MiB. Without a rate limit, the protection against enumeration is a
 denial of service offered to the first comer: the fragment therefore ships with
 `rate-limit`, the plan names it before anything is written, and the `[rate_limit]` section
@@ -381,7 +381,7 @@ $ rbs add docker
 ```
 
 Idempotence rests on those metadata, not on the presence of the files. Remove the feature
-from the manifest and the files are still there — the plan reports them unchanged, and
+from the manifest and the files are still there: the plan reports them unchanged, and
 writes back only the manifest line that went missing:
 
 {/* rbs:libre raison="exige de retirer à la main la ligne de la feature du manifeste, ce que le rejeu ne sait pas faire sans shell" */}
@@ -440,7 +440,7 @@ erreur : Dockerfile — relancer avec --force pour les écraser
 ```
 
 `Cargo.toml` shows `~`, not `·`: the manifest does not yet record `docker`, so writing the
-feature's line there is a real change — the plan runs before anything fails, and the
+feature's line there is a real change: the plan runs before anything fails, and the
 conflict is what stops it from being applied. `--force` overwrites, having shown the same
 plan first:
 
@@ -469,8 +469,8 @@ install leaves no half-installed feature behind.
 
 ## Templates from disk
 
-`--template-dir` expects a directory holding one subdirectory per feature — `docker/`,
-`ci/`, whatever you add — each with its `.jinja` templates, the suffix stripped on output.
+`--template-dir` expects a directory holding one subdirectory per feature (`docker/`,
+`ci/`, whatever you add) each with its `.jinja` templates, the suffix stripped on output.
 It replaces the embedded catalogue rather than adding to it, so a directory that does not
 hold the requested feature is a directory where no feature exists:
 
@@ -487,26 +487,26 @@ otherwise produce an empty plan, and a command that succeeds without doing anyth
 
 `rbs add` mostly writes whole files and edits the manifest; it is [`rbs
 generate`](./generate.md#anchors) that inserts into the project's Rust comment
-anchors — `// <rbs:features>` (in `src/lib.rs`, or in `src/main.rs` on a project with no
-library — see [below](./generate.md#anchors)), `// <rbs:modules>` (optional: only a
+anchors: `// <rbs:features>` (in `src/lib.rs`, or in `src/main.rs` on a project with no
+library: see [below](./generate.md#anchors)), `// <rbs:modules>` (optional: only a
 project that has installed a fragment under `src/modules/` has it), `// <rbs:routes>`,
 `// <rbs:layers>`, `// <rbs:openapi>`, `// <rbs:migration_modules>`,
 `// <rbs:migrations>`, `// <rbs:state_champs>`, `// <rbs:state_init>`, `// <rbs:startup>`,
 `// <rbs:seeds>`, `// <rbs:health_probes>`, `// <rbs:jobs>` and `// <rbs:job_modules>`
 (optional too: only a project carrying the queue has them), `// <rbs:schedules>`
 (optional too: only a project carrying the calendar has it), and `// <rbs:auth_impl>`
-(optional too: only a project carrying sign-in has it — the one anchor that sits
+(optional too: only a project carrying sign-in has it: the one anchor that sits
 inside an `impl` block).
 
 `// <rbs:layers>` is where a fragment stacks a middleware, and it is not interchangeable
 with `// <rbs:routes>` a few lines above: a `.layer()` wraps those that precede it, so a
 layer inserted there runs *after* `request_id` and `trace`, never before. That is the only
-position that hands it the request id and lets its own responses — a 429, a refused
-preflight — reach the log like any other. `cors`, `rate-limit` and `observability` all
+position that hands it the request id and lets its own responses (a 429, a refused
+preflight) reach the log like any other. `cors`, `rate-limit` and `observability` all
 three use it.
 
 `docker` is the one fragment `rbs add` installs that is itself an exception: its `api` and
-`migrate` services go into `# <rbs:services>`, the YAML anchor a compose carries — see
+`migrate` services go into `# <rbs:services>`, the YAML anchor a compose carries: see
 [above](#the-features). Beside it sits the other anchor under Git's `#` marker,
 `# <rbs:ignore>` in `.gitignore`, where a fragment excludes from the repository what it
 drops in it, and `# <rbs:make>` in the `Makefile`, where a fragment that brings one more
@@ -514,7 +514,7 @@ executable to run adds its shortcut; both are optional too, a project whose owne
 the `.gitignore` or the `Makefile` being no less complete for it. Three more sit outside Rust without leaving its comment syntax:
 `// <rbs:vite_proxy>`, which `frontend` lays down in `vite.config.ts`, and
 `// <rbs:admin_routes>` and `// <rbs:admin_rail>`, which `frontend-admin` lays down in
-TypeScript — all three filled by [`rbs generate crud`](./generate.md#anchors), and the
+TypeScript: all three filled by [`rbs generate crud`](./generate.md#anchors), and the
 [frontend guide](../guides/frontend.md#the-generated-screens) has them. The rule is the same everywhere: no AST is ever rewritten,
 and a missing anchor makes the command write nothing and print the block to paste back.
 [`rbs doctor`](./doctor.md) checks them all.
@@ -522,7 +522,7 @@ and a missing anchor makes the command write nothing and print the block to past
 A project generated before `// <rbs:layers>` existed does not have it, and `rbs upgrade`
 does not add it: that command aligns the manifest and the `AGENTS.md` zones, and touches
 no source file the developer owns. `rbs doctor` reports the anchor as missing with the
-block to paste, and `rbs add cors` refuses the same way — nothing written, the block
+block to paste, and `rbs add cors` refuses the same way: nothing written, the block
 printed.
 
 An anchor can also be present but in the wrong place. A project generated before 1.5.0
@@ -541,4 +541,4 @@ $ rbs add docker
 erreur : aucun projet rbs ici : `rbs add` s'exécute dans un projet créé par `rbs new`
 ```
 
-Exit status 2: the call is what needs correcting — see [exit codes](./doctor.md#exit-codes).
+Exit status 2: the call is what needs correcting: see [exit codes](./doctor.md#exit-codes).

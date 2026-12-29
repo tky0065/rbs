@@ -1,11 +1,11 @@
 # `rbs generate client --lang ts`
 
 **Date** : 2026-09-04
-**Tâche** : `IMPROVE.md` 79 — *[Feature] `rbs generate client --lang ts`* (Hard)
+**Tâche** : `IMPROVE.md` 79 : *[Feature] `rbs generate client --lang ts`* (Hard)
 
 Un client TypeScript typé, engendré depuis le document OpenAPI que le projet produit
-lui-même. Le contrat est déjà écrit — `#[utoipa::path]` sur chaque handler, `ApiDoc` qui
-les rassemble — et rien ne le lit hors de Swagger UI. Cette commande le lit.
+lui-même. Le contrat est déjà écrit (`#[utoipa::path]` sur chaque handler, `ApiDoc` qui
+les rassemble) et rien ne le lit hors de Swagger UI. Cette commande le lit.
 
 ## Ce que le mainteneur a tranché
 
@@ -15,8 +15,8 @@ Deux décisions sont posées avant ce document et ne se rediscutent pas :
    `openapi`, qui imprime `ApiDoc::openapi()` en JSON sur la sortie standard.
    `rbs generate client` lance `cargo run --bin openapi` dans le projet et lit sa sortie.
    Pas de `--from` : aucun fichier à tenir à jour à la main, aucun serveur à démarrer.
-2. **La forme du client.** Une classe `ApiClient` configurable — `baseUrl`, en-têtes,
-   `fetch` injectable —, une méthode par opération OpenAPI, les interfaces des schémas.
+2. **La forme du client.** Une classe `ApiClient` configurable (`baseUrl`, en-têtes,
+   `fetch` injectable), une méthode par opération OpenAPI, les interfaces des schémas.
    Le jeton se pose une fois, à la construction.
 
 ## Le document, tel qu'il est réellement
@@ -26,13 +26,13 @@ Relevé le 2026-09-04 sur `examples/blog-auth`, augmenté du binaire ci-dessus
 documentation d'utoipa mais lu dans sa sortie :
 
 - `openapi: "3.1.0"`. Les champs nullables prennent la forme **`"type": ["string", "null"]`**
-  et non `nullable: true` — c'est la forme 3.1, et c'est celle qu'il faut traduire.
+  et non `nullable: true` : c'est la forme 3.1, et c'est celle qu'il faut traduire.
 - `operationId` vaut le **nom nu de la fonction handler** : `list`, `create`, `find`,
   `update`, `delete`, `login`, `health`. Voir « Deux défauts corrigés en chemin ».
 - Le `tag` du handler de santé vaut `crate::health::controller` : utoipa retombe sur le
   chemin de module faute de `tag =`. Même section.
 - `Page<T>` se sérialise en un schéma nommé **`Page_PostResponse`** dont le `data.items`
-  est **inliné** — l'objet est répété, il n'y a pas de `$ref` vers `PostResponse`. Un
+  est **inliné** : l'objet est répété, il n'y a pas de `$ref` vers `PostResponse`. Un
   générateur qui ne saurait traiter qu'un `$ref` n'en produirait rien.
 - `ProblemDetails.errors` porte `additionalProperties: {type: array, items: {type: string}}`
   **et** `propertyNames`, sous un `type: ["object", "null"]`.
@@ -41,7 +41,7 @@ documentation d'utoipa mais lu dans sa sortie :
 - Une réponse 204 n'a pas de `content`.
 - `components.responses` porte six réponses nommées (`BadRequest`, `Unauthorized`…) qu'**aucune
   opération ne référence** : `CommonResponses` les enregistre pour un handler écrit à la
-  main. Le générateur les ignore — il ne traduit que ce qui est atteignable depuis une
+  main. Le générateur les ignore : il ne traduit que ce qui est atteignable depuis une
   opération.
 
 ## Décisions de conception
@@ -69,7 +69,7 @@ rbs generate client --lang ts [--out <DIR>] [--force] [--dry-run]
 fichiers TypeScript exige une extension dont la forme dépend du `moduleResolution` du
 consommateur (`./types`, `./types.js`), et il n'existe pas de réponse qui vaille pour
 tous. Un fichier unique, sans `import`, se dépose dans n'importe quel projet sans rien
-régler. Il est long — trois cents lignes pour `blog-auth` — mais la règle des ~200 lignes
+régler. Il est long (trois cents lignes pour `blog-auth`) mais la règle des ~200 lignes
 du dépôt vise un fichier de feature écrit à la main, pas un artefact engendré.
 
 Pas de `package.json`, pas de `README.md`, pas de `tsconfig.json` : le fichier n'a aucune
@@ -109,7 +109,7 @@ cas normal d'une application servie depuis le même domaine, et `new URL("/api")
 ### Les erreurs
 
 Une réponse hors 2xx lève `ApiError`, qui porte `status`, `body` (la charge analysée,
-quelle qu'elle soit) et `problem`, typé `ProblemDetails` quand le document en déclare un —
+quelle qu'elle soit) et `problem`, typé `ProblemDetails` quand le document en déclare un,
 ce qui est le cas de tout projet rbs, `CommonResponses` l'enregistrant. Le générateur
 n'en dépend pas pour autant : si le schéma manque, il émet lui-même une interface
 `ProblemDetails` minimale, et le champ reste typé.
@@ -144,7 +144,7 @@ consommateur à se prononcer, non passer silencieusement les vérifications.
 **Nom d'un composant → identifiant TypeScript** : les caractères hors `[A-Za-z0-9]`
 coupent, chaque tronçon est capitalisé, le tout est recollé. `Page_PostResponse` devient
 `PagePostResponse`. Deux composants qui se réduiraient au même identifiant sont une erreur
-qui les nomme tous les deux — pas un renommage silencieux qui rendrait le client faux.
+qui les nomme tous les deux : pas un renommage silencieux qui rendrait le client faux.
 
 Un `$ref` que le document ne résout pas est une erreur nommée, jamais un `unknown` muet :
 c'est le seul cas où un document malformé produirait un client qui compile et ment.
@@ -159,7 +159,7 @@ Signature, dans cet ordre :
 
 1. les paramètres de chemin, positionnels, dans l'ordre où le gabarit les cite ;
 2. le corps de requête, s'il y en a un ;
-3. les paramètres de query, réunis en un objet — optionnel avec `= {}` si aucun n'est
+3. les paramètres de query, réunis en un objet : optionnel avec `= {}` si aucun n'est
    requis.
 
 L'objet de query est une interface exportée nommée d'après la méthode
@@ -175,8 +175,8 @@ pas le dire.
 
 ### La template
 
-L'invariant du client — `ApiError`, `ApiClientOptions`, la méthode privée `request`,
-l'analyse de la réponse — vit dans **`crates/rbs-cli/templates/client/ts/client.ts.jinja`**,
+L'invariant du client (`ApiError`, `ApiClientOptions`, la méthode privée `request`,
+l'analyse de la réponse) vit dans **`crates/rbs-cli/templates/client/ts/client.ts.jinja`**,
 lue par `include_str!` comme les templates de `templates/feature/`. Du TypeScript se lit,
 se relit et se corrige dans un fichier `.ts.jinja` ; concaténé depuis Rust, il ne se lit
 plus. Rust ne calcule que ce qui varie : les interfaces et les méthodes, rendues en texte
@@ -191,18 +191,18 @@ littéraux de gabarit y écrivent `${…}`, jamais `{@`.
 de `src/lib.rs`, et ses modules vivent dans le binaire. Un `[[bin]]` séparé ne peut alors
 pas atteindre `ApiDoc`. **La commande refuse**, par une erreur qui nomme `src/lib.rs` et
 dit pourquoi. Le contourner supposerait de recoller par `#[path]` tout l'arbre de modules
-que `src/openapi.rs` traverse — `crate::state::AppState`, chaque contrôleur cité par
-`paths(...)` — pour un parc de projets antérieurs à un jalon déjà livré.
+que `src/openapi.rs` traverse (`crate::state::AppState`, chaque contrôleur cité par
+`paths(...)`) pour un parc de projets antérieurs à un jalon déjà livré.
 
 ### Le cas du projet sans le binaire `openapi`
 
 Même sur un projet à bibliothèque, un projet engendré avant *ce* jalon n'a pas
 `src/bin/openapi.rs`. La commande refuse en affichant le fichier à créer et le bloc
-`[[bin]]` à coller — **exactement le geste de `rbs seed`** sur un projet antérieur aux
+`[[bin]]` à coller : **exactement le geste de `rbs seed`** sur un projet antérieur aux
 seeds (`crates/rbs-cli/src/seed.rs:98-108`), qui affiche déjà son binaire et sa section de
 manifeste.
 
-L'alternative — écrire le binaire soi-même, puis lancer cargo, puis écrire le client —
+L'alternative (écrire le binaire soi-même, puis lancer cargo, puis écrire le client)
 demanderait deux plans successifs dans une seule commande, ce qu'aucune commande du dépôt
 ne fait. `rbs upgrade` n'est pas non plus le bon endroit : son module ouvre en disant
 qu'il n'écrit que dans `Cargo.toml` et dans les zones réservées d'`AGENTS.md`.
@@ -217,7 +217,7 @@ devenir un artefact que le CLI lit. Deux défauts qui y dormaient deviennent vis
 utoipa prend le nom nu de la fonction. Sur un projet à deux features CRUD,
 `articles::controller::list` et `comments::controller::list` produisent **deux opérations
 d'`operationId` `list`**, ce que la spécification OpenAPI interdit. Aucun exemple ne le
-montre — chacun n'a qu'un CRUD — et rien ne le signalait.
+montre (chacun n'a qu'un CRUD) et rien ne le signalait.
 
 Correction : `templates/feature/controller.rs.jinja` pose un
 `operation_id = "<module>_<action>"` sur chacun de ses cinq handlers. Le client y gagne
@@ -255,13 +255,13 @@ l'oracle. Leurs contrôleurs gagnent en même temps l'`operation_id`, et leur
 `src/health/controller.rs` son `tag`.
 
 `examples/hello-crud` gagne en plus **`clients/ts/client.ts`**, d'où la documentation lira
-ses extraits — le site ne cite aucune ligne écrite à la main.
+ses extraits : le site ne cite aucune ligne écrite à la main.
 
 Ce fichier ne peut pas entrer dans la comparaison de `assert_no_drift` : ce test rejoue
 `new`, `add` et `generate crud`, qui ne compilent rien, et y ajouter `generate client`
 ajouterait une compilation complète de projet à la suite rapide. Il sort donc de la
-comparaison par un champ nouveau et distinct d'`edite_a_la_main` — il n'est pas écrit à la
-main, il est engendré par une commande que ce test-là ne rejoue pas — et un test
+comparaison par un champ nouveau et distinct d'`edite_a_la_main` (il n'est pas écrit à la
+main, il est engendré par une commande que ce test-là ne rejoue pas) et un test
 `#[ignore]` répond de lui en rejouant vraiment `rbs generate client`. C'est la structure
 qu'`edite_a_la_main` a déjà : une liste d'exclusions, et un test qui en répond.
 
@@ -303,5 +303,5 @@ Commande (lent, `--ignored`) :
 - Les corps `multipart`, qu'aucune template rbs ne produit aujourd'hui.
 - Les paramètres d'en-tête et de cookie : aucune opération engendrée n'en déclare, et un
   handler écrit à la main qui en déclarerait verrait le paramètre ignoré. Le générateur
-  refuse plutôt que d'ignorer — un paramètre requis silencieusement omis produirait un
+  refuse plutôt que d'ignorer : un paramètre requis silencieusement omis produirait un
   appel qui échoue à l'exécution.

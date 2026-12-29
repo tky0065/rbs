@@ -1,9 +1,9 @@
-# `rbs add webhooks` — conception
+# `rbs add webhooks` · conception
 
 **Date** : 2026-09-04
-**Tâche** : `IMPROVE.md` n° 80 — *[Feature] `rbs add webhooks`*
-**Portée** : webhooks **sortants** seulement. Les entrants — un extracteur qui vérifie une
-signature reçue — sont explicitement hors périmètre.
+**Tâche** : `IMPROVE.md` n° 80 : *[Feature] `rbs add webhooks`*
+**Portée** : webhooks **sortants** seulement. Les entrants (un extracteur qui vérifie une
+signature reçue) sont explicitement hors périmètre.
 
 ---
 
@@ -44,7 +44,7 @@ maintenir. `requires = ["jobs"]`, donc, comme `scheduler`.
 | `created_at` / `updated_at` | `timestamptz` | |
 
 Aucun index supplémentaire, et ce n'est pas un oubli : l'émission lit tous les abonnements
-non révoqués — le filtrage par événement se fait en Rust, voir §4 — et un index sur
+non révoqués (le filtrage par événement se fait en Rust, voir §4) et un index sur
 `revoked_at`, colonne nulle dans l'immense majorité des lignes, n'épargnerait pas le
 parcours. La table compte le nombre d'abonnés du projet, pas le nombre d'événements émis.
 
@@ -56,7 +56,7 @@ différence d'`auth`.
 La raison est que la signature n'a de sens qu'entre deux parties : un secret unique pour
 tout le projet donnerait à chaque abonné de quoi contrefaire les événements livrés à tous
 les autres. Chaque abonnement tire donc le sien à sa création, par
-`rbs_core::token::random()` — 32 octets, base64url sans remplissage, la même fonction que
+`rbs_core::token::random()` : 32 octets, base64url sans remplissage, la même fonction que
 les jetons de rafraîchissement d'`auth`.
 
 Il est stocké **en clair**, et ne peut pas ne pas l'être : la livraison doit le relire pour
@@ -86,8 +86,8 @@ change entre la signature et l'envoi.
 
 Deux autres en-têtes accompagnent la livraison :
 
-- `X-Rbs-Event: user.created` — le type, lisible sans ouvrir le corps ;
-- `X-Rbs-Delivery: <uuid>` — l'identifiant de l'**événement**, stable d'un réessai à
+- `X-Rbs-Event: user.created` : le type, lisible sans ouvrir le corps ;
+- `X-Rbs-Delivery: <uuid>` : l'identifiant de l'**événement**, stable d'un réessai à
   l'autre. C'est ce qui permet au receveur de dédupliquer : la file peut livrer deux fois
   (une réponse perdue après traitement), et sans cet identifiant il n'aurait aucun moyen
   de s'en apercevoir.
@@ -105,7 +105,7 @@ Deux autres en-têtes accompagnent la livraison :
 Le filtrage est fait **en Rust et non en SQL**, et c'est délibéré : la recherche dans un
 tableau JSON n'a pas de forme commune à PostgreSQL, MySQL et SQLite, et les motifs à
 préfixe l'auraient de toute façon interdite. L'émission lit les abonnements actifs et les
-trie elle-même. Le coût est une lecture de table par événement émis — acceptable tant que
+trie elle-même. Le coût est une lecture de table par événement émis : acceptable tant que
 les abonnés se comptent en centaines, ce que la documentation dit franchement.
 
 ### 5. Le statut : `revoked_at`, une date et non un booléen
@@ -116,7 +116,7 @@ livraison déjà en file trouve encore sa ligne.
 
 La révocation est relue **à la livraison**, pas seulement à l'émission : un abonnement
 révoqué entre l'enfilage et le dépilage ne reçoit rien, et le job se termine en succès
-plutôt qu'en échec — il n'y a rien à réessayer.
+plutôt qu'en échec : il n'y a rien à réessayer.
 
 ### 6. Le contenu livré
 
@@ -131,26 +131,26 @@ plutôt qu'en échec — il n'y a rien à réessayer.
 
 `id` est tiré à l'émission et voyage dans la charge utile du job : il est donc le même à
 chaque réessai, ce qui est toute sa raison d'être. `data` est la valeur sérialisée telle
-quelle — `emit` est générique sur `T: Serialize`, l'appelant y met son DTO.
+quelle : `emit` est générique sur `T: Serialize`, l'appelant y met son DTO.
 
 ### 7. Les routes, et pourquoi elles exigent `auth`
 
 | Route | Réponse |
 |---|---|
-| `POST /webhooks/subscriptions` | 201 — l'abonnement **et son secret**, rendu cette seule fois |
-| `GET /webhooks/subscriptions` | 200 — la liste, sans les secrets |
-| `DELETE /webhooks/subscriptions/{id}` | 204 — révoqué ; 404 si inconnu |
+| `POST /webhooks/subscriptions` | 201 : l'abonnement **et son secret**, rendu cette seule fois |
+| `GET /webhooks/subscriptions` | 200 : la liste, sans les secrets |
+| `DELETE /webhooks/subscriptions/{id}` | 204 : révoqué ; 404 si inconnu |
 
 **`requires = ["auth"]`, et les trois handlers prennent l'extracteur `Identity`.**
 
 C'est la décision la plus discutable du lot, et elle mérite son paragraphe. Une route de
 création laissée ouverte permet à n'importe qui de faire livrer chez lui les événements du
-projet — `user.created` porte des adresses. Ce n'est pas une faiblesse théorique, c'est une
+projet : `user.created` porte des adresses. Ce n'est pas une faiblesse théorique, c'est une
 fuite de données offerte au premier venu. Le projet a déjà tranché ce genre d'arbitrage
 dans le même sens : `auth` exige `rate-limit` parce que sa protection contre l'énumération
 serait sinon un déni de service.
 
-Le prix est réel : `rbs add webhooks` sur un projet nu pose quatre fragments —
+Le prix est réel : `rbs add webhooks` sur un projet nu pose quatre fragments :
 `rate-limit`, `auth`, `jobs`, puis `webhooks`. La documentation le montre.
 
 C'est aussi ce qui rend `rbs_core::token::random()` disponible : il vit derrière la feature
@@ -160,7 +160,7 @@ pour son propre compte.
 ### 8. Une treizième ancre : `// <rbs:jobs>` dans `src/jobs/mod.rs`
 
 Le worker n'exécute que ce que `jobs::registry()` connaît. Le job de livraison doit donc
-s'y inscrire — et un fragment ne peut écrire que dans une ancre du registre `ANCRES`
+s'y inscrire, et un fragment ne peut écrire que dans une ancre du registre `ANCRES`
 (`add/installation.rs:212` refuse tout autre nom). Il n'existe aujourd'hui aucune ancre
 dans `src/jobs/mod.rs` : le commentaire « Inscrivez les vôtres ici » ne s'adresse qu'à un
 humain, et aucun fragment ne peut poser un job.
@@ -183,19 +183,19 @@ Le corps est un maillon de chaîne d'appels, comme `<rbs:layers>` : un commentai
 deux `.register::<…>()` est du Rust valide et rustfmt le laisse en place.
 
 **Conséquence documentaire** : le compte passe de douze ancres à treize, et la
-compatibilité annoncée — « les douze noms d'ancres ne changent pas » — reste tenue,
+compatibilité annoncée (« les douze noms d'ancres ne changent pas ») reste tenue,
 l'ajout étant purement additif. Toutes les pages qui comptent (`compatibility.md`,
 `cli/doctor.md`, `cli/add.md`, `cli/generate.md`, `getting-started.md`) sont reprises dans
 le même lot, anglais et français.
 
 ### 9. Le client HTTP : `reqwest` 0.13, défauts inchangés
 
-Aucun fragment n'apporte encore de client HTTP — `mail` a `lettre`, `storage` a
+Aucun fragment n'apporte encore de client HTTP : `mail` a `lettre`, `storage` a
 `aws-sdk-s3`. `reqwest` 0.13 a fait de `rustls` son TLS par défaut : les défauts suffisent
 et n'appellent aucun OpenSSL, contrairement à ce qu'imposait la 0.12.
 
 Le client vit dans l'`AppState`, par les ancres `state_champs` et `state_init`, avec un
-accesseur `AppState::webhooks()` — la forme que `redis` a retenue, et non le champ public
+accesseur `AppState::webhooks()` : la forme que `redis` a retenue, et non le champ public
 nu de `mail` et `storage`. Un client par processus, donc un pool de connexions partagé par
 toutes les livraisons ; le construire à chaque job rouvrirait une session TLS par
 tentative.
@@ -224,10 +224,10 @@ Ancres visées : `features`, `routes`, `openapi`, `state_champs`, `state_init`, 
 
 Hors du fragment :
 
-- `crates/rbs-cli/src/anchors.rs` — la constante `JOBS`, `ANCRES` à treize, les tests ;
-- `crates/rbs-cli/templates/features/jobs/mod.rs.jinja` — le bloc d'ancre ;
-- `crates/rbs-cli/src/lib.rs` — le conseil de fin d'installation ;
-- `crates/rbs-cli/src/cli.rs`, `templates/agents/{en,fr}.md.jinja` — l'énumération ;
+- `crates/rbs-cli/src/anchors.rs` : la constante `JOBS`, `ANCRES` à treize, les tests ;
+- `crates/rbs-cli/templates/features/jobs/mod.rs.jinja` : le bloc d'ancre ;
+- `crates/rbs-cli/src/lib.rs` : le conseil de fin d'installation ;
+- `crates/rbs-cli/src/cli.rs`, `templates/agents/{en,fr}.md.jinja` : l'énumération ;
 - `crates/rbs-cli/tests/integration_webhooks.rs` ;
 - `docs/` en deux langues, `CHANGELOG.md` et `CHANGELOG.fr.md`.
 
@@ -237,7 +237,7 @@ Hors du fragment :
 
 **Tests livrés au projet** (`src/webhooks/tests.rs`), sans base :
 
-1. la signature couvre l'horodatage — deux `t` donnent deux `v1` ;
+1. la signature couvre l'horodatage : deux `t` donnent deux `v1` ;
 2. l'en-tête a la forme `t=…,v1=…`, le `v1` en hexadécimal minuscule ;
 3. un motif exact ne vaut que pour lui-même ;
 4. `user.*` vaut pour `user.created` et pas pour `order.created` ;
@@ -252,8 +252,8 @@ Avec base (`#[ignore]`, comme partout) :
 10. une émission dans une transaction annulée n'enfile rien.
 
 **`crates/rbs-cli/tests/integration_webhooks.rs`**, sur le moule d'`integration_scheduler` :
-un projet neuf, `rbs add webhooks`, `rbs migrate up`, puis les deux flux — `cargo test` et
-`cargo test -- --ignored` — dont chaque nom de test est exigé nommément. Plus le contrôle
+un projet neuf, `rbs add webhooks`, `rbs migrate up`, puis les deux flux (`cargo test` et
+`cargo test -- --ignored`) dont chaque nom de test est exigé nommément. Plus le contrôle
 que tout fichier livré est déclaré au manifeste.
 
 Pas de test sur les trois moteurs : ce que webhooks ajoute au schéma est une colonne JSON

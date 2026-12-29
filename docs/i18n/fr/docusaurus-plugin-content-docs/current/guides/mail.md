@@ -7,7 +7,7 @@ title: Courriel
 
 `rbs add mail` installe l'envoi par SMTP dans un projet existant : des fichiers sous
 `src/modules/mail/`, un répertoire de gabarits, et un `Mailer` sur votre `AppState`. Comme les
-autres briques, elle ne monte aucune route — le moment où un message part est une décision
+autres briques, elle ne monte aucune route : le moment où un message part est une décision
 que seul votre domaine peut prendre.
 
 Tous les extraits de cette page viennent de
@@ -46,7 +46,7 @@ plan pour …/depot
   réglez [mail] dans config/default.toml — un SMTP local par défaut
 ```
 
-Un gabarit d'exemple, `templates/mail/bienvenue.html`, l'accompagne — un point de départ
+Un gabarit d'exemple, `templates/mail/bienvenue.html`, l'accompagne : un point de départ
 qui fonctionne, et que vous êtes censé remplacer. La ligne `docker-compose.yml` ci-dessus,
 c'est un service `mailpit` sans profil : `docker compose up -d`, tel quel, celui que lance
 [`rbs dev`](../cli/dev.md), le monte avec la base, et son interface web répond sur
@@ -63,7 +63,7 @@ Les défauts décrivent un serveur de développement : le port 1025 en clair, ce
 `smtp_user`.
 
 **Le mot de passe est la seule valeur qu'aucun fichier versionné ne porte.** `rbs add mail`
-écrit `RBS_MAIL__SMTP_PASSWORD=` dans `.env.example` et rien d'autre — `config/default.toml`
+écrit `RBS_MAIL__SMTP_PASSWORD=` dans `.env.example` et rien d'autre : `config/default.toml`
 est versionné, et un mot de passe qui y figure est un mot de passe à changer.
 Parce que `.env.example` la déclare vide, [`rbs doctor`](../cli/doctor.md) n'exige pas la
 ligne dans `.env` : son contrôle `.env` nomme la clé sans échouer, et le contrôle `mail` lit
@@ -76,7 +76,7 @@ un mot de passe absent comme un mot de passe vide :
 ```
 
 Ce que le contrôle `mail` diagnostique, c'est le couple, non la variable seule : un mot de
-passe vide est légitime tant que `smtp_user` l'est aussi — un relais local sans
+passe vide est légitime tant que `smtp_user` l'est aussi : un relais local sans
 authentification n'a besoin ni de l'un ni de l'autre.
 
 ## Le transport
@@ -91,7 +91,7 @@ connexion attend le premier message. C'est ce qui garde `AppState::new` synchron
 pour le [cache](./cache.md).
 
 L'adresse de l'expéditeur, en revanche, est analysée **maintenant**. Une faute de frappe
-dans `from` arrête le projet au démarrage plutôt qu'au premier envoi — le seul moment où
+dans `from` arrête le projet au démarrage plutôt qu'au premier envoi : le seul moment où
 personne ne regarde les journaux. Notez l'exigence que porte le commentaire : bâtir depuis
 un runtime Tokio, car le pool de `lettre` y inscrit une tâche d'entretien à sa création.
 
@@ -101,7 +101,7 @@ connexions, qu'un transport par message rendrait inutile.
 ## Les gabarits
 
 Les corps sont des gabarits [minijinja](https://docs.rs/minijinja) lus dans le répertoire
-que nomme `templates` — `templates/mail` par défaut :
+que nomme `templates` : `templates/mail` par défaut :
 
 ```html file=examples/newsletter-queue/templates/mail/newsletter.html
 ```
@@ -115,7 +115,7 @@ requête et que les gabarits doivent être chargés une fois, non une fois par a
 emploie le `path_loader` de minijinja, qui refuse un nom absolu ou remontant : un nom de
 gabarit venu d'une entrée utilisateur ne peut pas sortir du répertoire.
 
-Quand un gabarit manque, l'erreur nomme le chemin complet — `templates/mail/absent.html` —
+Quand un gabarit manque, l'erreur nomme le chemin complet (`templates/mail/absent.html`)
 plutôt que le seul `absent.html` que connaît minijinja, car un nom seul n'oriente vers
 aucun répertoire lorsqu'on cherche ce qui ne va pas.
 
@@ -131,7 +131,7 @@ prend un. Les corps partent en `text/html`.
 
 Les pannes du transport reviennent en `Error::Internal` : un relais rompu est un fait
 côté serveur, et n'apprend rien au client sur quoi il pourrait agir. Il part au journal, et
-le client reçoit un 500 — voir le [guide des erreurs](./errors.md).
+le client reçoit un 500 : voir le [guide des erreurs](./errors.md).
 
 ## Ne pas faire attendre le client
 
@@ -143,7 +143,7 @@ message ne conditionne pas la réponse, il peut partir détaché :
 
 **Lisez le compromis avant d'y recourir.** Ni file ni réessai : un message perdu l'est pour
 de bon, et le journal en est la seule trace. Ni le serveur SMTP indisponible une minute, ni
-une résolution DNS qui bronche, ni un redémarrage entre le détachement et l'envoi — rien de
+une résolution DNS qui bronche, ni un redémarrage entre le détachement et l'envoi : rien de
 tout cela n'est rattrapable, puisque rien ne se souvient que le message a existé.
 
 C'est le prix d'un envoi qui ne retient pas la réponse, et c'est un prix juste pour une
@@ -158,7 +158,7 @@ l'écrire quelque part, et c'est ce qu'est la [feature jobs](./jobs.md) :
 ```rust file=examples/newsletter-queue/src/modules/jobs/newsletter.rs region=job
 ```
 
-Lisez-le face au `send_detached` ci-dessus. Rien de l'envoi n'a changé — même `Mailer`, même
+Lisez-le face au `send_detached` ci-dessus. Rien de l'envoi n'a changé : même `Mailer`, même
 `send_template`, même gabarit. Ce qui a changé, c'est qui tient l'échec. `send_detached`
 l'avale dans une ligne de journal ; ici l'erreur est *rendue*, et la rendre est ce qui
 demande le réessai.
@@ -169,7 +169,7 @@ L'enfilage est l'autre moitié, et il a lieu dans la transaction qui a motivé l
 ```
 
 Ce qui veut dire que la lettre existe si et seulement si le travail qui la justifiait a été
-committé. Un `send_detached` deux lignes plus haut serait parti quoi qu'il arrive — y
+committé. Un `send_detached` deux lignes plus haut serait parti quoi qu'il arrive : y
 compris pour une transaction annulée.
 
 `send_detached` est toujours là, sous une permission qui ne vaut que pour lui : le fragment
@@ -185,24 +185,24 @@ ses variables, et un gabarit absent nomme son fichier sans panique.
 
 Le sixième mérite un regard. `send_detached` est prouvé contre un faux serveur qui accepte
 la connexion et ne répond jamais, si bien que `lettre` reste suspendu sur la bannière SMTP :
-un envoi attendu bloquerait le test. Deux assertions ensemble — l'appel rend la main, et la
-connexion est tout de même établie — disent ce qu'un corps de méthode vide ne tiendrait pas.
+un envoi attendu bloquerait le test. Deux assertions ensemble (l'appel rend la main, et la
+connexion est tout de même établie) disent ce qu'un corps de méthode vide ne tiendrait pas.
 
-Le septième est `#[ignore]` et sort vers le serveur SMTP de la section `[mail]` — Mailpit ou
+Le septième est `#[ignore]` et sort vers le serveur SMTP de la section `[mail]` : Mailpit ou
 MailHog en développement. `cargo test -- --ignored` le lance, et `RBS_MAIL__SMTP_PORT` en
 surcharge le port. Voir le [guide des tests](./testing.md).
 
 ## Ce qu'elle vous laisse
 
-- **quand envoyer** — aucune route, aucun crochet, aucun événement. L'exemple envoie à la
+- **quand envoyer** : aucune route, aucun crochet, aucun événement. L'exemple envoie à la
   création parce que c'est ce dont son domaine parle ;
-- **la file et les réessais** — ni l'une ni les autres dans cette feature. `rbs add jobs`
+- **la file et les réessais** : ni l'une ni les autres dans cette feature. `rbs add jobs`
   est ce qui les ajoute, et la section ci-dessus dit comment les deux s'emboîtent ;
-- **les corps en texte simple et les pièces jointes** — les corps partent en HTML ;
+- **les corps en texte simple et les pièces jointes** : les corps partent en HTML ;
   `lettre::Message` sait bâtir du multipart si vous en avez besoin ;
-- **les retours d'erreur, les liens de désinscription, les gabarits par langue** — hors de
+- **les retours d'erreur, les liens de désinscription, les gabarits par langue** : hors de
   cette feature ;
-- **les limites de débit** — un fournisseur qui bride se manifestera en erreurs de
+- **les limites de débit** : un fournisseur qui bride se manifestera en erreurs de
   transport, et rien ici ne ralentit.
 
 Le code est dans votre arborescence, sans bandeau vous disant de ne pas y toucher.

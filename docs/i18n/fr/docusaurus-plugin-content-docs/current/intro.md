@@ -7,8 +7,8 @@ title: Introduction
 # rbs
 
 rbs est un cadre de travail pour API web en Rust, bâti sur Axum et SeaORM. Il fournit à un
-projet ce qui n'a aucune raison de varier d'une API à l'autre — gestion d'erreurs, logs,
-configuration, accès à la base, documentation OpenAPI — et génère le reste dans vos
+projet ce qui n'a aucune raison de varier d'une API à l'autre (gestion d'erreurs, logs,
+configuration, accès à la base, documentation OpenAPI) et génère le reste dans vos
 propres sources, là où vous pourrez le lire et le modifier.
 
 Cette frontière est toute la conception. `rbs-core` porte le runtime. L'outil en ligne de
@@ -39,15 +39,15 @@ l'interroger : des six fichiers d'une feature, `repository.rs` est le seul à no
 
 ## Par où continuer
 
-- **[Démarrage rapide](./getting-started.md)** — de l'installation à une API CRUD qui
+- **[Démarrage rapide](./getting-started.md)** : de l'installation à une API CRUD qui
   répond.
-- **[Tutoriels](./tutorials/setup.md)** — neuf pages pas à pas, un module à la fois,
+- **[Tutoriels](./tutorials/setup.md)** : neuf pages pas à pas, un module à la fois,
   chacune sur un cas concret.
-- **[Architecture](./architecture.md)** — la frontière noyau/généré, l'anatomie d'une
+- **[Architecture](./architecture.md)** : la frontière noyau/généré, l'anatomie d'une
   feature, la règle de dépendance.
-- **[Référence du CLI](./cli/new.md)** — chaque commande, chaque option, avec une sortie
+- **[Référence du CLI](./cli/new.md)** : chaque commande, chaque option, avec une sortie
   réelle.
-- **Guides** — [configuration](./guides/configuration.md), [logs](./guides/logs.md),
+- **Guides** : [configuration](./guides/configuration.md), [logs](./guides/logs.md),
   [erreurs](./guides/errors.md), [OpenAPI](./guides/openapi.md),
   [migrations](./guides/migrations.md), [tests](./guides/testing.md).
 

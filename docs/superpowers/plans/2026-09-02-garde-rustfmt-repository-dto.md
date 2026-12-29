@@ -1,4 +1,4 @@
-# Garde `bench::formatted` sur `repository` et `dto` — plan d'implémentation
+# Garde `bench::formatted` sur `repository` et `dto` · plan d'implémentation
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -8,8 +8,8 @@ fixe de `repository.rs.jinja` jusqu'au nom d'entité le plus long du corpus de g
 
 **Architecture:** Le garde compare le rendu du gabarit à ce que rustfmt en écrirait, sur un
 éventail de noms d'entité. `repository.rs.jinja` reprend les deux macros que
-`service.rs.jinja` porte déjà — `entete` pour la règle des cent colonnes, `chaine` pour
-celle des soixante de `chain_width` — et les applique aux deux seules constructions du
+`service.rs.jinja` porte déjà (`entete` pour la règle des cent colonnes, `chaine` pour
+celle des soixante de `chain_width`) et les applique aux deux seules constructions du
 fichier dont la forme suit le nom de l'entité. `dto.rs.jinja` n'est pas touché : la mesure
 le donne déjà point fixe sur toute la plage.
 
@@ -39,15 +39,15 @@ précédent direct : `crates/rbs-cli/templates/feature/service.rs.jinja` et le d
 
 Balayage de `bench::formatted` contre le rendu, nom d'entité de 2 à 40 caractères.
 
-`repository.rs.jinja` — trois seuils, dans cet ordre :
+`repository.rs.jinja` : trois seuils, dans cet ordre :
 
 | Seuil | Construction | Règle rustfmt |
 |---|---|---|
-| `singular` ≥ 13 | `{singular}.insert(db).await.map_err(conflict_on_duplicate)` et son jumeau `.update(db)` — 65 colonnes, dont 61 de chaîne | `chain_width` = 60 |
-| `singular` ≥ 23 | `pub async fn create(db: &DatabaseConnection, {singular}: ActiveModel) -> Result<Model> {` — 101 colonnes | `max_width` = 100 |
-| `entity` ≥ 27 | `filter(db, &{entity}Filter::default(), pagination).await` — rustfmt éventaille les arguments de l'appel *et* détache le `.await` | hors périmètre |
+| `singular` ≥ 13 | `{singular}.insert(db).await.map_err(conflict_on_duplicate)` et son jumeau `.update(db)` : 65 colonnes, dont 61 de chaîne | `chain_width` = 60 |
+| `singular` ≥ 23 | `pub async fn create(db: &DatabaseConnection, {singular}: ActiveModel) -> Result<Model> {` : 101 colonnes | `max_width` = 100 |
+| `entity` ≥ 27 | `filter(db, &{entity}Filter::default(), pagination).await` : rustfmt éventaille les arguments de l'appel *et* détache le `.await` | hors périmètre |
 
-`dto.rs.jinja` — **point fixe sur toute la plage 2..40 du nom d'entité.** Aucune de ses
+`dto.rs.jinja` : **point fixe sur toute la plage 2..40 du nom d'entité.** Aucune de ses
 lignes ne grandit assez : la plus longue, `impl From<Model> for {entity}Response {`, vaut
 31 + `entity`. Le seul axe qui la fasse bouger est le nom d'un *champ* : à 40 caractères,
 `            {champ}: model.{champ},` atteint 101 colonnes. C'est un autre axe que celui de
@@ -56,8 +56,8 @@ la tâche, et il reste noté comme constat.
 **Borne retenue pour `repository`** : les deux premiers seuils sont corrigés, le troisième
 non. Motif : les deux premiers sont des éclatements verticaux que le gabarit sait écrire, et
 le corpus de garde les traverse (`organizational_structures` donne `singular` = 24). Le
-troisième réimplanterait dans le gabarit un arbitrage d'appel dont la constante — 79
-colonnes, ni `max_width` ni `chain_width` — n'est adossée à aucun réglage nommé et qu'une
+troisième réimplanterait dans le gabarit un arbitrage d'appel dont la constante (79
+colonnes, ni `max_width` ni `chain_width`) n'est adossée à aucun réglage nommé et qu'une
 montée de rustfmt peut déplacer. `format::format_batch` le rattrape à l'écriture.
 
 ---
@@ -75,7 +75,7 @@ montée de rustfmt peut déplacer. `format::format_batch` le rattrape à l'écri
 ### Task 1 : le garde de `dto`, sans correction de gabarit
 
 La mesure donne `dto.rs.jinja` point fixe sur toute la plage. Le garde se pose donc seul :
-il n'est pas rouge d'abord, il constate — et il rendra rouge toute retouche future du
+il n'est pas rouge d'abord, il constate, et il rendra rouge toute retouche future du
 gabarit qui casserait la propriété.
 
 **Files:**
@@ -130,7 +130,7 @@ cargo test -p rbs-cli --lib generate::dto::tests::the_render_is_already_what_rus
 ```
 
 Attendu : `test result: ok. 1 passed`. Le garde constate un point fixe déjà acquis ; s'il
-échoue, la mesure préalable était fausse — arrêter et rapporter, ne pas corriger le gabarit
+échoue, la mesure préalable était fausse : arrêter et rapporter, ne pas corriger le gabarit
 au jugé.
 
 - [ ] **Step 3 : `cargo fmt` sur le test lui-même**
@@ -237,7 +237,7 @@ commit.
 - [ ] **Step 1 : poser les deux macros en tête du gabarit**
 
 Insérer **avant** la première ligne actuelle (`use rbs_core::{Error, Pagination, Result};`)
-le bloc suivant. Il est repris de `service.rs.jinja:1-32` — `Renderer::render` appelant
+le bloc suivant. Il est repris de `service.rs.jinja:1-32` : `Renderer::render` appelant
 `render_str`, aucun `{% import %}` n'est possible entre deux gabarits.
 
 ```jinja
@@ -306,7 +306,7 @@ par :
 }
 ```
 
-Les quatre autres signatures — `list`, `filter`, `find`, `delete` — restent écrites en
+Les quatre autres signatures (`list`, `filter`, `find`, `delete`) restent écrites en
 clair : leur forme ne suit pas le nom de l'entité. `list`, `find` et `delete` n'en portent
 pas trace, et celle de `filter` dépasse les cent colonnes quel que soit ce nom : elle est
 déjà éclatée en dur et le restera.
@@ -321,10 +321,10 @@ Attendu : `test result: ok. 1 passed`.
 
 - [ ] **Step 4 : vérifier que les tests voisins de `repository` tiennent**
 
-Le gabarit vient de bouger : les assertions littérales de `mod tests` — notamment
+Le gabarit vient de bouger : les assertions littérales de `mod tests` : notamment
 `the_creation_and_the_update_share_the_same_translation`, qui cherche
 `.insert(db).await.map_err(conflict_on_duplicate)`, et
-`the_repository_exposes_the_five_crud_operations`, qui cherche `pub async fn create(` —
+`the_repository_exposes_the_five_crud_operations`, qui cherche `pub async fn create(` :
 doivent toujours passer, `article` restant sous les deux seuils.
 
 ```bash
@@ -353,8 +353,7 @@ git commit -m "fix(generate): étend le point fixe du repository aux noms d'enti
 
 ### Task 4 : non-dérive des exemples
 
-Le gabarit a bougé. Les quatre projets d'`examples/` n'emploient que des noms courts —
-`article` (7), `post` (4), `upload` (6), `subscriber` (10), tous sous le seuil de treize —
+Le gabarit a bougé. Les quatre projets d'`examples/` n'emploient que des noms courts (`article` (7), `post` (4), `upload` (6), `subscriber` (10), tous sous le seuil de treize)
 donc le rendu doit être **identique à l'octet**. Le test de non-dérive l'établit ; il n'y a
 pas de régénération à faire si et seulement s'il passe.
 
@@ -377,7 +376,7 @@ quatre projets et les compare octet à octet au versionné.
 
 Ne **jamais** écraser `examples/` : ces projets portent des éditions à la main. Générer dans
 un répertoire jetable avec le gabarit d'avant, puis avec celui d'après, differ les deux
-générations, et n'appliquer au versionné que ce diff — la marche à suivre est celle
+générations, et n'appliquer au versionné que ce diff : la marche à suivre est celle
 d'`examples/README.md`. Puis relancer le test.
 
 - [ ] **Step 3 : vérification finale du workspace**
@@ -414,5 +413,5 @@ tâche est une vérification.
 
 Le gabarit `repository.rs.jinja` dépose du code Rust qu'aucun test rapide ne compile : seuls
 les tests `#[ignore]` sous Docker le font. La correction est **une mise en forme**, à
-sémantique constante — les mêmes jetons, répartis autrement sur les lignes. C'est ce qui
+sémantique constante : les mêmes jetons, répartis autrement sur les lignes. C'est ce qui
 rend acceptable de ne pas la compiler ici ; le dire dans le rapport plutôt que de supposer.

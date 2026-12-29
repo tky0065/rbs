@@ -1,4 +1,4 @@
-# O2 — Pages de documentation FR et EN
+# O2 · Pages de documentation FR et EN
 
 ## Décision
 
@@ -15,7 +15,7 @@ les templates du CLI :
 
 | Régime | Fichiers |
 |---|---|
-| Régions libres — déjà hors comparaison | `cache/mod.rs`, `mail/mod.rs`, `mail/service.rs`, `storage/mod.rs`, `uploads/{service,controller,mod}.rs`, `templates/mail/depot.html` |
+| Régions libres : déjà hors comparaison | `cache/mod.rs`, `mail/mod.rs`, `mail/service.rs`, `storage/mod.rs`, `uploads/{service,controller,mod}.rs`, `templates/mail/depot.html` |
 | Cités entiers, `file=` sans `region=` | `cache/config.rs`, `mail/config.rs`, `mail/template.rs`, `storage/files.rs`, `.env.example`, `config/default.toml` |
 | Prose et lien, aucun bloc de code | `cache/tests.rs`, `mail/tests.rs`, `storage/tests.rs`, `storage/s3.rs` |
 
@@ -37,6 +37,6 @@ garantie de non-dérive coûterait plus qu'il ne prouve.
 ## Preuve
 
 L'instrument de parité sur les paires du site, `npm run clear && npm run build` sur les
-deux locales — c'est lui qui tient le second critère, le plugin échouant sur tout `file=`
-ou `region=` faux —, `write-translations` sans entrée vide, et
+deux locales (c'est lui qui tient le second critère, le plugin échouant sur tout `file=`
+ou `region=` faux), `write-translations` sans entrée vide, et
 `integration_examples` inchangé.

@@ -1,4 +1,4 @@
-# `rbs add redis` — manifeste, section `[cache]`, pool dans l'état
+# `rbs add redis` · manifeste, section `[cache]`, pool dans l'état
 
 Premier fragment à exercer d'un coup les trois pièces du moule : `[[dependances]]`,
 `config::section::<T>` et les deux ancres d'état.
@@ -19,12 +19,12 @@ Premier fragment à exercer d'un coup les trois pièces du moule : `[[dependance
 ## Étapes
 
 1. Tests d'abord, dans `tests/integration_add.rs` : deux tests, un par critère vérifiable
-   sans compiler le projet — ce que le fragment écrit, et l'inertie du second `add`.
+   sans compiler le projet, ce que le fragment écrit, et l'inertie du second `add`.
 2. `feature.toml` : deux `[[dependances]]`, trois `[[ancres]]` (`features`,
    `state_champs`, `state_init`), une `[[config]]` `[cache]`.
 3. `mod.rs.jinja` et `config.rs.jinja`.
 4. `"redis"` ajouté à `FEATURES_CONNUES` (`new.rs:23`), sans rien réordonner.
 5. Preuve du premier critère hors test automatisé : `rbs new` puis `rbs add redis` sur un
    projet réel, puis `cargo clippy --workspace --all-targets -- -D warnings` et
-   `rustfmt --edition 2024 --check` sur `src/main.rs` — le niveau exigé depuis `I1`.
+   `rustfmt --edition 2024 --check` sur `src/main.rs` : le niveau exigé depuis `I1`.
 6. Une morsure sur le critère `✓ Test :`.

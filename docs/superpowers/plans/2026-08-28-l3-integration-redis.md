@@ -5,7 +5,7 @@
 - `crates/rbs-cli/tests/integration_redis.rs` : `GenericImage("redis", "8-alpine")`,
   `rbs new` + `rbs add redis`, puis `cargo test --workspace -- --ignored` dans le projet
   généré, `RBS_CACHE__URL` pointant sur le port publié. Aucune dépendance de
-  développement ajoutée — `testcontainers` est déjà en `[dev-dependencies]`.
+  développement ajoutée : `testcontainers` est déjà en `[dev-dependencies]`.
 - `templates/features/redis/tests.rs.jinja` : deux tests `#[ignore]` qui joignent le
   serveur, livrés dans tout projet qui fait `rbs add redis`.
 - `templates/features/redis/feature.toml` : `[cargo.tokio] features = ["time"]`.
@@ -30,7 +30,7 @@
 ## Le faux vert à éviter
 
 Le test de TTL **assert la présence avant l'attente**. Sans cette assertion, un `get`
-cassé rendant toujours `None` passerait au vert — et c'est exactement le défaut que `L2`
+cassé rendant toujours `None` passerait au vert, et c'est exactement le défaut que `L2`
 n'a pas pu exclure faute de serveur.
 
 ## Ordre

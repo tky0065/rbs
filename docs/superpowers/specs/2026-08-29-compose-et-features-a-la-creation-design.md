@@ -1,7 +1,7 @@
 # Un compose dès la création, et un `--with` qui installe
 
 **Date** : 2026-08-29
-**Portée** : `rbs-cli` — `new`, `add`, `dev`, `doctor`, le squelette et les fragments
+**Portée** : `rbs-cli` : `new`, `add`, `dev`, `doctor`, le squelette et les fragments
 **Version visée** : `1.1.0` du workspace
 
 ## 1. Le problème
@@ -40,7 +40,7 @@ embarqués sont sept.
 
 **Le compose de la feature `docker` est employé à contre-emploi.** C'est un compose de
 déploiement : il bâtit l'image de l'API, lance `migrate`, puis `api`, et **ne publie pas**
-le port de la base — décision délibérée, épinglée par
+le port de la base : décision délibérée, épinglée par
 `templates.rs:733` `the_docker_compose_publishes_only_the_api_port`. Or `rbs dev` fait
 `docker compose up -d` sur ce fichier, puis attend une réponse sur `localhost:5432` lue
 dans le `.env`. Ce port n'est pas publié : l'attente ne peut pas aboutir. Et le `up`
@@ -54,7 +54,7 @@ répond, sans qu'une seule valeur soit recopiée d'un fichier à l'autre.
 
 `rbs new demo --with auth,redis` doit livrer un projet qui contient `auth` et `redis`.
 
-`rbs dev` doit tenir la promesse de son aide — « services, migrations, serveur » — sur un
+`rbs dev` doit tenir la promesse de son aide (« services, migrations, serveur ») sur un
 projet neuf, sans `rbs add docker` préalable.
 
 ## 3. Le fichier engendré
@@ -98,7 +98,7 @@ aujourd'hui `postgres/postgres` en dur, ce qui ne correspond au `.env` que par a
 
 Le contexte de rendu de `new::render` gagne quatre variables : `database_user`,
 `database_password`, `database_name`, `database_port`. Elles sont dérivées par l'analyseur
-d'URL qui existe déjà dans `doctor/base.rs` — étendu, non dupliqué : deux analyseurs
+d'URL qui existe déjà dans `doctor/base.rs` : étendu, non dupliqué : deux analyseurs
 divergents feraient publier un port que l'application ne joint pas.
 
 ### 3.2 Le port publié est celui du `.env`
@@ -116,7 +116,7 @@ conflit avec un PostgreSQL local se voit immédiatement au `up`, dans les mots d
 **SQLite** n'a pas de serveur : aucun fichier n'est engendré. La condition est
 `Database::a_un_serveur()`, celle que la template de la feature emploie déjà.
 
-**Une URL distante** — un hôte qui n'est ni `localhost`, ni `127.0.0.1`, ni `::1` — ne
+**Une URL distante** (un hôte qui n'est ni `localhost`, ni `127.0.0.1`, ni `::1`) ne
 donne pas lieu à un compose non plus. Engendrer une base locale que `rbs dev` monterait
 pendant que l'application en interroge une autre serait pire que ne rien écrire.
 
@@ -163,7 +163,7 @@ pub(crate) struct Anchor {
 ```
 
 Les huit ancres existantes portent `"//"`, la nouvelle `"#"`. `ANCRES` passe de 9 à 10
-entrées — c'est cette liste que `rbs doctor` parcourt pour vérifier qu'un projet les porte
+entrées : c'est cette liste que `rbs doctor` parcourt pour vérifier qu'un projet les porte
 toutes.
 
 ```rust
@@ -207,7 +207,7 @@ lisible par quelqu'un qui n'a jamais lu cette spec.
 | Compose présent, ancre absente | n'écrit rien, affiche le bloc à coller |
 
 La troisième ligne est la convention du projet, pas une règle nouvelle. La deuxième
-conserve la template d'aujourd'hui comme repli — un projet SQLite n'ayant jamais de
+conserve la template d'aujourd'hui comme repli : un projet SQLite n'ayant jamais de
 compose engendré, c'est le seul chemin par lequel il peut en obtenir un.
 
 ### 4.5 Les services que `redis` et `mail` déposent
@@ -239,7 +239,7 @@ fonction passe `pub(crate)`.
 valider  →  rendre  →  écrire le squelette  →  installer les features  →  git init
 ```
 
-Chaque feature passe par `add::plan_for` puis l'application du plan — le pipeline existant,
+Chaque feature passe par `add::plan_for` puis l'application du plan : le pipeline existant,
 et non un second chemin d'écriture.
 
 **Les noms sont validés avant que rien ne s'écrive**, comme le nom du projet et l'URL le
@@ -252,12 +252,12 @@ l'ordre d'installation : deux `--with` équivalents doivent produire deux projet
 identiques au bit près.
 
 **Le projet est entier, ou il n'existe pas.** L'échec de l'installation d'une feature
-retire toute la racine — la même garantie qu'aujourd'hui pour l'échec d'écriture, sûre pour
+retire toute la racine : la même garantie qu'aujourd'hui pour l'échec d'écriture, sûre pour
 la même raison : le répertoire n'existait pas avant la commande.
 
 **`git init` reste en dernier.** `add` refuse un working tree sale, mais `git.rs:29` écarte
 les fichiers non suivis : la séquence n'est pas dictée par cette contrainte. Elle l'est par
-le résultat — un dépôt initialisé après coup a le projet complet dans son premier
+le résultat : un dépôt initialisé après coup a le projet complet dans son premier
 `git add`, features comprises, plutôt qu'un squelette suivi de sept modifications non
 commises.
 
@@ -275,7 +275,7 @@ commises.
 
 Le compte de la première ligne est celui du squelette seul ; chaque feature rend le sien,
 sur sa propre ligne. Additionner les trois nombres en un seul effacerait la distinction
-entre ce que `new` a écrit et ce qu'`add` y a posé — distinction que `rbs doctor` et
+entre ce que `new` a écrit et ce qu'`add` y a posé : distinction que `rbs doctor` et
 `[package.metadata.rbs]` maintiennent par ailleurs.
 
 ## 6. `rbs dev` et `rbs doctor`
@@ -288,12 +288,12 @@ Le test qui vérifie qu'un projet sans la feature ne fait pas même de `stat` su
 perd sa prémisse et est supprimé. C'est une suppression assumée : ce qu'il protégeait
 n'existe plus.
 
-La commande lancée ne change pas d'une lettre — `docker compose -f <file> up -d`. Avec les
+La commande lancée ne change pas d'une lettre : `docker compose -f <file> up -d`. Avec les
 profils, elle monte `db`, plus `redis` et `mailpit` s'ils ont été insérés, et ne bâtit
 jamais l'image de l'API.
 
-Le conseil de `dev/mod.rs:102` — « démarrez-la — `docker compose up -d` si la feature
-docker est installée » — cesse d'être conditionnel.
+Le conseil de `dev/mod.rs:102` (« démarrez-la) `docker compose up -d` si la feature
+docker est installée » : cesse d'être conditionnel.
 
 `doctor` gagne la dixième ancre par simple parcours d'`ANCRES`. Son contrôle « base
 joignable » nomme le compose du projet quand il en existe un.
@@ -310,8 +310,8 @@ mémoire.
 | `templates.rs:733` `…publishes_only_the_api_port` | le compose ne publie que 8080 | le compose du squelette publie le port du `.env` |
 | `templates.rs:868` `…targets_the_latest_stable_postgres` | vise la template de la feature | vise celle du squelette |
 | `templates.rs:584` `DESTINATIONS_DOCKER` | trois fichiers | deux : le compose est inséré, non déposé |
-| `dev/mod.rs` — le projet sans feature ne sonde pas le disque | prémisse vivante | supprimé |
-| `new.rs` — les tests du refus de `--with` | prouvent le refus | prouvent l'installation |
+| `dev/mod.rs` : le projet sans feature ne sonde pas le disque | prémisse vivante | supprimé |
+| `new.rs` : les tests du refus de `--with` | prouvent le refus | prouvent l'installation |
 
 ### 7.2 Les preuves nouvelles
 
@@ -322,19 +322,19 @@ mémoire.
   syntaxiquement invalide ne se voit pas autrement.
 - Le rendu du squelette pour une URL distante et pour SQLite : aucun compose, 16 fichiers.
 - Le parcours nominal joué à la main : `rbs new`, `docker compose up -d`, `cargo run`,
-  `/health` qui répond — sans un `docker run` tapé.
+  `/health` qui répond, sans un `docker run` tapé.
 
 ### 7.3 La documentation
 
 Bilingue dans le même commit, et `npm run parite` à 0 écart sur les 24 paires de pages.
 
-- `getting-started.md` — la section « Starting a database » et son `docker run` tombent :
+- `getting-started.md` : la section « Starting a database » et son `docker run` tombent :
   le fichier engendré la remplace. Le compte « 16 fichiers » passe à 17.
-- `cli/new.md` — la section « `--with` in this version » est fausse d'un bout à l'autre et
+- `cli/new.md` : la section « `--with` in this version » est fausse d'un bout à l'autre et
   se récrit ; le tableau des flags aussi.
-- `cli/dev.md` — le compose n'est plus conditionné à la feature.
-- `cli/add.md` — `add docker` insère au lieu de déposer, et ses trois cas.
-- `guides/cache.md`, `guides/mail.md` — le service est monté par `rbs dev`.
+- `cli/dev.md` : le compose n'est plus conditionné à la feature.
+- `cli/add.md` : `add docker` insère au lieu de déposer, et ses trois cas.
+- `guides/cache.md`, `guides/mail.md` : le service est monté par `rbs dev`.
 - `README.md` et `README.fr.md`, si leur parcours de démarrage montre le `docker run`.
 
 Toutes les sorties de terminal recapturées sur le binaire recompilé. Aucun extrait écrit à
@@ -345,7 +345,7 @@ la main.
 Le gel porte sur l'API publique de `rbs-core`, que rien ici ne touche : c'est un `1.1.0` du
 workspace.
 
-`crates/rbs-cli/notes/1.1.0.md` est **obligatoire** — le contrôle de complétude de
+`crates/rbs-cli/notes/1.1.0.md` est **obligatoire** : le contrôle de complétude de
 `notes.rs:69` échoue s'il manque une note pour le saut depuis la dernière version publiée.
 Elle dit les deux choses qu'un utilisateur doit savoir :
 
@@ -358,7 +358,7 @@ Elle dit les deux choses qu'un utilisateur doit savoir :
 ## 8. Hors périmètre
 
 - Un `README.md` dans le squelette engendré.
-- Un service pour la feature `storage` — MinIO servirait le backend `s3`, alors que le
+- Un service pour la feature `storage` : MinIO servirait le backend `s3`, alors que le
   défaut du fragment est `backend = "fs"`, qui n'a besoin de rien.
 - La fusion de YAML. Le CLI insère dans une ancre ou n'écrit pas : il ne lit pas un
   document YAML pour le récrire.
