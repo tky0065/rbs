@@ -985,7 +985,6 @@ impl crate::errors::Classee for Error {
 mod tests {
     use std::fs;
 
-    use assert_cmd::Command;
     use tempfile::TempDir;
 
     use super::*;
@@ -2505,12 +2504,7 @@ mod tests {
                 "title:string,email:string:unique,views:int,published:bool,published_at:datetime",
             ],
         ] {
-            Command::cargo_bin("rbs")
-                .expect("le binaire rbs doit être compilé")
-                .current_dir(project.root())
-                .args(&arguments)
-                .assert()
-                .success();
+            project.rbs_ok(&arguments);
         }
 
         project.compile();
@@ -2542,12 +2536,7 @@ mod tests {
                 "title:string,author:references:users",
             ],
         ] {
-            Command::cargo_bin("rbs")
-                .expect("le binaire rbs doit être compilé")
-                .current_dir(project.root())
-                .args(&arguments)
-                .assert()
-                .success();
+            project.rbs_ok(&arguments);
         }
 
         project.compile();

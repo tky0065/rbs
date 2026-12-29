@@ -91,6 +91,34 @@ pub(crate) fn repo() -> PathBuf {
         .expect("la racine du dépôt doit être résoluble")
 }
 
+/// Cargo réserve CARGO_BIN_EXE_rbs aux tests d'intégration. Ces tests de
+/// bibliothèque demandent une seule fois à Cargo le chemin du binaire construit,
+/// même quand le répertoire de compilation est personnalisé.
+fn cli() -> Command {
+    static BIN: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+    let path = BIN.get_or_init(|| {
+        let build = std::process::Command::new(env!("CARGO"))
+            .current_dir(repo())
+            .args([
+                "build",
+                "--bin",
+                "rbs",
+                "--message-format=json-render-diagnostics",
+            ])
+            .stderr(std::process::Stdio::inherit())
+            .output()
+            .expect("cargo doit être lançable");
+        assert!(build.status.success(), "échec de la compilation de rbs");
+        String::from_utf8_lossy(&build.stdout)
+            .lines()
+            .filter_map(|line| serde_json::from_str::<serde_json::Value>(line).ok())
+            .find(|msg| msg["reason"] == "compiler-artifact" && msg["target"]["name"] == "rbs")
+            .and_then(|msg| msg["executable"].as_str().map(PathBuf::from))
+            .expect("Cargo doit indiquer le chemin du binaire rbs")
+    });
+    Command::new(path)
+}
+
 /// La cible que ces projets partagent, et que partagent aussi les tests d'intégration.
 fn cible() -> PathBuf {
     repo().join("target/rbs-integration")
@@ -147,8 +175,7 @@ impl Project {
         let parent = TempDir::new().expect("répertoire temporaire créable");
         let core = repo().join("crates/rbs-core");
 
-        Command::cargo_bin("rbs")
-            .expect("le binaire rbs doit être compilé")
+        cli()
             .current_dir(parent.path())
             .args([
                 "new",
@@ -334,8 +361,7 @@ async fn apply() {
         let _exclusivite = CARGO.lock().unwrap_or_else(PoisonError::into_inner);
         let _cible = test_cible::verrou(&cible());
 
-        Command::cargo_bin("rbs")
-            .expect("le binaire rbs doit être compilé")
+        cli()
             .current_dir(&self.root)
             .env("CARGO_TARGET_DIR", cible())
             .args(arguments)

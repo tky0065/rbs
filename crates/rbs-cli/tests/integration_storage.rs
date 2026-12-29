@@ -14,14 +14,9 @@ use testcontainers::runners::SyncRunner;
 
 mod common;
 
-/// L'image de MinIO, prise sur `quay.io` et non sur le registre par défaut.
-///
-/// `minio/minio` n'y est plus servi : le tirage rend un 404 « pull access denied for
-/// minio/minio, repository does not exist or may require docker login », et ce test échouait
-/// sur l'absence de l'image plutôt que sur le stockage. Les images officielles du projet
-/// vivent désormais sur `quay.io`, et un nom qualifié par son registre est la seule forme
-/// qui ne dépende pas de ce que le démon a pour défaut.
-const IMAGE: (&str, &str) = ("quay.io/minio/minio", "latest");
+/// Le registre Quay exige une authentification. Cette image Alpine fournit
+/// MinIO et le shell qui prépare le bucket sans privilèges.
+const IMAGE: (&str, &str) = ("alpine/minio", "RELEASE.2025-10-15T17-29-55Z");
 
 const BUCKET: &str = "demo";
 const CLE: &str = "rbs-test";
@@ -36,7 +31,7 @@ const TESTS: [&str; 2] = [
 #[ignore = "démarre MinIO et compile un projet Axum + SeaORM complet : plusieurs minutes"]
 fn both_backends_pass_the_same_round_and_the_object_reads_back_outside_the_trait() {
     // Le bucket est créé par le conteneur et non par un test livré à l'utilisateur : un
-    // répertoire de premier niveau de `/data` *est* un bucket pour MinIO. Le fragment se
+    // répertoire de premier niveau de `/tmp/data` *est* un bucket pour MinIO. Le fragment se
     // contente alors de déposer et de lire, comme face à un bucket de production.
     let minio = GenericImage::new(IMAGE.0, IMAGE.1)
         .with_wait_for(WaitFor::log(LogWaitStrategy::stdout_or_stderr("API:")))
@@ -45,7 +40,7 @@ fn both_backends_pass_the_same_round_and_the_object_reads_back_outside_the_trait
         .with_env_var("MINIO_ROOT_PASSWORD", SECRET)
         .with_cmd([
             "-c",
-            &format!("mkdir -p /data/{BUCKET} && minio server /data"),
+            &format!("mkdir -p /tmp/data/{BUCKET} && minio server /tmp/data"),
         ])
         .start()
         .expect("MinIO doit démarrer — Docker est-il lancé ?");
